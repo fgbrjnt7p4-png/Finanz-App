@@ -1174,3 +1174,290 @@ apply();
   render();
 })();
 </script>
+<script>
+(function(){
+
+  const previousRender = render;
+
+  const categorySelect =
+    document.getElementById('category');
+
+  const panel =
+    document.createElement('details');
+
+  panel.className = 'setting card';
+
+  panel.innerHTML = `
+    <summary>◈ Eigene Kategorien</summary>
+
+    <div class="settingbody">
+
+      <form id="customCategoryForm">
+
+        <label>Name der Kategorie</label>
+
+        <input
+          id="customCategoryName"
+          maxlength="40"
+          placeholder="z. B. Urlaub"
+          required
+        >
+
+        <label>Farbe auswählen</label>
+
+        <input
+          id="customCategoryColor"
+          type="color"
+          value="#83d9a1"
+        >
+
+        <label>Art der Ausgabe</label>
+
+        <select id="customCategoryType">
+          <option value="leisure">
+            Freizeit
+          </option>
+          <option value="essential">
+            Notwendige Ausgaben
+          </option>
+          <option value="fixed">
+            Fixkosten
+          </option>
+        </select>
+
+        <button class="primary">
+          Kategorie erstellen
+        </button>
+
+      </form>
+
+      <div id="customCategoryList"></div>
+
+    </div>
+  `;
+
+  document.getElementById(
+    'fixedPanel'
+  ).after(panel);
+
+  function getCategories(){
+
+    if(!Array.isArray(data.customCategories)){
+      data.customCategories = [];
+    }
+
+    return data.customCategories;
+
+  }
+
+  function updateCategories(){
+
+    categorySelect.querySelectorAll(
+      '[data-custom]'
+    ).forEach(function(option){
+      option.remove();
+    });
+
+    const list = document.getElementById(
+      'customCategoryList'
+    );
+
+    list.replaceChildren();
+
+    if(!key) return;
+
+    getCategories().forEach(function(c){
+
+      const option =
+        document.createElement('option');
+
+      option.value = c.id;
+      option.textContent = c.name;
+      option.dataset.custom = 'true';
+
+      categorySelect.append(option);
+
+      const item =
+        document.createElement('div');
+
+      item.className = 'row';
+
+      const dot =
+        document.createElement('span');
+
+      dot.style.background = c.color;
+      dot.style.width = '18px';
+      dot.style.height = '18px';
+      dot.style.borderRadius = '50%';
+      dot.style.flexShrink = '0';
+
+      const name =
+        document.createElement('span');
+
+      name.textContent = c.name;
+
+      const remove =
+        document.createElement('button');
+
+      remove.type = 'button';
+      remove.className = 'delete';
+      remove.textContent = '×';
+
+      remove.onclick = function(){
+
+        if(!key || busy) return;
+
+        if(!confirm('Kategorie löschen?')){
+          return;
+        }
+
+        data.customCategories =
+          getCategories().filter(function(x){
+            return x.id !== c.id;
+          });
+
+        save();
+
+      };
+
+      item.append(dot, name, remove);
+      list.append(item);
+
+    });
+
+  }
+
+  document.getElementById(
+    'customCategoryForm'
+  ).onsubmit = function(e){
+
+    e.preventDefault();
+
+    if(!key || busy) return;
+
+    const name = document.getElementById(
+      'customCategoryName'
+    ).value.trim();
+
+    const color = document.getElementById(
+      'customCategoryColor'
+    ).value;
+
+    const type = document.getElementById(
+      'customCategoryType'
+    ).value;
+
+    if(!name) return;
+
+    if(getCategories().some(function(c){
+      return c.name.toLowerCase() ===
+        name.toLowerCase();
+    })){
+      alert('Kategorie existiert bereits.');
+      return;
+    }
+
+    getCategories().push({
+      id: 'custom-' + crypto.randomUUID(),
+      name: name,
+      color: color,
+      type: type
+    });
+
+    e.target.reset();
+
+    save();
+
+  };
+
+  document.getElementById(
+    'transactionForm'
+  ).onsubmit = function(e){
+
+    e.preventDefault();
+
+    if(!key || busy) return;
+
+    const description =
+      document.getElementById(
+        'description'
+      ).value.trim();
+
+    const amount = cents(
+      document.getElementById(
+        'amount'
+      ).value
+    );
+
+    if(!description) return;
+
+    if(!Number.isSafeInteger(amount)
+      || amount <= 0) return;
+
+    const selected = categorySelect.value;
+
+    const custom = getCategories().find(
+      function(c){
+        return c.id === selected;
+      }
+    );
+
+    const transaction = {
+      description: description,
+      amount: amount,
+      category: custom ? custom.type : selected,
+      date: new Date().toISOString()
+    };
+
+    if(custom){
+
+      transaction.customCategory = custom.id;
+      transaction.customName = custom.name;
+      transaction.customColor = custom.color;
+
+    }
+
+    data.transactions.unshift(transaction);
+
+    e.target.reset();
+
+    save();
+
+  };
+
+  render = function(){
+
+    previousRender();
+
+    updateCategories();
+
+    if(!key) return;
+
+    const rows = document.getElementById(
+      'history'
+    ).querySelectorAll('.row');
+
+    rows.forEach(function(row, index){
+
+      const t = data.transactions[index];
+
+      if(!t || !t.customName) return;
+
+      const tag =
+        document.createElement('small');
+
+      tag.textContent = t.customName;
+      tag.style.color = t.customColor;
+      tag.style.display = 'block';
+      tag.style.marginTop = '6px';
+
+      row.firstElementChild.append(tag);
+
+    });
+
+  };
+
+  render();
+
+})();
+</script>
