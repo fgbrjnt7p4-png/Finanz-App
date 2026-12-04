@@ -8155,3 +8155,1549 @@ body{
 
 })();
 </script>
+<style id="financeAccountsV9">
+.accountV9{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+  margin:12px 0;
+}
+.accountV9Title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.accountV9Icon{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:15px;
+  background:var(--surface);
+  font-size:23px;
+}
+.accountV9Info{
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.accountV9Amount{
+  font-size:25px;
+  font-weight:700;
+  margin:15px 0;
+}
+.accountV9Hero{
+  background:var(--hero)!important;
+  color:var(--heroText);
+}
+.accountV9Hero small{
+  color:inherit;
+}
+.accountV9Track{
+  height:10px;
+  border-radius:20px;
+  background:var(--line);
+  overflow:hidden;
+  margin:15px 0;
+  display:flex;
+}
+.accountV9Track span{
+  height:100%;
+}
+.accountV9Actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.accountV9Actions button{
+  font-size:13px;
+  padding:12px 8px;
+}
+#home.premiumPrivate
+#accountSummaryV9{
+  display:none!important;
+}
+#forecastV9 .metric{
+  overflow-wrap:anywhere;
+}
+#accountPageV9 .row{
+  flex-wrap:wrap;
+}
+</style>
+
+<script>
+(function(){
+
+if($('accountPageV9')) return;
+
+const previousRender = render;
+
+const types = {
+  giro:'Girokonto',
+  savings:'Tagesgeld',
+  cash:'Bargeld',
+  depot:'Depot',
+  credit:'Kreditkarte',
+  other:'Sonstiges Konto'
+};
+
+const symbols = {
+  giro:'💳',
+  savings:'🐷',
+  cash:'💵',
+  depot:'📈',
+  credit:'💳',
+  other:'◈'
+};
+
+const colors = [
+  'var(--c1)',
+  'var(--c2)',
+  'var(--c3)',
+  'var(--positive)',
+  'var(--accent)'
+];
+
+function ready(){
+  return !!key && !busy;
+}
+
+function accounts(){
+
+  if(!Array.isArray(data.accounts)
+    || !data.accounts.length){
+
+    data.accounts = [{
+      id:'main-account',
+      name:'Girokonto',
+      type:'giro',
+      opening:data.start
+    }];
+
+  }
+
+  return data.accounts;
+
+}
+
+function transfers(){
+
+  if(!Array.isArray(data.transfers)){
+    data.transfers = [];
+  }
+
+  return data.transfers;
+
+}
+
+function mainAccount(){
+
+  return accounts().find(
+    a=>a.id==='main-account'
+  ) || accounts()[0];
+
+}
+
+function transactionAccount(t){
+
+  return accounts().find(
+    a=>a.id===t.accountId
+  ) || mainAccount();
+
+}
+
+function synchronizeStart(){
+
+  data.start = accounts().reduce(
+    (sum,a)=>sum+a.opening,
+    0
+  );
+
+}
+
+function accountBalance(account){
+
+  let total = account.opening;
+
+  data.transactions.forEach(t=>{
+
+    if(transactionAccount(t).id
+      !==account.id) return;
+
+    total += t.category==='income'
+      ? t.amount
+      : -t.amount;
+
+  });
+
+  transfers().forEach(t=>{
+
+    if(t.from===account.id){
+      total -= t.amount;
+    }
+
+    if(t.to===account.id){
+      total += t.amount;
+    }
+
+  });
+
+  return total;
+
+}
+
+function totalAssets(){
+
+  return accounts().reduce(
+    (sum,a)=>sum+Math.max(
+      0,accountBalance(a)
+    ),
+    0
+  );
+
+}
+
+function totalDebts(){
+
+  return accounts().reduce(
+    (sum,a)=>sum+Math.max(
+      0,-accountBalance(a)
+    ),
+    0
+  );
+
+}
+
+function netWorth(){
+
+  return totalAssets()-totalDebts();
+
+}
+
+function button(text,action,cls){
+
+  const b = node(
+    'button',
+    text,
+    cls || ''
+  );
+
+  b.type = 'button';
+
+  b.onclick = function(){
+
+    if(!ready()) return;
+
+    action();
+
+  };
+
+  return b;
+
+}
+
+const page =
+  document.createElement('section');
+
+page.id = 'accountPageV9';
+page.className = 'page';
+
+page.innerHTML = `
+
+<div class="card accountV9Hero">
+
+  <small>Dein Gesamtvermögen</small>
+
+  <div
+    class="amount"
+    id="netWorthV9">
+  </div>
+
+  <div class="row">
+    <span>Guthaben</span>
+    <strong id="assetsV9"></strong>
+  </div>
+
+  <div class="row">
+    <span>Schulden</span>
+    <strong id="debtsV9"></strong>
+  </div>
+
+  <div
+    class="accountV9Track"
+    id="assetTrackV9">
+  </div>
+
+</div>
+
+<div class="card">
+
+  <h2>Meine Konten</h2>
+
+  <div id="accountListV9"></div>
+
+</div>
+
+<details
+  class="card setting"
+  id="addAccountPanelV9">
+
+  <summary>
+    + Konto hinzufügen
+  </summary>
+
+  <div class="settingbody">
+
+    <form id="accountFormV9">
+
+      <label>Kontoname</label>
+
+      <input
+        id="accountNameV9"
+        maxlength="60"
+        placeholder="z. B. Tagesgeld"
+        required
+      >
+
+      <label>Kontoart</label>
+
+      <select id="accountTypeV9">
+
+        <option value="giro">
+          Girokonto
+        </option>
+
+        <option value="savings">
+          Tagesgeld
+        </option>
+
+        <option value="cash">
+          Bargeld
+        </option>
+
+        <option value="depot">
+          Depot
+        </option>
+
+        <option value="credit">
+          Kreditkarte
+        </option>
+
+        <option value="other">
+          Sonstiges Konto
+        </option>
+
+      </select>
+
+      <label>Startguthaben (€)</label>
+
+      <input
+        id="accountOpeningV9"
+        type="number"
+        step="0.01"
+        value="0"
+        required
+      >
+
+      <button class="primary">
+        Konto erstellen
+      </button>
+
+    </form>
+
+    <p class="muted">
+      Negative Beträge stehen
+      für Schulden.
+      Bereits erfasstes Geld
+      nicht doppelt eintragen.
+    </p>
+
+  </div>
+
+</details>
+
+<div class="card">
+
+  <h2>⇄ Geld umbuchen</h2>
+
+  <form id="transferFormV9">
+
+    <label>Vom Konto</label>
+
+    <select id="transferFromV9">
+    </select>
+
+    <label>Auf das Konto</label>
+
+    <select id="transferToV9">
+    </select>
+
+    <label>Betrag (€)</label>
+
+    <input
+      id="transferAmountV9"
+      type="number"
+      min="0.01"
+      step="0.01"
+      required
+    >
+
+    <label>Beschreibung</label>
+
+    <input
+      id="transferNoteV9"
+      maxlength="80"
+      placeholder="z. B. Rücklage"
+    >
+
+    <button class="primary">
+      Umbuchung speichern
+    </button>
+
+  </form>
+
+  <p class="muted">
+    Umbuchungen verändern nicht
+    dein Gesamtvermögen.
+    Es wird kein echtes Geld
+    überwiesen.
+  </p>
+
+</div>
+
+<div class="card">
+
+  <h2>Meine Umbuchungen</h2>
+
+  <div id="transferListV9"></div>
+
+</div>
+
+<div class="card" id="forecastV9">
+
+  <h2>Deine Finanzprognose</h2>
+
+  <p class="muted">
+    Geschätzte Entwicklung
+    anhand deiner monatlichen
+    Finanzplanung.
+  </p>
+
+  <label>
+    Geplante monatliche
+    Freizeitausgaben (€)
+  </label>
+
+  <input
+    id="forecastLeisureV9"
+    type="number"
+    min="0"
+    step="0.01"
+  >
+
+  <button
+    class="primary"
+    id="forecastSaveV9">
+
+    Prognose aktualisieren
+
+  </button>
+
+  <div class="row">
+
+    <span>Monatliche Veränderung</span>
+
+    <strong id="forecastMonthlyV9">
+    </strong>
+
+  </div>
+
+  <div id="forecastResultsV9"></div>
+
+  <p class="muted">
+
+    Vereinfachte Modellrechnung
+    ohne Zinsen, Kursänderungen,
+    Inflation oder Sonderausgaben.
+
+    Sparüberweisungen zwischen
+    eigenen Konten verändern
+    das Gesamtvermögen nicht.
+
+  </p>
+
+</div>
+
+`;
+
+$('settings').before(page);
+
+const accountLabel = node(
+  'label',
+  'Konto'
+);
+
+accountLabel.htmlFor =
+  'transactionAccountV9';
+
+const accountSelect =
+  document.createElement('select');
+
+accountSelect.id =
+  'transactionAccountV9';
+
+const transactionSubmit =
+  $('transactionForm')
+  .querySelector('button');
+
+transactionSubmit.before(
+  accountLabel,
+  accountSelect
+);
+
+const shortcut =
+  document.createElement('button');
+
+shortcut.type = 'button';
+shortcut.className = 'premiumAction';
+
+shortcut.innerHTML = `
+
+<span class="premiumActionIcon">
+
+<svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.7">
+
+  <rect
+    x="3"
+    y="5"
+    width="18"
+    height="15"
+    rx="3"
+  />
+
+  <path d="M3 9h18M15 14h6"/>
+
+  <circle
+    cx="16"
+    cy="14"
+    r=".7"
+  />
+
+</svg>
+
+</span>
+
+<span class="premiumActionLabel">
+  Konten
+</span>
+
+`;
+
+shortcut.onclick = function(){
+
+  if(ready()){
+    openPage('accountPageV9');
+  }
+
+};
+
+$('premiumQuickActions')
+  .prepend(shortcut);
+
+const summary =
+  document.createElement('div');
+
+summary.id = 'accountSummaryV9';
+
+summary.className =
+  'card premiumSensitive';
+
+summary.innerHTML = `
+
+<div class="premiumSectionHeader">
+
+  <h2>Meine Konten</h2>
+
+  <button
+    type="button"
+    class="premiumTextButton"
+    id="showAccountsV9">
+
+    Alle ansehen ›
+
+  </button>
+
+</div>
+
+<div id="homeAccountsV9"></div>
+
+`;
+
+$('premiumQuickActions')
+  .after(summary);
+
+$('showAccountsV9').onclick =
+  function(){
+
+    if(ready()){
+      openPage('accountPageV9');
+    }
+
+  };
+
+const settingsShortcut =
+  button(
+    'Meine Konten & Vermögen',
+    ()=>openPage('accountPageV9'),
+    'primary'
+  );
+
+$('profilePanel')
+  .after(settingsShortcut);
+
+function fillSelect(id){
+
+  const select = $(id);
+
+  const old = select.value;
+
+  select.replaceChildren();
+
+  accounts().forEach(a=>{
+
+    const option =
+      document.createElement('option');
+
+    option.value = a.id;
+
+    option.textContent = a.name;
+
+    select.append(option);
+
+  });
+
+  if(accounts().some(a=>a.id===old)){
+
+    select.value = old;
+
+  }
+
+}
+
+function createAccountCard(a){
+
+  const card = node(
+    'div',
+    '',
+    'accountV9'
+  );
+
+  const title = node(
+    'div',
+    '',
+    'accountV9Title'
+  );
+
+  const icon = node(
+    'div',
+    symbols[a.type] || '◈',
+    'accountV9Icon'
+  );
+
+  const info = node(
+    'div',
+    '',
+    'accountV9Info'
+  );
+
+  info.append(
+    node('strong',a.name),
+    node(
+      'p',
+      types[a.type] || 'Konto',
+      'muted'
+    )
+  );
+
+  title.append(icon,info);
+
+  const value = accountBalance(a);
+
+  const amount = node(
+    'div',
+    euro(value),
+    'accountV9Amount'
+  );
+
+  amount.classList.add(
+    value<0?'red':'green'
+  );
+
+  const actions = node(
+    'div',
+    '',
+    'accountV9Actions'
+  );
+
+  actions.append(
+
+    button(
+      'Bearbeiten',
+      ()=>editAccount(a)
+    ),
+
+    button(
+      'Löschen',
+      ()=>deleteAccount(a),
+      'delete'
+    )
+
+  );
+
+  card.append(
+    title,
+    amount,
+    actions
+  );
+
+  return card;
+
+}
+
+function editAccount(a){
+
+  const name = prompt(
+    'Kontoname:',
+    a.name
+  );
+
+  if(name===null) return;
+
+  if(!name.trim()) return;
+
+  const value = prompt(
+
+    'Startguthaben in Euro:',
+    (a.opening/100).toFixed(2)
+
+  );
+
+  if(value===null) return;
+
+  if(!value.trim()) return;
+
+  const opening = cents(
+    value.replace(',','.')
+  );
+
+  if(!Number.isSafeInteger(opening)){
+
+    alert('Ungültiger Betrag.');
+
+    return;
+
+  }
+
+  if(!ready()) return;
+
+  if(!accounts().includes(a)) return;
+
+  a.name = name.trim().slice(0,60);
+
+  a.opening = opening;
+
+  synchronizeStart();
+
+  loadProfile();
+
+  save();
+
+}
+
+function deleteAccount(a){
+
+  if(a.id===mainAccount().id){
+
+    alert(
+      'Das Hauptkonto kann nicht '
+      +'gelöscht werden.'
+    );
+
+    return;
+
+  }
+
+  const used =
+
+    data.transactions.some(
+      t=>t.accountId===a.id
+    )
+
+    || transfers().some(
+      t=>t.from===a.id
+      || t.to===a.id
+    );
+
+  if(used || accountBalance(a)!==0){
+
+    alert(
+
+      'Nur unbenutzte Konten '
+      +'mit einem Saldo von 0 € '
+      +'können gelöscht werden.'
+
+    );
+
+    return;
+
+  }
+
+  if(!confirm('Konto löschen?')) return;
+
+  if(!ready()) return;
+
+  data.accounts = accounts().filter(
+    x=>x.id!==a.id
+  );
+
+  synchronizeStart();
+
+  loadProfile();
+
+  save();
+
+}
+
+form('accountFormV9',f=>{
+
+  const name =
+    $('accountNameV9').value.trim();
+
+  const type =
+    $('accountTypeV9').value;
+
+  const opening = cents(
+    $('accountOpeningV9').value
+  );
+
+  if(!name) return;
+
+  if(!Object.hasOwn(types,type)) return;
+
+  if(!Number.isSafeInteger(opening)){
+
+    alert('Ungültiger Betrag.');
+
+    return;
+
+  }
+
+  if(accounts().some(
+    a=>a.name.toLowerCase()
+    ===name.toLowerCase()
+  )){
+
+    alert('Konto existiert bereits.');
+
+    return;
+
+  }
+
+  accounts().push({
+
+    id:crypto.randomUUID(),
+
+    name:name,
+
+    type:type,
+
+    opening:opening
+
+  });
+
+  synchronizeStart();
+
+  loadProfile();
+
+  f.reset();
+
+  $('addAccountPanelV9').open = false;
+
+  save();
+
+});
+
+form('transactionForm',f=>{
+
+  const description =
+    $('description').value.trim();
+
+  const amount =
+    cents($('amount').value);
+
+  const selected =
+    $('category').value;
+
+  const accountId =
+    accountSelect.value;
+
+  if(!description) return;
+
+  if(!Number.isSafeInteger(amount)
+    || amount<=0) return;
+
+  if(!accounts().some(
+    a=>a.id===accountId
+  )) return;
+
+  const custom =
+
+    (data.customCategories || [])
+
+    .find(c=>c.id===selected);
+
+  const transaction = {
+
+    id:crypto.randomUUID(),
+
+    description:description,
+
+    amount:amount,
+
+    category:custom
+      ? custom.type
+      : selected,
+
+    date:new Date().toISOString(),
+
+    accountId:accountId
+
+  };
+
+  if(custom){
+
+    transaction.customCategory =
+      custom.id;
+
+    transaction.customName =
+      custom.name;
+
+    transaction.customColor =
+      custom.color;
+
+  }
+
+  data.transactions.unshift(
+    transaction
+  );
+
+  f.reset();
+
+  accountSelect.value = accountId;
+
+  save();
+
+});
+
+form('transferFormV9',f=>{
+
+  const from =
+    $('transferFromV9').value;
+
+  const to =
+    $('transferToV9').value;
+
+  const amount = cents(
+    $('transferAmountV9').value
+  );
+
+  const note =
+    $('transferNoteV9').value.trim();
+
+  if(from===to){
+
+    alert(
+      'Bitte zwei unterschiedliche '
+      +'Konten auswählen.'
+    );
+
+    return;
+
+  }
+
+  if(!Number.isSafeInteger(amount)
+    || amount<=0) return;
+
+  const source = accounts().find(
+    a=>a.id===from
+  );
+
+  const destination = accounts().find(
+    a=>a.id===to
+  );
+
+  if(!source || !destination) return;
+
+  if(accountBalance(source)<amount){
+
+    if(!confirm(
+
+      'Das Ausgangskonto wäre '
+      +'nach der Umbuchung negativ. '
+      +'Trotzdem fortfahren?'
+
+    )) return;
+
+  }
+
+  if(!ready()) return;
+
+  transfers().unshift({
+
+    id:crypto.randomUUID(),
+
+    from:from,
+
+    to:to,
+
+    amount:amount,
+
+    note:note || 'Umbuchung',
+
+    date:new Date().toISOString()
+
+  });
+
+  f.reset();
+
+  save();
+
+});
+
+function renderTransfers(){
+
+  const list = $('transferListV9');
+
+  list.replaceChildren();
+
+  if(!transfers().length){
+
+    list.textContent =
+      'Noch keine Umbuchungen.';
+
+    return;
+
+  }
+
+  transfers().forEach(t=>{
+
+    const from = accounts().find(
+      a=>a.id===t.from
+    );
+
+    const to = accounts().find(
+      a=>a.id===t.to
+    );
+
+    const card = node(
+      'div',
+      '',
+      'accountV9'
+    );
+
+    card.append(
+
+      node('strong',t.note),
+
+      node(
+        'p',
+        (from?.name || 'Konto')
+        +' → '
+        +(to?.name || 'Konto')
+      ),
+
+      node(
+        'div',
+        euro(t.amount),
+        'metric'
+      ),
+
+      node(
+        'p',
+        new Date(t.date)
+        .toLocaleDateString('de-DE'),
+        'muted'
+      ),
+
+      button(
+
+        'Umbuchung löschen',
+
+        ()=>{
+
+          if(!confirm(
+
+            'Umbuchung rückgängig '
+            +'machen?'
+
+          )) return;
+
+          if(!ready()) return;
+
+          data.transfers =
+            transfers().filter(
+              x=>x.id!==t.id
+            );
+
+          save();
+
+        },
+
+        'delete'
+
+      )
+
+    );
+
+    list.append(card);
+
+  });
+
+}
+
+function renderForecast(){
+
+  const results =
+    $('forecastResultsV9');
+
+  results.replaceChildren();
+
+  const leisure =
+    Number.isSafeInteger(
+      data.forecastLeisure
+    )
+
+    ? data.forecastLeisure
+
+    : calculate().budget;
+
+  $('forecastLeisureV9').value =
+    leisure/100;
+
+  const monthly =
+
+    data.salary
+
+    -data.fixed
+
+    -data.essential
+
+    -leisure;
+
+  $('forecastMonthlyV9').textContent =
+    euro(monthly);
+
+  [3,6,12].forEach(months=>{
+
+    const projected =
+
+      netWorth()+monthly*months;
+
+    const card = node(
+      'div',
+      '',
+      'accountV9'
+    );
+
+    card.append(
+
+      node(
+        'small',
+        'In '+months+' Monaten'
+      ),
+
+      node(
+        'div',
+        euro(projected),
+        'metric'
+      ),
+
+      node(
+
+        'p',
+
+        'Veränderung: '
+
+        +euro(monthly*months),
+
+        monthly>=0?'green':'red'
+
+      )
+
+    );
+
+    results.append(card);
+
+  });
+
+  if(!data.salary){
+
+    results.append(
+
+      node(
+        'p',
+        'Ergänze dein Finanzprofil '
+        +'für eine bessere Prognose.',
+        'muted'
+      )
+
+    );
+
+  }
+
+}
+
+$('forecastSaveV9').onclick =
+  function(){
+
+    if(!ready()) return;
+
+    const value = cents(
+      $('forecastLeisureV9').value
+    );
+
+    if(!Number.isSafeInteger(value)
+      || value<0) return;
+
+    data.forecastLeisure = value;
+
+    save();
+
+  };
+
+const oldLoadProfile = loadProfile;
+
+loadProfile = function(){
+
+  oldLoadProfile();
+
+  if(key){
+
+    $('start').value =
+      mainAccount().opening/100;
+
+  }
+
+};
+
+const startLabel =
+  $('start').previousElementSibling;
+
+if(startLabel){
+
+  startLabel.textContent =
+    'Startguthaben Hauptkonto (€)';
+
+}
+
+form('profileForm',()=>{
+
+  const values = {};
+
+  for(const field of fields){
+
+    values[field] = field==='rate'
+
+      ? Number($(field).value)
+
+      : cents($(field).value);
+
+    if(!Number.isSafeInteger(
+      values[field]
+    )) return;
+
+  }
+
+  if(values.rate<0
+    || values.rate>100) return;
+
+  mainAccount().opening =
+    values.start;
+
+  for(const field of fields){
+
+    if(field!=='start'){
+
+      data[field] = values[field];
+
+    }
+
+  }
+
+  synchronizeStart();
+
+  save();
+
+  openPage('home');
+
+});
+
+function renderAccounts(){
+
+  const ids = [
+
+    'accountListV9',
+
+    'transferListV9',
+
+    'forecastResultsV9',
+
+    'homeAccountsV9',
+
+    'assetTrackV9',
+
+    'netWorthV9',
+
+    'assetsV9',
+
+    'debtsV9',
+
+    'forecastMonthlyV9'
+
+  ];
+
+  ids.forEach(id=>{
+
+    $(id).replaceChildren();
+
+  });
+
+  if(!key){
+
+    summary.hidden = true;
+
+    [
+
+      'transactionAccountV9',
+
+      'transferFromV9',
+
+      'transferToV9'
+
+    ].forEach(id=>{
+
+      $(id).replaceChildren();
+
+    });
+
+    $('forecastLeisureV9').value = '';
+
+    return;
+
+  }
+
+  summary.hidden = false;
+
+  const assets = totalAssets();
+
+  const debts = totalDebts();
+
+  $('netWorthV9').textContent =
+    euro(assets-debts);
+
+  $('assetsV9').textContent =
+    euro(assets);
+
+  $('debtsV9').textContent =
+    euro(debts);
+
+  accounts().forEach((a,i)=>{
+
+    const value = accountBalance(a);
+
+    $('accountListV9').append(
+      createAccountCard(a)
+    );
+
+    if(i<3){
+
+      row(
+        $('homeAccountsV9'),
+        a.name,
+        euro(value)
+      );
+
+    }
+
+    if(assets>0 && value>0){
+
+      const segment =
+        document.createElement('span');
+
+      segment.style.width =
+        value/assets*100+'%';
+
+      segment.style.background =
+        colors[i%colors.length];
+
+      $('assetTrackV9').append(
+        segment
+      );
+
+    }
+
+  });
+
+  [
+
+    'transactionAccountV9',
+
+    'transferFromV9',
+
+    'transferToV9'
+
+  ].forEach(fillSelect);
+
+  if(accounts().length>1
+
+    && $('transferFromV9').value
+
+    ===$('transferToV9').value){
+
+    $('transferToV9').value =
+
+      accounts().find(
+
+        a=>a.id!==
+
+        $('transferFromV9').value
+
+      ).id;
+
+  }
+
+  const rows =
+    $('history').querySelectorAll(
+      '.row'
+    );
+
+  rows.forEach((r,i)=>{
+
+    const t = data.transactions[i];
+
+    if(!t) return;
+
+    const a = transactionAccount(t);
+
+    const label = node(
+      'small',
+      'Konto: '+a.name
+    );
+
+    label.style.display = 'block';
+
+    r.firstElementChild.append(label);
+
+    const change = button(
+
+      'Konto',
+
+      ()=>{
+
+        const list = accounts();
+
+        const options = list.map(
+
+          (x,j)=>(j+1)+'. '+x.name
+
+        ).join('\n');
+
+        const answer = prompt(
+
+          'Kontonummer auswählen:\n'
+
+          +options
+
+        );
+
+        if(answer===null) return;
+
+        const index =
+          Number(answer)-1;
+
+        if(!Number.isInteger(index)
+          || !list[index]) return;
+
+        if(!ready()) return;
+
+        if(!data.transactions
+          .includes(t)) return;
+
+        t.accountId = list[index].id;
+
+        save();
+
+      }
+
+    );
+
+    change.style.padding = '8px';
+
+    change.style.fontSize = '11px';
+
+    r.append(change);
+
+  });
+
+  renderTransfers();
+
+  renderForecast();
+
+}
+
+render = function(){
+
+  if(key){
+
+    accounts();
+
+    transfers();
+
+    synchronizeStart();
+
+  }
+
+  previousRender();
+
+  renderAccounts();
+
+};
+
+const balanceTitle =
+  $('balance').previousElementSibling;
+
+if(balanceTitle){
+
+  balanceTitle.textContent =
+    'Gesamtvermögen';
+
+}
+
+const version = $('premiumVersionV8');
+
+if(version){
+
+  version.textContent =
+    'Version 0.9 · Entwicklung 1/3';
+
+}
+
+render();
+
+})();
+</script>
