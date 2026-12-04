@@ -951,5 +951,487 @@ render();
 })();
 </script>
 
+<script>
+(() => {
+  const vault = "finanzAppEncryptedV4";
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  let key = null;
+  let salt = null;
+  let locked = true;
+  let busy = false;
+  let timer;
+  let pending = Promise.resolve();
+  let failed = false;
+
+  const app = document.querySelector("main");
+  const nav = document.querySelector("nav");
+
+  const encode = bytes =>
+    btoa(Array.from(new Uint8Array(bytes),
+      b => String.fromCharCode(b)).join(""));
+
+  const decode = value =>
+    Uint8Array.from(atob(value),
+      c => c.charCodeAt(0));
+
+  async function derive(password, s) {
+    const material = await crypto.subtle.importKey(
+      "raw", encoder.encode(password),
+      "PBKDF2", false, ["deriveKey"]
+    );
+
+    return crypto.subtle.deriveKey({
+      name: "PBKDF2",
+      salt: s,
+      iterations: 600000,
+      hash: "SHA-256"
+    }, material, {
+      name: "AES-GCM",
+      length: 256
+    }, false, ["encrypt", "decrypt"]);
+  }
+
+  async function encrypt(snapshot, k, s) {
+    const iv = crypto.getRandomValues(
+      new Uint8Array(12)
+    );
+
+    const encrypted = await crypto.subtle.encrypt(
+      {name: "AES-GCM", iv},
+      k, encoder.encode(snapshot)
+    );
+
+    return JSON.stringify({
+      version: 4,
+      salt: encode(s),
+      iv: encode(iv),
+      content: encode(encrypted)
+    });
+  }
+
+  async function decrypt(raw, password) {
+    const record = JSON.parse(raw);
+
+    if (record.version !== 4)
+      throw new Error("Unbekanntes Format");
+
+    const s = decode(record.salt);
+    const k = await derive(password, s);
+
+    const plain = await crypto.subtle.decrypt({
+      name: "AES-GCM",
+      iv: decode(record.iv)
+    }, k, decode(record.content));
+
+    const restored = JSON.parse(
+      decoder.decode(plain)
+    );
+
+    if (!Array.isArray(restored.transactions)
+      || !Array.isArray(restored.goals)
+      || !Array.isArray(restored.recurring))
+      throw new Error("Ungültige Daten");
+
+    return {restored, k, s};
+  }
+
+  const screen = document.createElement("div");
+
+  screen.style.cssText =
+    "position:fixed;inset:0;z-index:9999;" +
+    "background:#101914;overflow:auto;" +
+    "padding:60px 24px;color:white;";
+
+  screen.innerHTML = `
+    <div style="max-width:420px;margin:auto">
+      <div style="text-align:center;margin:30px 0">
+        <div style="font-size:52px">🔒</div>
+        <h1>Meine Finanzen</h1>
+        <p class="muted">
+          Dein Geld. Deine Privatsphäre.
+        </p>
+      </div>
+      <div class="card">
+        <h2 id="lockTitle"></h2>
+        <form id="unlockForm">
+          <label>Dein Passwort</label>
+          <input id="vaultPassword"
+            type="password" required
+            autocomplete="current-password">
+          <div id="confirmArea">
+            <label>Passwort wiederholen</label>
+            <input id="vaultConfirm"
+              type="password"
+              autocomplete="new-password">
+          </div>
+          <button class="primary" id="unlockButton">
+            Weiter
+          </button>
+        </form>
+        <p id="lockMessage" class="muted"></p>
+      </div>
+      <p class="muted" style="text-align:center">
+        AES-256-GCM · Lokale Speicherung
+      </p>
+    </div>
+  `;
+
+  document.body.appendChild(screen);
+
+  function showLock() {
+    locked = true;
+    app.style.display = "none";
+    nav.style.display = "none";
+    screen.style.display = "block";
+
+    const exists = !!localStorage.getItem(vault);
+
+    $("lockTitle").textContent = exists
+      ? "Willkommen zurück"
+      : "Passwort festlegen";
+
+    $("confirmArea").style.display =
+      exists ? "none" : "block";
+
+    $("vaultConfirm").required = !exists;
+
+    $("unlockButton").textContent = exists
+      ? "App entsperren"
+      : "Passwort erstellen";
+
+    $("lockMessage").textContent = exists
+      ? "Gib dein persönliches Passwort ein."
+      : "Mindestens 12 Zeichen. Bewahre dein Passwort sicher auf.";
+
+    $("unlockForm").reset();
+  }
+
+  function restartTimer() {
+    clearTimeout(timer);
+    if (!locked && !busy)
+      timer = setTimeout(lockApp, 300000);
+  }
+
+  function showApp() {
+    locked = false;
+    screen.style.display = "none";
+    app.style.display = "";
+    nav.style.display = "";
+
+    $("unlockForm").reset();
+    $("lockMessage").textContent = "";
+
+    loadProfile();
+    render();
+    openPage("home");
+    restartTimer();
+  }
+
+  save = function() {
+    if (locked || !key || busy) return;
+
+    const snapshot = JSON.stringify(data);
+    const currentKey = key;
+    const currentSalt = salt;
+
+    pending = pending.then(async () => {
+      const raw = await encrypt(
+        snapshot, currentKey, currentSalt
+      );
+      localStorage.setItem(vault, raw);
+      failed = false;
+    }).catch(() => {
+      failed = true;
+      alert("Verschlüsseltes Speichern fehlgeschlagen.");
+    });
+
+    render();
+    restartTimer();
+    return pending;
+  };
+
+  async function lockApp() {
+    if (locked || busy) return;
+    busy = true;
+
+    app.style.display = "none";
+    nav.style.display = "none";
+    screen.style.display = "block";
+    $("lockMessage").textContent =
+      "Daten werden gesichert …";
+
+    await pending;
+
+    if (failed) {
+      busy = false;
+      showApp();
+      alert("Sperren abgebrochen: Daten konnten nicht gespeichert werden.");
+      return;
+    }
+
+    clearTimeout(timer);
+
+    key = null;
+    salt = null;
+    data = {...defaults(), recurring: []};
+
+    document.querySelectorAll("main form")
+      .forEach(form => form.reset());
+
+    loadProfile();
+    render();
+
+    busy = false;
+    showLock();
+  }
+
+  $("unlockForm").onsubmit = async event => {
+    event.preventDefault();
+    if (busy) return;
+
+    busy = true;
+    $("unlockButton").disabled = true;
+
+    const password = $("vaultPassword").value;
+
+    try {
+      const existing = localStorage.getItem(vault);
+
+      if (existing) {
+        const result = await decrypt(
+          existing, password
+        );
+
+        data = result.restored;
+        key = result.k;
+        salt = result.s;
+      } else {
+        if (password.length < 12)
+          throw new Error(
+            "Bitte mindestens 12 Zeichen verwenden."
+          );
+
+        if (password !== $("vaultConfirm").value)
+          throw new Error(
+            "Die Passwörter stimmen nicht überein."
+          );
+
+        salt = crypto.getRandomValues(
+          new Uint8Array(16)
+        );
+
+        key = await derive(password, salt);
+
+        data = {...defaults(), recurring: []};
+
+        const raw = await encrypt(
+          JSON.stringify(data), key, salt
+        );
+
+        localStorage.setItem(vault, raw);
+      }
+
+      localStorage.removeItem(storageKey);
+      storageError = false;
+      failed = false;
+      busy = false;
+      showApp();
+
+      document.dispatchEvent(
+        new Event("visibilitychange")
+      );
+
+    } catch (error) {
+      key = null;
+      salt = null;
+
+      $("lockMessage").textContent =
+        error.name === "OperationError"
+        ? "Falsches Passwort oder beschädigte Daten."
+        : error.message;
+    } finally {
+      busy = false;
+      $("unlockButton").disabled = false;
+      if (!locked) restartTimer();
+    }
+  };
+
+  exportData = async function() {
+    if (locked || busy) return;
+
+    await pending;
+
+    if (failed) {
+      alert("Datensicherung derzeit nicht möglich.");
+      return;
+    }
+
+    const raw = localStorage.getItem(vault);
+    if (!raw) return;
+
+    const blob = new Blob([raw], {
+      type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "finanz-app-verschluesselt.json";
+    a.click();
+
+    setTimeout(
+      () => URL.revokeObjectURL(url), 2000
+    );
+  };
+
+  resetData = async function() {
+    if (locked || busy) return;
+
+    if (!confirm(
+      "Wirklich alle Finanzdaten und das Passwort löschen?"
+    )) return;
+
+    busy = true;
+    await pending;
+
+    try {
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(vault);
+
+      key = null;
+      salt = null;
+      failed = false;
+      data = {...defaults(), recurring: []};
+
+      loadProfile();
+      render();
+      showLock();
+    } catch {
+      alert("Löschen fehlgeschlagen.");
+    } finally {
+      busy = false;
+    }
+  };
+
+  const privacy = Array.from(
+    $("settings").querySelectorAll(".card")
+  ).find(card =>
+    card.querySelector("h2")?.textContent
+      === "Datenschutz"
+  );
+
+  privacy.innerHTML = `
+    <h2>🔒 Sicherheit und Datenschutz</h2>
+    <p>
+      Deine Finanzdaten werden lokal mit
+      AES-256-GCM verschlüsselt gespeichert.
+    </p>
+    <p class="muted">
+      Automatische Sperre nach fünf Minuten
+      Inaktivität. Ein vergessenes Passwort
+      kann zum Datenverlust führen.
+    </p>
+    <button class="primary" id="manualLock">
+      App jetzt sperren
+    </button>
+    <br><br>
+    <button class="primary" onclick="exportData()">
+      Verschlüsselte Datensicherung
+    </button>
+    <br><br>
+    <label>Sicherung wiederherstellen</label>
+    <input id="backupFile" type="file"
+      accept=".json,application/json">
+    <label>Passwort der Sicherungsdatei</label>
+    <input id="backupPassword" type="password">
+    <button class="primary" id="restoreBackup">
+      Sicherung wiederherstellen
+    </button>
+    <br><br>
+    <button class="primary delete"
+      onclick="resetData()">
+      Alle Finanzdaten löschen
+    </button>
+  `;
+
+  $("manualLock").onclick = lockApp;
+
+  $("restoreBackup").onclick = async () => {
+    if (locked || busy) return;
+
+    const file = $("backupFile").files[0];
+    const password = $("backupPassword").value;
+
+    if (!file || !password) {
+      alert("Datei und Passwort erforderlich.");
+      return;
+    }
+
+    if (!confirm(
+      "Aktuelle Finanzdaten durch Sicherung ersetzen?"
+    )) return;
+
+    busy = true;
+    clearTimeout(timer);
+
+    try {
+      await pending;
+
+      const raw = await file.text();
+      const result = await decrypt(raw, password);
+
+      localStorage.setItem(vault, raw);
+
+      data = result.restored;
+      key = result.k;
+      salt = result.s;
+      failed = false;
+
+      loadProfile();
+      render();
+
+      $("backupFile").value = "";
+      $("backupPassword").value = "";
+
+      alert("Sicherung wiederhergestellt.");
+    } catch {
+      alert("Datei oder Passwort ungültig.");
+    } finally {
+      busy = false;
+      restartTimer();
+    }
+  };
+
+  ["pointerdown", "keydown", "touchstart"]
+    .forEach(event =>
+      document.addEventListener(
+        event, restartTimer, {passive:true}
+      )
+    );
+
+  document.addEventListener(
+    "visibilitychange", () => {
+      if (document.hidden && !locked)
+        lockApp();
+    }
+  );
+
+  document.querySelectorAll("#settings p")
+    .forEach(p => {
+      if (p.textContent.includes("Version 0.3"))
+        p.textContent =
+          "Meine Finanzen · Version 0.4";
+    });
+
+  data = {...defaults(), recurring: []};
+  loadProfile();
+  render();
+  showLock();
+})();
+</script>
+
 </body>
 </html>
