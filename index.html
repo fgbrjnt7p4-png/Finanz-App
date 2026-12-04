@@ -1,242 +1,247 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101914">
 <title>Meine Finanzen</title>
 <style>
-*{box-sizing:border-box}
-:root{
---bg:#101914;
---card:#1c2a22;
---green:#a4e8b6;
---muted:#afc5b7;
---red:#ff9e9e;
-}
+
+*{
+box-sizing:border-box}
 body{
 margin:0;
-background:var(--bg);
+background:#101914;
 color:white;
-font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
-}
-main{
+font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main,#lock{
 max-width:650px;
 margin:auto;
-padding:24px 18px 120px;
-}
-header{
+padding:24px 18px 120px}
+header,.row{
 display:flex;
 align-items:center;
 justify-content:space-between;
-margin-bottom:24px;
-}
-h1{font-size:27px;margin:0}
-h2{font-size:20px;margin-top:0}
-h3{font-size:16px;margin:0 0 12px}
-p{line-height:1.6}
-small,.muted{color:var(--muted)}
+gap:12px}
+header{
+margin-bottom:24px}
+h1{
+font-size:27px;
+margin:0}
+h2{
+font-size:20px;
+margin-top:0}
+small,label,.muted{
+color:#afc5b7}
+p{
+line-height:1.6}
 .card{
-background:var(--card);
+background:#1c2a22;
 border:1px solid #293d30;
 padding:20px;
 border-radius:24px;
-margin-bottom:15px;
-}
+margin-bottom:15px}
 .balance{
-background:linear-gradient(135deg,#305e43,#203c2c);
-padding:25px;
-}
+background:linear-gradient(135deg,#305e43,#203c2c)}
 .amount{
 font-size:36px;
 font-weight:750;
-margin:12px 0 20px;
-letter-spacing:-1px;
-}
-.green{color:var(--green)}
-.red{color:var(--red)}
+margin:12px 0}
+.green{
+color:#a4e8b6}
+.red{
+color:#ff9e9e}
 .grid{
 display:grid;
 grid-template-columns:1fr 1fr;
-gap:12px;
-}
+gap:12px}
 .metric{
 font-size:23px;
 font-weight:bold;
-margin-top:10px;
-}
+margin-top:10px}
 .row{
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:10px;
-padding:14px 0;
+padding:12px 0;
 border-bottom:1px solid #35483c;
-}
+overflow-wrap:anywhere}
 input,select,button{
 font:inherit;
-border-radius:13px;
-}
+border-radius:13px}
 input,select{
 width:100%;
 background:#101914;
 color:white;
 border:1px solid #405448;
 padding:14px;
-margin:8px 0 16px;
-font-size:16px;
-}
+margin:8px 0 16px}
 label{
-display:block;
-font-size:14px;
-color:#c4d5ca;
-}
+display:block}
 button{
 border:0;
-background:var(--green);
+background:#a4e8b6;
 color:#10291b;
 font-weight:700;
 padding:15px;
-cursor:pointer;
-}
-.primary{width:100%}
+cursor:pointer}
+button:disabled{
+opacity:.5}
+.primary{
+width:100%;
+margin-bottom:10px}
+.delete{
+background:#483030;
+color:#ffbaba}
 .iconbutton{
 background:#263a2d;
-color:var(--green);
-font-size:22px;
-padding:10px 15px;
-}
+color:#a4e8b6;
+font-size:22px}
 nav{
 position:fixed;
 bottom:0;
 left:0;
 right:0;
 display:flex;
-justify-content:space-around;
 background:#17251c;
-border-top:1px solid #35483c;
 padding:12px 4px calc(12px + env(safe-area-inset-bottom));
-z-index:10;
-}
+z-index:10}
 nav button{
 background:transparent;
 color:#94a99a;
 font-size:10px;
 padding:4px;
-flex:1;
-}
-nav button span{
+flex:1}
+nav span{
 display:block;
-font-size:23px;
-margin-bottom:5px;
-}
-nav button.active{color:var(--green)}
-.page{display:none}
-.page.active{display:block}
+font-size:23px}
+nav button.active{
+color:#a4e8b6}
+.page{
+display:none}
+.page.active{
+display:block}
+[hidden]{
+display:none!important}
 .progress{
 height:10px;
-border-radius:20px;
 background:#35483c;
+border-radius:20px;
 overflow:hidden;
-margin:12px 0;
-}
+margin:12px 0}
 .fill{
 height:100%;
-border-radius:20px;
-background:var(--green);
-}
-.delete{
-background:#483030;
-color:#ffbaba;
-padding:7px 12px;
-}
-.notice{
-border-left:3px solid var(--green);
-padding-left:12px;
-}
+background:#a4e8b6}
 .chart{
 width:170px;
 height:170px;
 border-radius:50%;
 margin:20px auto;
 display:grid;
-place-items:center;
-}
+place-items:center}
 .chart-center{
 width:125px;
 height:125px;
-background:var(--card);
+background:#1c2a22;
 border-radius:50%;
 display:grid;
 place-content:center;
-text-align:center;
-}
+text-align:center}
+#lock{
+padding-top:60px;
+max-width:450px}
+#status{
+position:sticky;
+top:0;
+background:#483030;
+padding:10px;
+z-index:20}
+
+
 </style>
 </head>
 <body>
-<main>
-
+<div id="lock">
+<div style="text-align:center;margin:30px 0">
+<div style="font-size:52px">🔒</div>
+<h1>Meine Finanzen</h1>
+<p class="muted">Dein Geld. Deine Privatsphäre.</p>
+</div>
+<div class="card">
+<h2 id="lockTitle">
+</h2>
+<button id="faceUnlock" class="primary" hidden>Mit Face ID entsperren</button>
+<form id="unlockForm">
+<label>Dein Passwort</label>
+<input id="password" type="password" required autocomplete="current-password">
+<div id="confirmArea">
+<label>Passwort wiederholen</label>
+<input id="confirmPassword" type="password" autocomplete="new-password">
+</div>
+<button class="primary">Weiter</button>
+</form>
+<p id="message" role="status">
+</p>
+</div>
+</div>
+<main id="app" hidden>
+<div id="status" hidden>
+</div>
 <header>
 <div>
 <small>Dein Geld. Deine Zukunft.</small>
 <h1>Meine Finanzen</h1>
 </div>
-<button class="iconbutton" onclick="openPage('settings')" aria-label="Einstellungen">⚙</button>
+<button class="iconbutton" onclick="openPage('settings')">⚙</button>
 </header>
-
 <section id="home" class="page active">
-
 <div class="card balance">
 <small>Aktueller Kontostand</small>
-<div class="amount" id="balance">0,00 €</div>
+<div class="amount" id="balance">
+</div>
 <div class="row">
 <small>Verbleibendes Freizeitbudget</small>
-<strong id="remaining">0 €</strong>
+<strong id="remaining">
+</strong>
 </div>
 </div>
-
 <div class="grid">
 <div class="card">
 <small>◎ Sparrate</small>
-<div class="metric green" id="saving">0 €</div>
+<div class="metric green" id="saving">
+</div>
 </div>
 <div class="card">
 <small>◷ Tagesbudget</small>
-<div class="metric green" id="daily">0 €</div>
+<div class="metric green" id="daily">
+</div>
 </div>
 <div class="card">
 <small>↗ Einnahmen</small>
-<div class="metric green" id="income">0 €</div>
+<div class="metric green" id="income">
+</div>
 </div>
 <div class="card">
 <small>↘ Ausgaben</small>
-<div class="metric red" id="expenses">0 €</div>
+<div class="metric red" id="expenses">
 </div>
 </div>
-
+</div>
 <div class="card">
-<h3>✦ Dein Finanzcoach</h3>
-<p id="homeAdvice"></p>
+<h2>✦ Dein Finanzcoach</h2>
+<p id="homeAdvice">
+</p>
 </div>
-
 <button class="primary" onclick="openPage('transactions')">+ Transaktion hinzufügen</button>
-
-<p class="muted">Budgetwerte sind Planungswerte und berücksichtigen nicht alle anstehenden Zahlungen.</p>
+<button class="primary" onclick="openPage('settings')">Meine Fixkosten verwalten</button>
+<p class="muted">Budgetwerte sind Planungswerte.</p>
 </section>
-
 <section id="transactions" class="page">
 <div class="card">
 <h2>Neue Transaktion</h2>
 <form id="transactionForm">
-
 <label>Beschreibung</label>
-<input id="description" placeholder="z. B. Supermarkt" required maxlength="100">
-
+<input id="description" required maxlength="100">
 <label>Betrag (€)</label>
 <input id="amount" type="number" min="0.01" step="0.01" required>
-
 <label>Kategorie</label>
 <select id="category">
 <option value="leisure">Freizeit und Shopping</option>
@@ -245,82 +250,80 @@ text-align:center;
 <option value="income">Einnahmen</option>
 <option value="saving">Sparüberweisung</option>
 </select>
-
 <button class="primary">Transaktion speichern</button>
 </form>
 </div>
-
 <div class="card">
 <h2>Deine Buchungen</h2>
-<div id="history"></div>
+<div id="history">
+</div>
 </div>
 </section>
-
 <section id="analysis" class="page">
 <div class="card">
 <h2>Ausgabenanalyse</h2>
 <small>Aktueller Monat</small>
-
 <div class="chart" id="chart">
 <div class="chart-center">
 <small>Ausgaben</small>
-<strong id="chartTotal">0 €</strong>
+<strong id="chartTotal">
+</strong>
 </div>
 </div>
-
-<div id="categories"></div>
+<div id="categories">
 </div>
-
+</div>
 <div class="card">
 <h2>Dein Freizeitbudget</h2>
-<div class="metric" id="monthlyBudget">0 €</div>
-<div class="progress">
-<div class="fill" id="budgetProgress"></div>
+<div id="monthlyBudget" class="metric">
 </div>
-<p id="budgetInfo"></p>
+<div class="progress">
+<div class="fill" id="budgetProgress">
+</div>
+</div>
+<p id="budgetInfo">
+</p>
 </div>
 </section>
-
 <section id="savings" class="page">
 <div class="card">
 <h2>Deine Sparplanung</h2>
 <small>Mögliche Ersparnisse nach 12 Monaten</small>
-<div class="amount green" id="annualSavings">0 €</div>
+<div class="amount green" id="annualSavings">
 </div>
-
+</div>
 <div class="card">
 <h2>Neues Sparziel</h2>
 <form id="goalForm">
 <label>Wofür möchtest du sparen?</label>
-<input id="goalName" placeholder="Urlaub, Auto, Notgroschen" maxlength="80" required>
+<input id="goalName" required maxlength="80">
 <label>Zielbetrag (€)</label>
 <input id="goalTarget" type="number" min="0.01" step="0.01" required>
 <button class="primary">Sparziel erstellen</button>
 </form>
 </div>
-
-<div id="goals"></div>
-<small>Sparziele sind separate Planungswerte. Ein Fortschritt verändert deinen Kontostand nicht.</small>
+<div id="goals">
+</div>
+<small>Sparziele verändern deinen Kontostand nicht.</small>
 </section>
-
 <section id="coach" class="page">
 <div class="card">
 <h2>✦ Dein Finanzcoach</h2>
-<p id="coachAdvice"></p>
+<p id="coachAdvice">
+</p>
 </div>
-
 <div class="card">
 <h2>Deine Sparquote</h2>
-<div class="amount green" id="actualRate">0 %</div>
-<p>Eine Sparquote von 20 % kann als Orientierung dienen. Deine tatsächlichen Kosten haben Vorrang.</p>
+<div class="amount green" id="actualRate">
 </div>
-
+<p>20 % können als Orientierung dienen.</p>
+</div>
 <div class="card">
 <h2>Dein Notgroschen</h2>
-<small>Orientierung: drei Monate notwendige Ausgaben</small>
-<div class="amount" id="emergency">0 €</div>
+<small>Drei Monate notwendige Ausgaben</small>
+<div class="amount" id="emergency">
 </div>
-
+</div>
 <div class="card">
 <h2>Kann ich mir das leisten?</h2>
 <form id="purchaseForm">
@@ -328,1161 +331,515 @@ text-align:center;
 <input id="purchase" type="number" min="0.01" step="0.01" required>
 <button class="primary">Kauf prüfen</button>
 </form>
-<p id="purchaseResult"></p>
+<p id="purchaseResult">
+</p>
 </div>
 </section>
-
 <section id="settings" class="page">
+<div class="card">
+<h2>🔒 Sicherheit und Datenschutz</h2>
+<p id="faceStatus">
+</p>
+<form id="faceForm">
+<label>App-Passwort zur Aktivierung</label>
+<input id="facePassword" type="password" required autocomplete="current-password">
+<button class="primary">Face ID aktivieren</button>
+</form>
+<button id="faceDisable" class="primary" hidden>Face ID deaktivieren</button>
+<button id="manualLock" class="primary">App jetzt sperren</button>
+<button id="backup" class="primary">Verschlüsselte Datensicherung</button>
+<form id="restoreForm">
+<label>Sicherung wiederherstellen</label>
+<input id="backupFile" type="file" accept=".json,application/json" required>
+<label>Passwort der Sicherung</label>
+<input id="backupPassword" type="password" required>
+<button class="primary">Sicherung wiederherstellen</button>
+</form>
+<button id="reset" class="primary delete">Alle Finanzdaten löschen</button>
+<p class="muted">Passwort sicher aufbewahren. Automatische Sperre nach fünf Minuten und beim Verlassen der App.</p>
+</div>
+<div class="card">
+<h2>Meine Fixkosten</h2>
+<div id="fixedTotal" class="amount green">
+</div>
+<form id="fixedForm">
+<label>Bezeichnung</label>
+<input id="fixedName" required maxlength="80">
+<label>Monatlicher Betrag (€)</label>
+<input id="fixedAmount" type="number" min="0.01" step="0.01" required>
+<label>Abbuchungstag (1–28)</label>
+<input id="fixedDay" type="number" min="1" max="28" required>
+<button class="primary">Fixkosten hinzufügen</button>
+</form>
+<div id="fixedList">
+</div>
+<p class="muted">Automatische Buchungen ab dem nächsten Termin. Keine echte Überweisung. Beträge auch im Finanzprofil berücksichtigen.</p>
+</div>
 <div class="card">
 <h2>Dein Finanzprofil</h2>
 <form id="profileForm">
-
-<label>Startkontostand vor erfassten Buchungen (€)</label>
+<label>Startkontostand (€)</label>
 <input id="start" type="number" step="0.01" required>
-
 <label>Monatliches Nettoeinkommen (€)</label>
 <input id="salary" type="number" min="0" step="0.01" required>
-
 <label>Monatliche Fixkosten (€)</label>
 <input id="fixed" type="number" min="0" step="0.01" required>
-
 <label>Notwendige variable Kosten (€)</label>
 <input id="essential" type="number" min="0" step="0.01" required>
-
 <label>Gewünschte Sparquote (%)</label>
 <input id="rate" type="number" min="0" max="100" required>
-
 <button class="primary">Profil speichern</button>
 </form>
 </div>
-
-<div class="card">
-<h2>Datenschutz</h2>
-<p>Deine Finanzdaten werden lokal im Browser gespeichert. Sie werden durch diesen Code nicht an einen Server übertragen.</p>
-<p class="muted">Die Daten sind noch nicht zusätzlich verschlüsselt. Verwende vorerst Beispieldaten.</p>
-<button class="primary" onclick="exportData()">Datensicherung herunterladen</button>
-<p><small>Die Sicherungsdatei enthält unverschlüsselte Finanzdaten.</small></p>
-<button class="primary delete" onclick="resetData()">Alle Finanzdaten löschen</button>
-</div>
-
-<p class="muted">Meine Finanzen · Version 0.2</p>
+<button class="primary" onclick="location.reload()">App aktualisieren</button>
+<p class="muted">Meine Finanzen · Version 0.5</p>
 </section>
-
 </main>
-
-<nav>
-<button class="active" data-page="home" onclick="openPage('home')"><span>⌂</span>Übersicht</button>
-<button data-page="transactions" onclick="openPage('transactions')"><span>⇄</span>Buchungen</button>
-<button data-page="analysis" onclick="openPage('analysis')"><span>◔</span>Analyse</button>
-<button data-page="savings" onclick="openPage('savings')"><span>◎</span>Sparen</button>
-<button data-page="coach" onclick="openPage('coach')"><span>✦</span>Coach</button>
+<nav id="nav" hidden>
+<button data-page="home" onclick="openPage('home')">
+<span>⌂</span>Übersicht</button>
+<button data-page="transactions" onclick="openPage('transactions')">
+<span>⇄</span>Buchungen</button>
+<button data-page="analysis" onclick="openPage('analysis')">
+<span>◔</span>Analyse</button>
+<button data-page="savings" onclick="openPage('savings')">
+<span>◎</span>Sparen</button>
+<button data-page="coach" onclick="openPage('coach')">
+<span>✦</span>Coach</button>
 </nav>
 
 <script>
-const $=id=>document.getElementById(id);
-const euro=n=>(n/100).toLocaleString("de-DE",{
-style:"currency",currency:"EUR"
-});
-const cents=n=>Math.round(Number(n)*100);
-const storageKey="finanzAppV1";
-
-const defaults=()=>({
-start:0,
-salary:0,
-fixed:0,
-essential:0,
-rate:20,
-transactions:[],
-goals:[]
-});
-
-let data=defaults();
-let storageError=false;
-
-try{
-const saved=localStorage.getItem(storageKey);
-if(saved)data={...data,...JSON.parse(saved)};
-}catch(e){
-storageError=true;
-alert("Gespeicherte Daten konnten nicht geladen werden.");
-}
-
-function save(){
-if(storageError){
-alert("Speichern ist wegen eines Ladefehlers deaktiviert.");
-return;
-}
-try{
-localStorage.setItem(storageKey,JSON.stringify(data));
-}catch(e){
-alert("Speichern fehlgeschlagen.");
-}
-render();
-}
-
-function openPage(id){
-document.querySelectorAll(".page").forEach(p=>{
-p.classList.toggle("active",p.id===id);
-});
-document.querySelectorAll("nav button").forEach(b=>{
-b.classList.toggle("active",b.dataset.page===id);
-});
-window.scrollTo(0,0);
-}
-
-const fields=["start","salary","fixed","essential","rate"];
-
-function loadProfile(){
-fields.forEach(key=>{
-$(key).value=key==="rate"?data[key]:data[key]/100;
-});
-}
-
-$("profileForm").onsubmit=e=>{
-e.preventDefault();
-fields.forEach(key=>{
-data[key]=key==="rate"?Number($(key).value):cents($(key).value);
-});
-save();
-openPage("home");
-};
-
-$("transactionForm").onsubmit=e=>{
-e.preventDefault();
-const description=$("description").value.trim();
-const amount=cents($("amount").value);
-if(!description||amount<=0)return;
-data.transactions.unshift({
-description,
-amount,
-category:$("category").value,
-date:new Date().toISOString()
-});
-save();
-e.target.reset();
-};
-
-$("goalForm").onsubmit=e=>{
-e.preventDefault();
-const name=$("goalName").value.trim();
-const target=cents($("goalTarget").value);
-if(!name||target<=0)return;
-data.goals.push({name,target,saved:0});
-save();
-e.target.reset();
-};
-
-function calculate(){
-const now=new Date();
-const month=data.transactions.filter(t=>{
-const d=new Date(t.date);
-return d.getMonth()===now.getMonth()
-&&d.getFullYear()===now.getFullYear();
-});
-
-const sum=(list,test)=>list.filter(test)
-.reduce((a,t)=>a+t.amount,0);
-
-const income=sum(month,t=>t.category==="income");
-const expenses=sum(month,t=>t.category!=="income"&&t.category!=="saving");
-const balance=data.start
-+sum(data.transactions,t=>t.category==="income")
--sum(data.transactions,t=>t.category!=="income");
-
-const surplus=data.salary-data.fixed-data.essential;
-
-const saving=Math.min(
-Math.max(0,surplus),
-Math.round(data.salary*data.rate/100)
+'use strict';
+const $=id=>document.getElementById(id),vault='finanzAppEncryptedV4',faceVault='finanzAppFaceIDV5',enc=new TextEncoder(),dec=new TextDecoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),b64=b=>btoa(Array.from(new Uint8Array(b),x=>String.fromCharCode(x)).join('')),un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)),euro=n=>(n/100).toLocaleString('de-DE',{
+  style:'currency',currency:'EUR'}
+),cents=n=>Math.round(Number(n)*100),defaults=()=>({
+  start:0,salary:0,fixed:0,essential:0,rate:20,transactions:[],goals:[],recurring:[]}
 );
+let data=defaults(),key=null,salt=null,busy=false,timer,pending=Promise.resolve(),failed=false,hiddenDuring=false;
+const fields=['start','salary','fixed','essential','rate'];
 
-const budget=Math.max(0,surplus-saving);
-const leisure=sum(month,t=>t.category==="leisure");
-const remaining=budget-leisure;
-
-const days=new Date(now.getFullYear(),now.getMonth()+1,0)
-.getDate()-now.getDate()+1;
-
-return{
-month,income,expenses,balance,surplus,saving,
-budget,leisure,remaining,days
-};
-}
-
-function render(){
-const c=calculate();
-
-$("balance").textContent=euro(c.balance);
-$("income").textContent=euro(c.income);
-$("expenses").textContent=euro(c.expenses);
-$("saving").textContent=euro(c.saving);
-$("remaining").textContent=euro(c.remaining);
-$("daily").textContent=euro(Math.max(0,c.remaining)/c.days);
-$("annualSavings").textContent=euro(c.saving*12);
-$("monthlyBudget").textContent=euro(c.budget);
-$("emergency").textContent=euro((data.fixed+data.essential)*3);
-
-$("actualRate").textContent=data.salary>0
-?(c.saving/data.salary*100).toFixed(1)+" %"
-:"0 %";
-
-let advice;
-
-if(data.salary===0){
-advice="Richte über das Zahnrad oben rechts dein Finanzprofil ein.";
-}else if(c.surplus<0){
-advice="Deine notwendigen Kosten übersteigen dein Einkommen. Prüfe zuerst deine laufenden Ausgaben.";
-}else if(c.balance<0){
-advice="Dein Kontostand ist negativ. Prüfe deine Zahlungsverpflichtungen.";
-}else if(c.remaining<0){
-advice="Dein Freizeitbudget ist überschritten. Reduziere weitere freiwillige Ausgaben.";
-}else{
-advice="Du könntest rechnerisch "+euro(c.saving)
-+" monatlich sparen. Das entspricht "+euro(c.saving*12)
-+" im Jahr. Plane zusätzlich einen Puffer für unerwartete Kosten ein.";
-}
-
-$("homeAdvice").textContent=advice;
-$("coachAdvice").textContent=advice;
-
-$("budgetProgress").style.width=
-(c.budget>0?Math.min(100,c.leisure/c.budget*100):0)+"%";
-
-$("budgetInfo").textContent=euro(c.leisure)
-+" von "+euro(c.budget)+" verbraucht.";
-
-$("purchaseResult").textContent="";
-
-renderHistory();
-renderChart(c);
-renderGoals();
-}
-
-function renderHistory(){
-const history=$("history");
-history.replaceChildren();
-
-if(!data.transactions.length){
-history.textContent="Noch keine Buchungen vorhanden.";
-}
-
-data.transactions.forEach((t,i)=>{
-const row=document.createElement("div");
-row.className="row";
-
-const name=document.createElement("div");
-name.textContent=t.description;
-
-const date=document.createElement("small");
-date.style.display="block";
-date.textContent=new Date(t.date).toLocaleDateString("de-DE");
-name.appendChild(date);
-
-const value=document.createElement("strong");
-value.className=t.category==="income"?"green":"red";
-value.textContent=(t.category==="income"?"+":"−")+euro(t.amount);
-
-const button=document.createElement("button");
-button.className="delete";
-button.textContent="×";
-button.setAttribute("aria-label","Buchung löschen");
-button.onclick=()=>{
-if(confirm("Buchung löschen?")){
-data.transactions.splice(i,1);
-save();
-}
-};
-
-row.append(name,value,button);
-history.appendChild(row);
-});
-}
-
-function renderChart(c){
-const types=[
-["fixed","Fixkosten","#a4e8b6"],
-["essential","Notwendige Ausgaben","#e7c37a"],
-["leisure","Freizeit","#8da9ed"]
-];
-
-let position=0;
-const segments=[];
-$("categories").replaceChildren();
-
-types.forEach(([key,label,color])=>{
-const value=c.month.filter(t=>t.category===key)
-.reduce((a,t)=>a+t.amount,0);
-
-const percent=c.expenses>0?value/c.expenses*100:0;
-
-segments.push(color+" "+position+"% "+(position+percent)+"%");
-position+=percent;
-
-const row=document.createElement("div");
-row.className="row";
-
-const name=document.createElement("span");
-name.textContent="● "+label;
-name.style.color=color;
-
-const amount=document.createElement("strong");
-amount.textContent=euro(value);
-
-row.append(name,amount);
-$("categories").appendChild(row);
-});
-
-$("chart").style.background=c.expenses>0
-?"conic-gradient("+segments.join(",")+")"
-:"#35483c";
-
-$("chartTotal").textContent=euro(c.expenses);
-}
-
-function renderGoals(){
-const container=$("goals");
-container.replaceChildren();
-
-data.goals.forEach((g,i)=>{
-const card=document.createElement("div");
-card.className="card";
-
-const title=document.createElement("h2");
-title.textContent=g.name;
-
-const amount=document.createElement("p");
-amount.textContent=euro(g.saved)+" von "+euro(g.target);
-
-const progress=document.createElement("div");
-progress.className="progress";
-
-const fill=document.createElement("div");
-fill.className="fill";
-fill.style.width=Math.min(100,g.saved/g.target*100)+"%";
-progress.appendChild(fill);
-
-const input=document.createElement("input");
-input.type="number";
-input.min="0";
-input.step="0.01";
-input.placeholder="Gesamter bisher gesparter Betrag (€)";
-
-const update=document.createElement("button");
-update.className="primary";
-update.textContent="Fortschritt aktualisieren";
-update.onclick=()=>{
-if(input.value===""||!input.checkValidity())return;
-const value=cents(input.value);
-if(!Number.isFinite(value)||value<0)return;
-g.saved=value;
-save();
-};
-
-const remove=document.createElement("button");
-remove.className="delete";
-remove.style.marginTop="12px";
-remove.textContent="Sparziel löschen";
-remove.onclick=()=>{
-if(confirm("Sparziel löschen?")){
-data.goals.splice(i,1);
-save();
-}
-};
-
-card.append(title,amount,progress,input,update,remove);
-container.appendChild(card);
-});
-}
-
-$("purchaseForm").onsubmit=e=>{
-e.preventDefault();
-const cost=cents($("purchase").value);
-const c=calculate();
-
-$("purchaseResult").textContent=
-cost<=c.remaining&&cost<=c.balance&&c.surplus>=0
-?"Der Kauf liegt innerhalb deines erfassten Kontostands und Freizeitbudgets. Prüfe vor dem Kauf noch offene Rechnungen."
-:"Der Kauf überschreitet deinen erfassten Kontostand oder dein geplantes Budget.";
-};
-
-function exportData(){
-const blob=new Blob([JSON.stringify(data,null,2)],{
-type:"application/json"
-});
-const url=URL.createObjectURL(blob);
-const a=document.createElement("a");
-a.href=url;
-a.download="meine-finanzen-backup.json";
-a.click();
-setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-function resetData(){
-if(confirm("Wirklich alle Finanzdaten unwiderruflich löschen?")){
-try{
-localStorage.removeItem(storageKey);
-data=defaults();
-storageError=false;
-loadProfile();
-render();
-}catch(e){
-alert("Löschen fehlgeschlagen.");
-}
-}
-}
-
-loadProfile();
-render();
-</script>
-  
-<script>
-(() => {
-  const panel = document.createElement("div");
-  panel.className = "card";
-  panel.innerHTML = `
-    <h2>Meine Fixkosten</h2>
-    <small>Erfasste monatliche Fixkosten</small>
-    <div class="amount green" id="fixedTotal">0 €</div>
-    <form id="fixedForm">
-      <label>Bezeichnung</label>
-      <input id="fixedName" required maxlength="80"
-      placeholder="z. B. Miete">
-      <label>Monatlicher Betrag (€)</label>
-      <input id="fixedAmount" type="number"
-      min="0.01" step="0.01" required>
-      <label>Abbuchungstag (1–28)</label>
-      <input id="fixedDay" type="number"
-      min="1" max="28" required>
-      <button class="primary">
-        Fixkosten hinzufügen
-      </button>
-    </form>
-    <p class="muted">
-      Automatische Buchungen beginnen mit
-      dem nächsten Zahlungstermin.
-      Sie werden beim Öffnen der App erfasst.
-      Es wird kein echtes Geld überwiesen.
-    </p>
-    <div id="fixedList"></div>
-    <p class="muted">
-      Berücksichtige diese Beträge auch
-      in den monatlichen Fixkosten
-      deines Finanzprofils.
-    </p>
-  `;
-
-  $("settings").prepend(panel);
-
-  if (!Array.isArray(data.recurring)) {
-    data.recurring = [];
+async function derive(p,s){
+  const m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({
+    name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'}
+  ,m,{
+    name:'AES-GCM',length:256}
+  ,true,['encrypt','decrypt'])}
+async function seal(k,bytes){
+  const iv=random(12);
+  return {
+    iv:b64(iv),content:b64(await crypto.subtle.encrypt({
+      name:'AES-GCM',iv}
+    ,k,bytes))}
   }
-
-  function dateLabel(date) {
-    return date.toLocaleDateString("de-DE");
-  }
-
-  function nextDate(day) {
-    const now = new Date();
-    const next = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      day
-    );
-    if (next <= now) {
-      next.setMonth(next.getMonth() + 1);
-    }
-    return next;
-  }
-
-  function renderFixed() {
-    const list = $("fixedList");
-    list.replaceChildren();
-
-    const total = data.recurring.reduce(
-      (sum, item) => sum + item.amount, 0
-    );
-
-    $("fixedTotal").textContent = euro(total);
-
-    data.recurring.forEach((item, index) => {
-      const row = document.createElement("div");
-      row.className = "row";
-
-      const info = document.createElement("div");
-      info.textContent = item.name;
-
-      const date = document.createElement("small");
-      date.style.display = "block";
-      date.textContent = "Nächste Zahlung: " +
-        dateLabel(new Date(item.next));
-
-      info.appendChild(date);
-
-      const value = document.createElement("strong");
-      value.textContent = euro(item.amount);
-
-      const remove = document.createElement("button");
-      remove.className = "delete";
-      remove.textContent = "×";
-
-      remove.onclick = () => {
-        if (confirm("Wiederkehrende Zahlung entfernen?")) {
-          data.recurring.splice(index, 1);
-          save();
-          renderFixed();
-        }
-      };
-
-      row.append(info, value, remove);
-      list.appendChild(row);
-    });
-  }
-
-  $("fixedForm").onsubmit = event => {
-    event.preventDefault();
-
-    if (storageError) return;
-
-    const name = $("fixedName").value.trim();
-    const amount = cents($("fixedAmount").value);
-    const day = Number($("fixedDay").value);
-
-    if (!name || !Number.isSafeInteger(amount)
-      || amount <= 0 || !Number.isInteger(day)
-      || day < 1 || day > 28) return;
-
-    data.recurring.push({
-      id: crypto.randomUUID(),
-      name,
-      amount,
-      day,
-      next: nextDate(day).toISOString()
-    });
-
-    save();
-    renderFixed();
-    event.target.reset();
-  };
-
-  function bookRecurring() {
-    if (storageError) return;
-
-    const now = new Date();
-    let changed = false;
-
-    data.recurring.forEach(item => {
-      let due = new Date(item.next);
-      let count = 0;
-
-      while (due <= now && count < 120) {
-        const bookingId =
-          item.id + ":" + due.toISOString();
-
-        const exists = data.transactions.some(
-          t => t.recurringId === bookingId
-        );
-
-        if (!exists) {
-          data.transactions.unshift({
-            description: item.name,
-            amount: item.amount,
-            category: "fixed",
-            date: due.toISOString(),
-            recurringId: bookingId
-          });
-        }
-
-        due = new Date(
-          due.getFullYear(),
-          due.getMonth() + 1,
-          item.day
-        );
-
-        item.next = due.toISOString();
-        changed = true;
-        count++;
-      }
-    });
-
-    if (changed) save();
-    renderFixed();
-  }
-
-  const originalRender = render;
-
-  render = function() {
-    originalRender();
-    if (!Array.isArray(data.recurring)) {
-      data.recurring = [];
-    }
-    renderFixed();
-  };
-
-  const shortcut = document.createElement("button");
-  shortcut.className = "primary";
-  shortcut.textContent = "Meine Fixkosten verwalten";
-  shortcut.style.marginTop = "12px";
-  shortcut.onclick = () => {
-    openPage("settings");
-  };
-
-  $("home").appendChild(shortcut);
-
-  const update = document.createElement("button");
-  update.className = "primary";
-  update.textContent = "App aktualisieren";
-  update.style.marginBottom = "15px";
-  update.onclick = () => location.reload();
-
-  $("settings").appendChild(update);
-
-  document.querySelectorAll("#settings p")
-    .forEach(p => {
-      if (p.textContent.includes("Version 0.2")) {
-        p.textContent = "Meine Finanzen · Version 0.3";
-      }
-    });
-
-  bookRecurring();
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) bookRecurring();
-  });
-})();
-</script>
-
-<script>
-(() => {
-  const vault = "finanzAppEncryptedV4";
-  const faceVault = "finanzAppFaceIDV5";
-  const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
-
-  let key = null;
-  let salt = null;
-  let locked = true;
-  let busy = false;
-  let timer;
-  let pending = Promise.resolve();
-  let failed = false;
-
-  const app = document.querySelector("main");
-  const nav = document.querySelector("nav");
-
-  const encode = bytes =>
-    btoa(Array.from(new Uint8Array(bytes),
-      b => String.fromCharCode(b)).join(""));
-
-  const decode = value =>
-    Uint8Array.from(atob(value),
-      c => c.charCodeAt(0));
-
-  async function derive(password, s) {
-    const material = await crypto.subtle.importKey(
-      "raw", encoder.encode(password),
-      "PBKDF2", false, ["deriveKey"]
-    );
-
-    return crypto.subtle.deriveKey({
-      name: "PBKDF2",
-      salt: s,
-      iterations: 600000,
-      hash: "SHA-256"
-    }, material, {
-      name: "AES-GCM",
-      length: 256
-    }, false, ["encrypt", "decrypt"]);
-  }
-
-  async function encrypt(snapshot, k, s) {
-    const iv = crypto.getRandomValues(
-      new Uint8Array(12)
-    );
-
-    const encrypted = await crypto.subtle.encrypt(
-      {name: "AES-GCM", iv},
-      k, encoder.encode(snapshot)
-    );
-
-    return JSON.stringify({
-      version: 4,
-      salt: encode(s),
-      iv: encode(iv),
-      content: encode(encrypted)
-    });
-  }
-
-  async function decrypt(raw, password) {
-    const record = JSON.parse(raw);
-
-    if (record.version !== 4)
-      throw new Error("Unbekanntes Format");
-
-    const s = decode(record.salt);
-    const k = await derive(password, s);
-
-    const plain = await crypto.subtle.decrypt({
-      name: "AES-GCM",
-      iv: decode(record.iv)
-    }, k, decode(record.content));
-
-    const restored = JSON.parse(
-      decoder.decode(plain)
-    );
-
-    if (!Array.isArray(restored.transactions)
-      || !Array.isArray(restored.goals)
-      || !Array.isArray(restored.recurring))
-      throw new Error("Ungültige Daten");
-
-    return {restored, k, s};
-  }
-
-  const screen = document.createElement("div");
-
-  screen.style.cssText =
-    "position:fixed;inset:0;z-index:9999;" +
-    "background:#101914;overflow:auto;" +
-    "padding:60px 24px;color:white;";
-
-  screen.innerHTML = `
-    <div style="max-width:420px;margin:auto">
-      <div style="text-align:center;margin:30px 0">
-        <div style="font-size:52px">🔒</div>
-        <h1>Meine Finanzen</h1>
-        <p class="muted">
-          Dein Geld. Deine Privatsphäre.
-        </p>
-      </div>
-      <div class="card">
-        <h2 id="lockTitle"></h2>
-        <form id="unlockForm">
-          <label>Dein Passwort</label>
-          <input id="vaultPassword"
-            type="password" required
-            autocomplete="current-password">
-          <div id="confirmArea">
-            <label>Passwort wiederholen</label>
-            <input id="vaultConfirm"
-              type="password"
-              autocomplete="new-password">
-          </div>
-          <button class="primary" id="unlockButton">
-            Weiter
-          </button>
-        </form>
-        <p id="lockMessage" class="muted"></p>
-      </div>
-      <p class="muted" style="text-align:center">
-        AES-256-GCM · Lokale Speicherung
-      </p>
-    </div>
-  `;
-
-  document.body.appendChild(screen);
-
-  function showLock() {
-    locked = true;
-    app.style.display = "none";
-    nav.style.display = "none";
-    screen.style.display = "block";
-
-    const exists = !!localStorage.getItem(vault);
-
-    $("lockTitle").textContent = exists
-      ? "Willkommen zurück"
-      : "Passwort festlegen";
-
-    $("confirmArea").style.display =
-      exists ? "none" : "block";
-
-    $("vaultConfirm").required = !exists;
-
-    $("unlockButton").textContent = exists
-      ? "App entsperren"
-      : "Passwort erstellen";
-
-    $("lockMessage").textContent = exists
-      ? "Gib dein persönliches Passwort ein."
-      : "Mindestens 12 Zeichen. Bewahre dein Passwort sicher auf.";
-
-    $("unlockForm").reset();
-  }
-
-  function restartTimer() {
-    clearTimeout(timer);
-    if (!locked && !busy)
-      timer = setTimeout(lockApp, 300000);
-  }
-
-  function showApp() {
-    locked = false;
-    screen.style.display = "none";
-    app.style.display = "";
-    nav.style.display = "";
-
-    $("unlockForm").reset();
-    $("lockMessage").textContent = "";
-
-    loadProfile();
-    render();
-    openPage("home");
-    restartTimer();
-  }
-
-  save = function() {
-    if (locked || !key || busy) return;
-
-    const snapshot = JSON.stringify(data);
-    const currentKey = key;
-    const currentSalt = salt;
-
-    pending = pending.then(async () => {
-      const raw = await encrypt(
-        snapshot, currentKey, currentSalt
-      );
-      localStorage.setItem(vault, raw);
-      failed = false;
-    }).catch(() => {
-      failed = true;
-      alert("Verschlüsseltes Speichern fehlgeschlagen.");
-    });
-
-    render();
-    restartTimer();
-    return pending;
-  };
-
-  async function lockApp() {
-    if (locked || busy) return;
-    busy = true;
-
-    app.style.display = "none";
-    nav.style.display = "none";
-    screen.style.display = "block";
-    $("lockMessage").textContent =
-      "Daten werden gesichert …";
-
-    await pending;
-
-    if (failed) {
-      busy = false;
-      showApp();
-      alert("Sperren abgebrochen: Daten konnten nicht gespeichert werden.");
-      return;
-    }
-
-    clearTimeout(timer);
-
-    key = null;
-    salt = null;
-    data = {...defaults(), recurring: []};
-
-    document.querySelectorAll("main form")
-      .forEach(form => form.reset());
-
-    loadProfile();
-    render();
-
-    busy = false;
-    showLock();
-  }
-
-  $("unlockForm").onsubmit = async event => {
-    event.preventDefault();
-    if (busy) return;
-
-    busy = true;
-    $("unlockButton").disabled = true;
-
-    const password = $("vaultPassword").value;
-
-    try {
-      const existing = localStorage.getItem(vault);
-
-      if (existing) {
-        const result = await decrypt(
-          existing, password
-        );
-
-        data = result.restored;
-        key = result.k;
-        salt = result.s;
-      } else {
-        if (password.length < 12)
-          throw new Error(
-            "Bitte mindestens 12 Zeichen verwenden."
-          );
-
-        if (password !== $("vaultConfirm").value)
-          throw new Error(
-            "Die Passwörter stimmen nicht überein."
-          );
-
-        salt = crypto.getRandomValues(
-          new Uint8Array(16)
-        );
-
-        key = await derive(password, salt);
-
-        data = {...defaults(), recurring: []};
-
-        const raw = await encrypt(
-          JSON.stringify(data), key, salt
-        );
-
-        localStorage.setItem(vault, raw);
-      }
-
-      localStorage.removeItem(storageKey);
-      storageError = false;
-      failed = false;
-      busy = false;
-      showApp();
-
-      document.dispatchEvent(
-        new Event("visibilitychange")
-      );
-
-    } catch (error) {
-      key = null;
-      salt = null;
-
-      $("lockMessage").textContent =
-        error.name === "OperationError"
-        ? "Falsches Passwort oder beschädigte Daten."
-        : error.message;
-    } finally {
-      busy = false;
-      $("unlockButton").disabled = false;
-      if (!locked) restartTimer();
-    }
-  };
-
-  exportData = async function() {
-    if (locked || busy) return;
-
-    await pending;
-
-    if (failed) {
-      alert("Datensicherung derzeit nicht möglich.");
-      return;
-    }
-
-    const raw = localStorage.getItem(vault);
-    if (!raw) return;
-
-    const blob = new Blob([raw], {
-      type: "application/json"
-    });
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-
-    a.href = url;
-    a.download = "finanz-app-verschluesselt.json";
-    a.click();
-
-    setTimeout(
-      () => URL.revokeObjectURL(url), 2000
-    );
-  };
-
-  resetData = async function() {
-    if (locked || busy) return;
-
-    if (!confirm(
-      "Wirklich alle Finanzdaten und das Passwort löschen?"
-    )) return;
-
-    busy = true;
-    await pending;
-
-    try {
-      localStorage.removeItem(storageKey);
-      localStorage.removeItem(vault);
-
-      key = null;
-      salt = null;
-      failed = false;
-      data = {...defaults(), recurring: []};
-
-      loadProfile();
-      render();
-      showLock();
-    } catch {
-      alert("Löschen fehlgeschlagen.");
-    } finally {
-      busy = false;
-    }
-  };
-
-  const privacy = Array.from(
-    $("settings").querySelectorAll(".card")
-  ).find(card =>
-    card.querySelector("h2")?.textContent
-      === "Datenschutz"
+async function unseal(k,r){
+  return crypto.subtle.decrypt({
+    name:'AES-GCM',iv:un64(r.iv)}
+  ,k,un64(r.content))}
+function record(raw){
+  const r=JSON.parse(raw);
+  if(r.version!==4||un64(r.salt).length!==16||un64(r.iv).length!==12)throw Error('Ungültige Sicherung');
+  return r}
+async function read(k,r){
+  const d=JSON.parse(dec.decode(await unseal(k,r)));
+  if(!fields.every(f=>Number.isSafeInteger(d[f]))||!['transactions','goals','recurring'].every(f=>Array.isArray(d[f])))throw Error('Ungültige Daten');
+  return d}
+async function write(k,s,d){
+  return JSON.stringify({
+    version:4,salt:b64(s),...await seal(k,enc.encode(d))}
+  )}
+function restart(){
+  clearTimeout(timer);
+  if(key&&!busy)timer=setTimeout(lockApp,300000)}
+function save(){
+  if(!key||busy)return;
+  const k=key,s=salt,snapshot=JSON.stringify(data);
+  pending=pending.then(async()=>{
+    localStorage.setItem(vault,await write(k,s,snapshot));
+    failed=false;
+    $('status').hidden=true}
+  ).catch(()=>{
+    failed=true;
+    $('status').hidden=false;
+    $('status').textContent='Speichern fehlgeschlagen. App nicht schließen; erneut speichern.'}
   );
+  render();
+  restart();
+  return pending}
 
-  privacy.innerHTML = `
-    <h2>🔒 Sicherheit und Datenschutz</h2>
-    <p>
-      Deine Finanzdaten werden lokal mit
-      AES-256-GCM verschlüsselt gespeichert.
-    </p>
-    <p class="muted">
-      Automatische Sperre nach fünf Minuten
-      Inaktivität. Ein vergessenes Passwort
-      kann zum Datenverlust führen.
-    </p>
-    <button class="primary" id="manualLock">
-      App jetzt sperren
-    </button>
-    <br><br>
-    <button class="primary" onclick="exportData()">
-      Verschlüsselte Datensicherung
-    </button>
-    <br><br>
-    <label>Sicherung wiederherstellen</label>
-    <input id="backupFile" type="file"
-      accept=".json,application/json">
-    <label>Passwort der Sicherungsdatei</label>
-    <input id="backupPassword" type="password">
-    <button class="primary" id="restoreBackup">
-      Sicherung wiederherstellen
-    </button>
-    <br><br>
-    <button class="primary delete"
-      onclick="resetData()">
-      Alle Finanzdaten löschen
-    </button>
-  `;
+function showLock(){
+  key=null;
+  salt=null;
+  data=defaults();
+  clearTimeout(timer);
+  $('app').hidden=true;
+  $('nav').hidden=true;
+  $('lock').hidden=false;
+  document.querySelectorAll('main form').forEach(f=>f.reset());
+  render();
+  const exists=!!localStorage.getItem(vault);
+  $('lockTitle').textContent=exists?'Willkommen zurück':'Passwort festlegen';
+  $('confirmArea').hidden=exists;
+  $('confirmPassword').required=!exists;
+  $('faceUnlock').hidden=!exists||!localStorage.getItem(faceVault);
+  $('unlockForm').reset();
+  $('message').textContent=exists?'Mit Passwort oder aktiviertem Passkey entsperren.':'Mindestens 12 Zeichen.'}
 
-  $("manualLock").onclick = lockApp;
-
-  $("restoreBackup").onclick = async () => {
-    if (locked || busy) return;
-
-    const file = $("backupFile").files[0];
-    const password = $("backupPassword").value;
-
-    if (!file || !password) {
-      alert("Datei und Passwort erforderlich.");
-      return;
-    }
-
-    if (!confirm(
-      "Aktuelle Finanzdaten durch Sicherung ersetzen?"
-    )) return;
-
-    busy = true;
-    clearTimeout(timer);
-
-    try {
-      await pending;
-
-      const raw = await file.text();
-      const result = await decrypt(raw, password);
-
-      localStorage.setItem(vault, raw);
-
-      data = result.restored;
-      key = result.k;
-      salt = result.s;
-      failed = false;
-
-      loadProfile();
-      render();
-
-      $("backupFile").value = "";
-      $("backupPassword").value = "";
-
-      alert("Sicherung wiederhergestellt.");
-    } catch {
-      alert("Datei oder Passwort ungültig.");
-    } finally {
-      busy = false;
-      restartTimer();
-    }
-  };
-
-  ["pointerdown", "keydown", "touchstart"]
-    .forEach(event =>
-      document.addEventListener(
-        event, restartTimer, {passive:true}
-      )
-    );
-
-  document.addEventListener(
-    "visibilitychange", () => {
-      if (document.hidden && !locked)
-        lockApp();
-    }
-  );
-
-  document.querySelectorAll("#settings p")
-    .forEach(p => {
-      if (p.textContent.includes("Version 0.3"))
-        p.textContent =
-          "Meine Finanzen · Version 0.4";
-    });
-
-  data = {...defaults(), recurring: []};
+function showApp(){
+   $('lock').hidden=true;
+  $('app').hidden=false;
+  $('nav').hidden=false;
+  $('unlockForm').reset();
   loadProfile();
   render();
+  openPage('home');
+  bookRecurring();
+  restart() }
+async function lockApp(){
+  if(!key)return;
+  if(busy){
+    hiddenDuring=true;
+    return}
+  busy=true;
+  $('app').hidden=true;
+  $('nav').hidden=true;
+  await pending;
+  busy=false;
   showLock();
-})();
-</script>
+  if(failed)$('message').textContent='Letztes Speichern fehlgeschlagen. Nicht gespeicherte Änderungen gingen verloren.'}
 
-<script>
-(() => {
-  const button = document.createElement("button");
+async function operation(fn,onError){
+  if(busy)return;
+  busy=true;
+  hiddenDuring=false;
+  clearTimeout(timer);
+  try{
+    await fn()}
+  catch(e){
+    onError(e)}
+  finally{
+    busy=false;
+    if(key&&(hiddenDuring||document.hidden))await lockApp();
+    else restart()}
+  }
 
-  button.className = "primary";
-  button.textContent = "Face ID – Kompatibilität prüfen";
-  button.style.marginTop = "15px";
-
-  document.getElementById("settings")
-    .prepend(button);
-
-  button.onclick = async () => {
-    try {
-      if (!window.PublicKeyCredential) {
-        alert("WebAuthn nicht verfügbar.");
-        return;
-      }
-
-      const available = await
-        PublicKeyCredential
-        .isUserVerifyingPlatformAuthenticatorAvailable();
-
-      let prf = "Unbekannt";
-
-      if (typeof PublicKeyCredential
-        .getClientCapabilities === "function") {
-
-        const capabilities = await
-          PublicKeyCredential.getClientCapabilities();
-
-        prf = capabilities["extension:prf"] === true
-          ? "Unterstützt"
-          : capabilities["extension:prf"] === false
-          ? "Nicht unterstützt"
-          : "Unbekannt";
-      }
-
-      alert(
-        "Face ID / Geräteauthentifizierung: " +
-        (available ? "Verfügbar" : "Nicht verfügbar") +
-        "\n\nPRF-Verschlüsselung: " + prf
-      );
-
-    } catch (error) {
-      alert("Prüfung fehlgeschlagen: " + error.message);
+$('unlockForm').onsubmit=e=>{
+  e.preventDefault();
+  operation(async()=>{
+    const p=$('password').value,raw=localStorage.getItem(vault);
+    let k,s,d;
+    if(raw){
+      const r=record(raw);
+      s=un64(r.salt);
+      k=await derive(p,s);
+      d=await read(k,r)}
+    else{
+      if(p.length<12||p!==$('confirmPassword').value)throw Error('Mindestens 12 Zeichen und identische Passwörter erforderlich.');
+      s=random(16);
+      k=await derive(p,s);
+      d=defaults();
+      localStorage.setItem(vault,await write(k,s,JSON.stringify(d)));
+      localStorage.removeItem(faceVault)}
+    key=k;
+    salt=s;
+    data=d;
+    failed=false;
     }
-  };
-})();
-</script>
+  ,e=>{
+    $('message').textContent=e.name==='OperationError'?'Falsches Passwort oder beschädigte Daten.':e.message}
+  ).then(()=>{
+    if(key&&!busy)showApp()}
+  )}
+;
 
+// Passkey PRF wraps the existing AES key; no password is stored.
+async function prfKey(result){
+  if(!result)throw Error('Passkey liefert keinen PRF-Schlüssel. Passwort bleibt verfügbar.');
+  return crypto.subtle.importKey('raw',result,{
+    name:'AES-GCM'}
+  ,false,['encrypt','decrypt'])}
+async function assertion(id,prfSalt){
+  const a=await navigator.credentials.get({
+    publicKey:{
+      challenge:random(32),allowCredentials:[{
+        type:'public-key',id:un64(id)}
+      ],userVerification:'required',extensions:{
+        prf:{
+          eval:{
+            first:un64(prfSalt)}
+          }
+        }
+      ,timeout:60000}
+    }
+  );
+  if(!a||b64(a.rawId)!==id)throw Error('Passkey stimmt nicht überein.');
+  return prfKey(a.getClientExtensionResults().prf?.results?.first)}
+
+$('faceForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!key)return;
+  operation(async()=>{
+    await pending;
+    if(failed)throw Error('Bitte zuerst erfolgreich speichern.');
+    const r=record(localStorage.getItem(vault)),verified=await derive($('facePassword').value,un64(r.salt));
+    await read(verified,r);
+    $('facePassword').value='';
+    const prfSalt=b64(random(32));
+    const c=await navigator.credentials.create({
+      publicKey:{
+        challenge:random(32),rp:{
+          name:'Meine Finanzen'}
+        ,user:{
+          id:random(32),name:'Meine Finanzen',displayName:'Meine Finanzen'}
+        ,pubKeyCredParams:[{
+          type:'public-key',alg:-7}
+        ,{
+          type:'public-key',alg:-257}
+        ],authenticatorSelection:{
+          authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'}
+        ,extensions:{
+          prf:{
+            eval:{
+              first:un64(prfSalt)}
+            }
+          }
+        ,timeout:60000,attestation:'none'}
+      }
+    );
+    if(!c)throw Error('Kein Passkey erstellt.');
+    const id=b64(c.rawId),result=c.getClientExtensionResults().prf;
+    const wrapping=result?.results?.first?await prfKey(result.results.first):await assertion(id,prfSalt);
+    const wrapped=await seal(wrapping,await crypto.subtle.exportKey('raw',verified));
+    localStorage.setItem(faceVault,JSON.stringify({
+      id,prfSalt,vaultSalt:r.salt,...wrapped}
+    ));
+    renderFace();
+    alert('Passkey eingerichtet. Bitte Entsperren testen.');
+    }
+  ,e=>{
+    alert('Face ID nicht aktiviert: '+e.message)}
+  ).finally(()=>{
+    $('facePassword').value=''}
+  )}
+;
+
+$('faceUnlock').onclick=()=>operation(async()=>{
+  const f=JSON.parse(localStorage.getItem(faceVault)),r=record(localStorage.getItem(vault));
+  if(f.vaultSalt!==r.salt)throw Error('Passkey passt nicht zur Sicherung.');
+  const wrapping=await assertion(f.id,f.prfSalt),raw=await unseal(wrapping,f),k=await crypto.subtle.importKey('raw',raw,{
+    name:'AES-GCM'}
+  ,false,['encrypt','decrypt']);
+  const d=await read(k,r);
+  key=k;
+  salt=un64(r.salt);
+  data=d;
+  failed=false}
+,e=>{
+  $('message').textContent='Face ID fehlgeschlagen. Bitte Passwort verwenden. '+e.message}
+).then(()=>{
+  if(key&&!busy)showApp()}
+);
+function renderFace(){
+  const enabled=!!localStorage.getItem(faceVault);
+  $('faceStatus').textContent=enabled?'Passkey aktiviert (Face ID oder Gerätecode).':'Face ID noch nicht aktiviert.';
+  $('faceDisable').hidden=!enabled;
+  $('faceForm').hidden=enabled}
+$('faceDisable').onclick=()=>{
+  if(!busy&&key&&confirm('Face ID deaktivieren?')){
+    localStorage.removeItem(faceVault);
+    renderFace()}
+  }
+;
+$('manualLock').onclick=lockApp;
+
+$('backup').onclick=()=>operation(async()=>{
+  await pending;
+  if(failed)throw Error('Speichern fehlgeschlagen');
+  const u=URL.createObjectURL(new Blob([localStorage.getItem(vault)],{
+    type:'application/json'}
+  )),a=document.createElement('a');
+  a.href=u;
+  a.download='finanz-app-verschluesselt.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),2000)}
+,e=>alert(e.message));
+$('restoreForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!confirm('Aktuelle Daten ersetzen?'))return;
+  operation(async()=>{
+    await pending;
+    const raw=await $('backupFile').files[0].text(),r=record(raw),s=un64(r.salt),k=await derive($('backupPassword').value,s),d=await read(k,r);
+    localStorage.setItem(vault,raw);
+    localStorage.removeItem(faceVault);
+    key=k;
+    salt=s;
+    data=d;
+    failed=false;
+    e.target.reset();
+    loadProfile();
+    render();
+    alert('Sicherung wiederhergestellt. Face ID erneut aktivieren.')}
+  ,e=>alert('Wiederherstellung fehlgeschlagen: '+e.message))}
+;
+$('reset').onclick=()=>{
+  if(confirm('Alle Finanzdaten und Passwort löschen?'))operation(async()=>{
+    await pending;
+    localStorage.removeItem(faceVault);
+    localStorage.removeItem(vault);
+    localStorage.removeItem('finanzAppV1');
+    failed=false;
+    showLock()}
+  ,e=>alert(e.message))}
+;
+
+function openPage(id){
+  if(!key||busy)return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  window.scrollTo(0,0)}
+function loadProfile(){
+  fields.forEach(f=>$(f).value=f==='rate'?data[f]:data[f]/100)}
+function form(id,fn){
+  $(id).onsubmit=e=>{
+    e.preventDefault();
+    if(!key||busy)return;
+    fn(e.target)}
+  }
+form('profileForm',()=>{
+  fields.forEach(f=>data[f]=f==='rate'?Number($(f).value):cents($(f).value));
+  save();
+  openPage('home')}
+);
+form('transactionForm',f=>{
+  const description=$('description').value.trim(),amount=cents($('amount').value);
+  if(!description||!Number.isSafeInteger(amount)||amount<=0)return;
+  data.transactions.unshift({
+    description,amount,category:$('category').value,date:new Date().toISOString()}
+  );
+  save();
+  f.reset()}
+);
+form('goalForm',f=>{
+  const name=$('goalName').value.trim(),target=cents($('goalTarget').value);
+  if(!name||target<=0||!Number.isSafeInteger(target))return;
+  data.goals.push({
+    name,target,saved:0}
+  );
+  save();
+  f.reset()}
+);
+function nextDate(day){
+  const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),day);
+  if(d<=n)d.setMonth(d.getMonth()+1);
+  return d}
+form('fixedForm',f=>{
+  const name=$('fixedName').value.trim(),amount=cents($('fixedAmount').value),day=Number($('fixedDay').value);
+  if(!name||!Number.isSafeInteger(amount)||amount<=0||!Number.isInteger(day)||day<1||day>28)return;
+  data.recurring.push({
+    id:crypto.randomUUID(),name,amount,day,next:nextDate(day).toISOString()}
+  );
+  save();
+  f.reset()}
+);
+function bookRecurring(){
+  if(!key||busy)return;
+  let changed=false;
+  for(const item of data.recurring){
+    let due=new Date(item.next),count=0;
+    while(due<=new Date()&&count++<120){
+      const recurringId=item.id+':'+due.toISOString();
+      if(!data.transactions.some(t=>t.recurringId===recurringId))data.transactions.unshift({
+        description:item.name,amount:item.amount,category:'fixed',date:due.toISOString(),recurringId}
+      );
+      due=new Date(due.getFullYear(),due.getMonth()+1,item.day);
+      item.next=due.toISOString();
+      changed=true}
+    }
+  if(changed)save()}
+
+function calculate(){
+  const now=new Date(),month=data.transactions.filter(t=>{
+    const d=new Date(t.date);
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}
+  ),sum=(a,p)=>a.filter(p).reduce((s,t)=>s+t.amount,0),income=sum(month,t=>t.category==='income'),expenses=sum(month,t=>!['income','saving'].includes(t.category)),balance=data.start+sum(data.transactions,t=>t.category==='income')-sum(data.transactions,t=>t.category!=='income'),surplus=data.salary-data.fixed-data.essential,saving=Math.min(Math.max(0,surplus),Math.round(data.salary*data.rate/100)),budget=Math.max(0,surplus-saving),leisure=sum(month,t=>t.category==='leisure'),remaining=budget-leisure,days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+  return{
+    month,income,expenses,balance,surplus,saving,budget,leisure,remaining,days}
+  }
+
+function node(tag,text,cls){
+  const n=document.createElement(tag);
+  n.textContent=text;
+  if(cls)n.className=cls;
+  return n}
+function removeButton(list,i){
+  const b=node('button','×','delete');
+  b.onclick=()=>{
+    if(key&&!busy&&confirm('Eintrag löschen?')){
+      list.splice(i,1);
+      save()}
+    }
+  ;
+  return b}
+function row(parent,name,value,button){
+  const r=node('div','','row');
+  r.append(node('span',name),node('strong',value));
+  if(button)r.append(button);
+  parent.append(r)}
+function render(){
+  const c=calculate(),values={
+    balance:c.balance,income:c.income,expenses:c.expenses,saving:c.saving,remaining:c.remaining,daily:Math.max(0,c.remaining)/c.days,annualSavings:c.saving*12,monthlyBudget:c.budget,emergency:(data.fixed+data.essential)*3,chartTotal:c.expenses,fixedTotal:data.recurring.reduce((s,t)=>s+t.amount,0)}
+  ;
+  for(const [id,v] of Object.entries(values))$(id).textContent=euro(v);
+  $('actualRate').textContent=(data.salary?c.saving/data.salary*100:0).toFixed(1)+' %';
+  const advice=!data.salary?'Richte dein Finanzprofil ein.':c.surplus<0?'Notwendige Kosten übersteigen dein Einkommen.':c.balance<0?'Dein Kontostand ist negativ.':c.remaining<0?'Dein Freizeitbudget ist überschritten.':'Du könntest '+euro(c.saving)+' monatlich sparen. Plane einen Puffer ein.';
+  $('homeAdvice').textContent=$('coachAdvice').textContent=advice;
+  $('budgetProgress').style.width=(c.budget?Math.min(100,c.leisure/c.budget*100):0)+'%';
+  $('budgetInfo').textContent=euro(c.leisure)+' von '+euro(c.budget)+' verbraucht.';
+  $('purchaseResult').textContent='';
+  for(const id of ['history','categories','goals','fixedList'])$(id).replaceChildren();
+  if(!data.transactions.length)$('history').textContent='Noch keine Buchungen vorhanden.';
+  data.transactions.forEach((t,i)=>row($('history'),t.description+' · '+new Date(t.date).toLocaleDateString('de-DE'),(t.category==='income'?'+':'−')+euro(t.amount),removeButton(data.transactions,i)));
+  let pos=0,segments=[];
+  for(const [k,l,col] of [['fixed','Fixkosten','#a4e8b6'],['essential','Notwendige Ausgaben','#e7c37a'],['leisure','Freizeit','#8da9ed']]){
+    const v=c.month.filter(t=>t.category===k).reduce((s,t)=>s+t.amount,0),p=c.expenses?v/c.expenses*100:0;
+    segments.push(col+' '+pos+'% '+(pos+p)+'%');
+    pos+=p;
+    row($('categories'),l,euro(v))}
+  $('chart').style.background=c.expenses?'conic-gradient('+segments.join(',')+')':'#35483c';
+  data.recurring.forEach((t,i)=>row($('fixedList'),t.name+' · Nächste Zahlung: '+new Date(t.next).toLocaleDateString('de-DE'),euro(t.amount),removeButton(data.recurring,i)));
+  data.goals.forEach((g,i)=>{
+    const card=node('div','','card'),input=document.createElement('input'),b=node('button','Fortschritt aktualisieren','primary'),progress=node('div','','progress'),fill=node('div','','fill');
+    fill.style.width=Math.min(100,g.saved/g.target*100)+'%';
+    progress.append(fill);
+    input.type='number';
+    input.min='0';
+    input.step='.01';
+    input.placeholder='Gesamter gesparter Betrag (€)';
+    b.onclick=()=>{
+      if(key&&!busy&&input.value!==''&&input.checkValidity()){
+        g.saved=cents(input.value);
+        save()}
+      }
+    ;
+    card.append(node('h2',g.name),node('p',euro(g.saved)+' von '+euro(g.target)),progress,input,b,removeButton(data.goals,i));
+    $('goals').append(card)}
+  );
+  renderFace()}
+
+form('purchaseForm',()=>{
+  const c=calculate(),cost=cents($('purchase').value);
+  $('purchaseResult').textContent=cost<=c.remaining&&cost<=c.balance&&c.surplus>=0?'Der Kauf liegt im erfassten Budget. Prüfe offene Rechnungen.':'Der Kauf überschreitet dein Budget oder deinen Kontostand.'}
+);
+['pointerdown','keydown','touchstart'].forEach(e=>document.addEventListener(e,restart,{
+  passive:true}
+));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&key&&!busy)lockApp();
+  else if(document.hidden&&busy)hiddenDuring=true}
+);
+showLock();
+
+
+</script>
 </body>
 </html>
