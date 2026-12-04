@@ -6296,3 +6296,1004 @@ body{
 
 })();
 </script>
+<style>
+
+#premiumBudgetCard,
+#premiumActivityCard{
+
+  margin-top:18px;
+
+  padding:20px;
+
+  border-radius:24px;
+
+  background:var(--surface);
+
+}
+
+.premiumSectionHeader{
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:space-between;
+
+  gap:10px;
+
+  margin-bottom:18px;
+
+}
+
+.premiumSectionHeader h2{
+
+  font-size:18px;
+
+  letter-spacing:-.5px;
+
+  margin:0;
+
+}
+
+.premiumBudgetLabel{
+
+  color:var(--muted);
+
+  font-size:13px;
+
+}
+
+#premiumBudgetRemaining{
+
+  font-size:32px;
+
+  font-weight:700;
+
+  letter-spacing:-1.3px;
+
+  margin:8px 0 20px;
+
+  color:var(--accent);
+
+  overflow-wrap:anywhere;
+
+}
+
+.premiumBudgetRow{
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:space-between;
+
+  gap:8px;
+
+  font-size:12px;
+
+  margin:12px 0;
+
+}
+
+.premiumBudgetTrack{
+
+  height:9px;
+
+  background:var(--line);
+
+  border-radius:20px;
+
+  overflow:hidden;
+
+}
+
+#premiumBudgetFill{
+
+  width:0%;
+
+  height:100%;
+
+  background:var(--accent);
+
+  border-radius:20px;
+
+  transition:width .4s ease;
+
+}
+
+#premiumBudgetStatus{
+
+  margin-top:16px;
+
+  padding-top:14px;
+
+  border-top:1px solid var(--line);
+
+  font-size:13px;
+
+  line-height:1.5;
+
+}
+
+#home .premiumTextButton{
+
+  background:transparent;
+
+  color:var(--accent);
+
+  border:0;
+
+  padding:4px;
+
+  min-height:36px;
+
+  font-size:12px;
+
+  width:auto;
+
+}
+
+.premiumActivityRow{
+
+  display:flex;
+
+  align-items:center;
+
+  gap:12px;
+
+  padding:14px 0;
+
+  border-bottom:1px solid var(--line);
+
+}
+
+.premiumActivityRow:last-child{
+
+  border-bottom:0;
+
+  padding-bottom:0;
+
+}
+
+.premiumActivityIcon{
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:center;
+
+  width:44px;
+
+  height:44px;
+
+  flex-shrink:0;
+
+  border-radius:15px;
+
+  background:color-mix(
+
+    in srgb,
+
+    var(--activityColor) 12%,
+
+    var(--surface)
+
+  );
+
+  color:var(--activityColor);
+
+}
+
+.premiumActivityIcon svg{
+
+  width:22px;
+
+  height:22px;
+
+}
+
+.premiumActivityInfo{
+
+  flex:1;
+
+  min-width:0;
+
+}
+
+.premiumActivityName{
+
+  font-size:14px;
+
+  font-weight:600;
+
+  overflow:hidden;
+
+  text-overflow:ellipsis;
+
+  white-space:nowrap;
+
+}
+
+.premiumActivityDetails{
+
+  font-size:11px;
+
+  color:var(--muted);
+
+  margin-top:5px;
+
+}
+
+.premiumActivityAmount{
+
+  font-size:14px;
+
+  font-weight:650;
+
+  text-align:right;
+
+  overflow-wrap:anywhere;
+
+  max-width:42%;
+
+  font-variant-numeric:tabular-nums;
+
+}
+
+.premiumEmptyActivity{
+
+  text-align:center;
+
+  padding:24px 8px;
+
+  color:var(--muted);
+
+  font-size:13px;
+
+  line-height:1.6;
+
+}
+
+#home.premiumPrivate .premiumHero
+  > :not(.premiumPrivacyButton):not(
+    .premiumPrivacyNotice
+  ){
+
+  filter:blur(8px);
+
+  user-select:none;
+
+  pointer-events:none;
+
+}
+
+#home.premiumPrivate
+  .premiumSensitive{
+
+  visibility:hidden;
+
+}
+
+#home.premiumPrivate
+  #premiumBudgetCard,
+
+#home.premiumPrivate
+  #premiumActivityCard{
+
+  display:none !important;
+
+}
+
+@media
+(prefers-reduced-motion:reduce){
+
+  #premiumBudgetFill{
+
+    transition:none;
+
+  }
+
+}
+
+</style>
+
+<script>
+(function(){
+
+  const home =
+    document.getElementById('home');
+
+  if(!home) return;
+
+  if(document.getElementById(
+    'premiumBudgetCard'
+  )) return;
+
+  const previousRender = render;
+
+  const budget =
+    document.createElement('section');
+
+  budget.id = 'premiumBudgetCard';
+
+  budget.className =
+    'card premiumSensitive';
+
+  budget.innerHTML = `
+
+    <div class="premiumSectionHeader">
+
+      <h2>Dein Monatsbudget</h2>
+
+    </div>
+
+    <div class="premiumBudgetLabel">
+
+      Noch verfügbar
+
+    </div>
+
+    <div id="premiumBudgetRemaining">
+
+      0,00 €
+
+    </div>
+
+    <div class="premiumBudgetRow">
+
+      <span id="premiumBudgetSpent">
+
+      </span>
+
+      <strong id="premiumBudgetPercent">
+
+      </strong>
+
+    </div>
+
+    <div class="premiumBudgetTrack">
+
+      <div id="premiumBudgetFill"></div>
+
+    </div>
+
+    <div class="premiumBudgetRow">
+
+      <span>Monatsbudget</span>
+
+      <strong id="premiumBudgetTotal">
+
+      </strong>
+
+    </div>
+
+    <div id="premiumBudgetStatus">
+
+    </div>
+
+  `;
+
+  const advice =
+    document.getElementById('homeAdvice');
+
+  const coachCard = advice
+
+    ? advice.closest('.card')
+
+    : null;
+
+  if(coachCard && coachCard!==home){
+
+    coachCard.before(budget);
+
+  }else{
+
+    home.append(budget);
+
+  }
+
+  const activity =
+    document.createElement('section');
+
+  activity.id = 'premiumActivityCard';
+
+  activity.className =
+    'card premiumSensitive';
+
+  activity.innerHTML = `
+
+    <div class="premiumSectionHeader">
+
+      <h2>Letzte Aktivitäten</h2>
+
+      <button
+
+        type="button"
+
+        id="premiumAllTransactions"
+
+        class="premiumTextButton"
+
+      >
+
+        Alle ansehen ›
+
+      </button>
+
+    </div>
+
+    <div id="premiumActivityList">
+
+    </div>
+
+  `;
+
+  home.append(activity);
+
+  document.getElementById(
+
+    'premiumAllTransactions'
+
+  ).onclick = function(){
+
+    if(!key || busy) return;
+
+    const form =
+      document.getElementById(
+
+        'transactionForm'
+
+      );
+
+    const page = form
+
+      ? form.closest('.page')
+
+      : null;
+
+    if(page){
+
+      openPage(page.id);
+
+    }
+
+  };
+
+  function setText(id,value){
+
+    const element =
+      document.getElementById(id);
+
+    if(element){
+
+      element.textContent = value;
+
+    }
+
+  }
+
+  function renderBudget(){
+
+    const c = calculate();
+
+    const total = Math.max(
+
+      0,
+
+      Number(c.budget) || 0
+
+    );
+
+    const spent = Math.max(
+
+      0,
+
+      Number(c.leisure) || 0
+
+    );
+
+    const remaining =
+
+      total-spent;
+
+    const percent = total>0
+
+      ? Math.round(spent/total*100)
+
+      : 0;
+
+    setText(
+
+      'premiumBudgetRemaining',
+
+      euro(remaining)
+
+    );
+
+    setText(
+
+      'premiumBudgetSpent',
+
+      euro(spent)+' ausgegeben'
+
+    );
+
+    setText(
+
+      'premiumBudgetPercent',
+
+      total>0
+
+        ? percent+' %'
+
+        : '—'
+
+    );
+
+    setText(
+
+      'premiumBudgetTotal',
+
+      euro(total)
+
+    );
+
+    const fill =
+      document.getElementById(
+
+        'premiumBudgetFill'
+
+      );
+
+    const status =
+      document.getElementById(
+
+        'premiumBudgetStatus'
+
+      );
+
+    const amount =
+      document.getElementById(
+
+        'premiumBudgetRemaining'
+
+      );
+
+    fill.style.width =
+
+      (total>0
+
+        ? Math.min(100,percent)
+
+        : spent>0?100:0)
+
+      +'%';
+
+    let color = 'var(--positive)';
+
+    let message =
+
+      'Du liegst innerhalb '
+
+      +'deines Budgets.';
+
+    if(remaining<0){
+
+      color = 'var(--negative)';
+
+      message =
+
+        'Dein Budget wurde um '
+
+        +euro(Math.abs(remaining))
+
+        +' überschritten.';
+
+    }else if(total===0){
+
+      color = 'var(--muted)';
+
+      message =
+
+        'Richte dein Finanzprofil ein, '
+
+        +'um dein Freizeitbudget '
+
+        +'zu berechnen.';
+
+    }else if(percent>=85){
+
+      color = '#d69a38';
+
+      message =
+
+        'Du hast bereits einen '
+
+        +'großen Teil deines '
+
+        +'Budgets verbraucht.';
+
+    }
+
+    status.textContent = message;
+
+    status.style.color = color;
+
+    fill.style.background = color;
+
+    amount.style.color = color;
+
+  }
+
+  const categories = {
+
+    income:{
+
+      name:'Einnahmen',
+
+      color:'var(--positive)',
+
+      icon:'<path d="M12 3v15'
+        +'M6 12l6 6 6-6"/>'
+
+    },
+
+    fixed:{
+
+      name:'Fixkosten',
+
+      color:'var(--negative)',
+
+      icon:'<rect x="5" y="3" '
+        +'width="14" height="18" '
+        +'rx="2"/>'
+        +'<path d="M9 8h6'
+        +'M9 12h6M9 16h4"/>'
+
+    },
+
+    essential:{
+
+      name:'Notwendiges',
+
+      color:'var(--c2)',
+
+      icon:'<path d="M3 9h18'
+        +'l-2 12H5L3 9Z'
+        +'M8 9l4-6 4 6"/>'
+
+    },
+
+    leisure:{
+
+      name:'Freizeit',
+
+      color:'var(--c3)',
+
+      icon:'<path d="M12 3l2.8 5.7'
+        +' 6.2.9-4.5 4.4'
+        +' 1.1 6.2L12 17.3'
+        +' 6.4 20.2l1.1-6.2'
+        +'L3 9.6l6.2-.9Z"/>'
+
+    },
+
+    saving:{
+
+      name:'Sparen',
+
+      color:'var(--accent)',
+
+      icon:'<circle cx="12" '
+        +'cy="12" r="9"/>'
+        +'<path d="M15 8h-4'
+        +'a2 2 0 0 0 0 4h2'
+        +'a2 2 0 0 1 0 4H9'
+        +'M12 6v2M12 16v2"/>'
+
+    }
+
+  };
+
+  function formatDate(value){
+
+    const date = new Date(value);
+
+    if(!Number.isFinite(
+
+      date.getTime()
+
+    )) return '';
+
+    const now = new Date();
+
+    const yesterday = new Date();
+
+    yesterday.setDate(
+
+      yesterday.getDate()-1
+
+    );
+
+    if(date.toDateString()===
+
+      now.toDateString()){
+
+      return 'Heute';
+
+    }
+
+    if(date.toDateString()===
+
+      yesterday.toDateString()){
+
+      return 'Gestern';
+
+    }
+
+    return date.toLocaleDateString(
+
+      'de-DE',
+
+      {
+
+        day:'numeric',
+
+        month:'short'
+
+      }
+
+    );
+
+  }
+
+  function renderActivities(){
+
+    const list =
+      document.getElementById(
+
+        'premiumActivityList'
+
+      );
+
+    list.replaceChildren();
+
+    const latest =
+
+      data.transactions
+
+      .map(function(t,i){
+
+        return {
+
+          transaction:t,
+
+          index:i
+
+        };
+
+      })
+
+      .sort(function(a,b){
+
+        return (
+
+          new Date(b.transaction.date)
+
+          -new Date(a.transaction.date)
+
+        ) || b.index-a.index;
+
+      })
+
+      .slice(0,5);
+
+    if(latest.length===0){
+
+      const empty =
+        document.createElement('div');
+
+      empty.className =
+        'premiumEmptyActivity';
+
+      empty.textContent =
+
+        'Hier erscheinen deine '
+
+        +'neuesten Buchungen.';
+
+      list.append(empty);
+
+      return;
+
+    }
+
+    latest.forEach(function(entry){
+
+      const t = entry.transaction;
+
+      const category =
+
+        categories[t.category]
+
+        || categories.leisure;
+
+      const row =
+        document.createElement('div');
+
+      row.className =
+        'premiumActivityRow';
+
+      const icon =
+        document.createElement('div');
+
+      icon.className =
+        'premiumActivityIcon';
+
+      let color = category.color;
+
+      if(
+
+        typeof t.customColor==='string'
+
+        && /^#[0-9a-f]{6}$/i.test(
+
+          t.customColor
+
+        )
+
+      ){
+
+        color = t.customColor;
+
+      }
+
+      icon.style.setProperty(
+
+        '--activityColor',
+
+        color
+
+      );
+
+      icon.innerHTML =
+
+        '<svg viewBox="0 0 24 24" '
+
+        +'fill="none" '
+
+        +'stroke="currentColor" '
+
+        +'stroke-width="1.7" '
+
+        +'stroke-linecap="round" '
+
+        +'stroke-linejoin="round" '
+
+        +'aria-hidden="true">'
+
+        +category.icon
+
+        +'</svg>';
+
+      const info =
+        document.createElement('div');
+
+      info.className =
+        'premiumActivityInfo';
+
+      const name =
+        document.createElement('div');
+
+      name.className =
+        'premiumActivityName';
+
+      name.textContent =
+
+        t.description || 'Buchung';
+
+      const details =
+        document.createElement('div');
+
+      details.className =
+        'premiumActivityDetails';
+
+      details.textContent =
+
+        (t.customName || category.name)
+
+        +' · '+formatDate(t.date);
+
+      info.append(name,details);
+
+      const amount =
+        document.createElement('div');
+
+      amount.className =
+        'premiumActivityAmount';
+
+      const income =
+
+        t.category==='income';
+
+      amount.textContent =
+
+        (income?'+':'−')
+
+        +euro(Math.abs(t.amount));
+
+      amount.style.color = income
+
+        ? 'var(--positive)'
+
+        : 'var(--fg)';
+
+      row.append(icon,info,amount);
+
+      list.append(row);
+
+    });
+
+  }
+
+  function renderPremiumOverview(){
+
+    if(!key){
+
+      budget.hidden = true;
+
+      activity.hidden = true;
+
+      [
+
+        'premiumBudgetRemaining',
+
+        'premiumBudgetSpent',
+
+        'premiumBudgetPercent',
+
+        'premiumBudgetTotal',
+
+        'premiumBudgetStatus',
+
+        'premiumActivityList'
+
+      ].forEach(function(id){
+
+        setText(id,'');
+
+      });
+
+      document.getElementById(
+
+        'premiumBudgetFill'
+
+      ).style.width = '0%';
+
+      return;
+
+    }
+
+    budget.hidden = false;
+
+    activity.hidden = false;
+
+    renderBudget();
+
+    renderActivities();
+
+  }
+
+  render = function(){
+
+    previousRender();
+
+    renderPremiumOverview();
+
+  };
+
+  render();
+
+})();
+</script>
