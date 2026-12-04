@@ -2740,3 +2740,425 @@ apply();
 
 })();
 </script>
+<script>
+(function(){
+
+  const previousRender = render;
+
+  const items = [
+
+    {
+      id:'balance',
+      name:'Kontostand',
+      target:'balance'
+    },
+
+    {
+      id:'saving',
+      name:'Sparrate',
+      target:'saving'
+    },
+
+    {
+      id:'daily',
+      name:'Tagesbudget',
+      target:'daily'
+    },
+
+    {
+      id:'income',
+      name:'Einnahmen',
+      target:'income'
+    },
+
+    {
+      id:'expenses',
+      name:'Ausgaben',
+      target:'expenses'
+    },
+
+    {
+      id:'coach',
+      name:'Finanzcoach',
+      target:'homeAdvice'
+    }
+
+  ];
+
+  const home =
+    document.getElementById('home');
+
+  const targets = {};
+
+  items.forEach(function(item){
+
+    const element =
+      document.getElementById(
+        item.target
+      );
+
+    if(element){
+
+      targets[item.id] =
+        element.closest('.card');
+
+    }
+
+  });
+
+  const shortcuts = [
+
+    {
+      id:'transactions',
+      name:'Transaktion hinzufügen'
+    },
+
+    {
+      id:'fixed',
+      name:'Meine Fixkosten verwalten'
+    },
+
+    {
+      id:'subscriptions',
+      name:'Meine Abos & Verträge'
+    }
+
+  ];
+
+  shortcuts.forEach(function(item){
+
+    const button = Array.from(
+
+      home.querySelectorAll('button')
+
+    ).find(function(b){
+
+      return b.textContent.includes(
+        item.name
+      );
+
+    });
+
+    if(button){
+
+      targets[item.id] = button;
+
+      items.push(item);
+
+    }
+
+  });
+
+  const panel =
+    document.createElement('details');
+
+  panel.className = 'setting card';
+
+  panel.id = 'dashboardPanel';
+
+  panel.innerHTML = `
+
+    <summary>
+      ▦ Dashboard gestalten
+    </summary>
+
+    <div class="settingbody">
+
+      <h2>Deine persönliche Übersicht</h2>
+
+      <p class="muted">
+
+        Entscheide selbst,
+        welche Informationen
+        auf deiner Startseite
+        angezeigt werden.
+
+      </p>
+
+      <div id="dashboardOptions"></div>
+
+      <button
+        type="button"
+        class="primary"
+        id="dashboardReset">
+
+        Standard wiederherstellen
+
+      </button>
+
+    </div>
+
+  `;
+
+  document.getElementById(
+    'themePanel'
+  ).after(panel);
+
+  const style =
+    document.createElement('style');
+
+  style.textContent = `
+
+    .dashboardOption{
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:space-between;
+
+      gap:12px;
+
+      padding:16px 0;
+
+      border-bottom:
+        1px solid var(--line);
+
+      color:var(--fg);
+
+    }
+
+    .dashboardSwitch{
+
+      appearance:none;
+
+      -webkit-appearance:none;
+
+      width:48px;
+
+      height:28px;
+
+      min-width:48px;
+
+      padding:0;
+
+      margin:0;
+
+      border:0;
+
+      border-radius:20px;
+
+      background:var(--line);
+
+      position:relative;
+
+      cursor:pointer;
+
+    }
+
+    .dashboardSwitch:checked{
+
+      background:var(--accent);
+
+    }
+
+    .dashboardSwitch:before{
+
+      content:'';
+
+      position:absolute;
+
+      width:22px;
+
+      height:22px;
+
+      top:3px;
+
+      left:3px;
+
+      border-radius:50%;
+
+      background:#ffffff;
+
+      box-shadow:
+        0 1px 4px #00000030;
+
+      transition:transform .2s;
+
+    }
+
+    .dashboardSwitch:checked:before{
+
+      transform:translateX(20px);
+
+    }
+
+  `;
+
+  document.head.append(style);
+
+  const customize =
+    document.createElement('button');
+
+  customize.className = 'primary';
+
+  customize.textContent =
+    '⚙ Dashboard gestalten';
+
+  customize.onclick = function(){
+
+    if(!key || busy) return;
+
+    openPage('settings');
+
+    panel.open = true;
+
+    panel.scrollIntoView({
+
+      behavior:'smooth'
+
+    });
+
+  };
+
+  home.append(customize);
+
+  function preferences(){
+
+    if(!data.dashboardPreferences
+      || typeof data.dashboardPreferences
+      !== 'object'){
+
+      data.dashboardPreferences = {};
+
+    }
+
+    return data.dashboardPreferences;
+
+  }
+
+  function applyDashboard(){
+
+    if(!key) return;
+
+    const prefs = preferences();
+
+    items.forEach(function(item){
+
+      const target = targets[item.id];
+
+      if(!target) return;
+
+      target.hidden =
+        prefs[item.id] === false;
+
+    });
+
+    const grids =
+      home.querySelectorAll('.grid');
+
+    grids.forEach(function(grid){
+
+      const cards = Array.from(
+
+        grid.children
+
+      );
+
+      grid.hidden = cards.length > 0
+
+        && cards.every(function(card){
+
+          return card.hidden;
+
+        });
+
+    });
+
+  }
+
+  function renderDashboard(){
+
+    const options =
+      document.getElementById(
+        'dashboardOptions'
+      );
+
+    options.replaceChildren();
+
+    if(!key) return;
+
+    const prefs = preferences();
+
+    items.forEach(function(item){
+
+      if(!targets[item.id]) return;
+
+      const label =
+        document.createElement('label');
+
+      label.className =
+        'dashboardOption';
+
+      const name =
+        document.createElement('span');
+
+      name.textContent = item.name;
+
+      const toggle =
+        document.createElement('input');
+
+      toggle.type = 'checkbox';
+
+      toggle.className =
+        'dashboardSwitch';
+
+      toggle.checked =
+        prefs[item.id] !== false;
+
+      toggle.setAttribute(
+        'aria-label',
+        item.name
+      );
+
+      toggle.onchange = function(){
+
+        if(!key || busy) return;
+
+        preferences()[item.id] =
+          toggle.checked;
+
+        save();
+
+      };
+
+      label.append(name,toggle);
+
+      options.append(label);
+
+    });
+
+    applyDashboard();
+
+  }
+
+  document.getElementById(
+    'dashboardReset'
+  ).onclick = function(){
+
+    if(!key || busy) return;
+
+    if(!confirm(
+
+      'Standard-Dashboard wiederherstellen?'
+
+    )) return;
+
+    data.dashboardPreferences = {};
+
+    save();
+
+  };
+
+  render = function(){
+
+    previousRender();
+
+    renderDashboard();
+
+  };
+
+  render();
+
+})();
+</script>
