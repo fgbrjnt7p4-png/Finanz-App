@@ -3,131 +3,234 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101914">
 <title>Meine Finanzen</title>
 <style>
 *{box-sizing:border-box}
+:root{
+--bg:#101914;
+--card:#1c2a22;
+--green:#a4e8b6;
+--muted:#afc5b7;
+--red:#ff9e9e;
+}
 body{
-background:#101914;
-color:white;
-font-family:Arial,sans-serif;
 margin:0;
-padding:20px;
-}
-main{max-width:600px;margin:auto}
-.card{
-background:#1c2a22;
-padding:20px;
-border-radius:20px;
-margin-bottom:16px;
-}
-.balance{background:#254c37}
-h1{font-size:28px}
-h2{font-size:19px}
-h3{font-size:32px;color:#a4e8b6}
-p{line-height:1.5}
-label{display:block;color:#c4d5ca}
-input,select,button{
-width:100%;
-padding:14px;
-margin:8px 0 15px;
-border-radius:12px;
-font-size:16px;
-}
-input,select{
-background:#101914;
+background:var(--bg);
 color:white;
-border:1px solid #405448;
+font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
 }
-button{
-background:#a4e8b6;
-color:#10291b;
-border:none;
+main{
+max-width:650px;
+margin:auto;
+padding:24px 18px 120px;
+}
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-bottom:24px;
+}
+h1{font-size:27px;margin:0}
+h2{font-size:20px;margin-top:0}
+h3{font-size:16px;margin:0 0 12px}
+p{line-height:1.6}
+small,.muted{color:var(--muted)}
+.card{
+background:var(--card);
+border:1px solid #293d30;
+padding:20px;
+border-radius:24px;
+margin-bottom:15px;
+}
+.balance{
+background:linear-gradient(135deg,#305e43,#203c2c);
+padding:25px;
+}
+.amount{
+font-size:36px;
+font-weight:750;
+margin:12px 0 20px;
+letter-spacing:-1px;
+}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+.metric{
+font-size:23px;
 font-weight:bold;
+margin-top:10px;
 }
 .row{
 display:flex;
+align-items:center;
 justify-content:space-between;
 gap:10px;
-padding:12px 0;
-border-bottom:1px solid #405448;
+padding:14px 0;
+border-bottom:1px solid #35483c;
 }
-.green{color:#a4e8b6}
-.red{color:#ff9e9e}
-small{color:#afc5b7}
-.delete{width:auto;padding:8px;margin:0}
+input,select,button{
+font:inherit;
+border-radius:13px;
+}
+input,select{
+width:100%;
+background:#101914;
+color:white;
+border:1px solid #405448;
+padding:14px;
+margin:8px 0 16px;
+font-size:16px;
+}
+label{
+display:block;
+font-size:14px;
+color:#c4d5ca;
+}
+button{
+border:0;
+background:var(--green);
+color:#10291b;
+font-weight:700;
+padding:15px;
+cursor:pointer;
+}
+.primary{width:100%}
+.iconbutton{
+background:#263a2d;
+color:var(--green);
+font-size:22px;
+padding:10px 15px;
+}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+justify-content:space-around;
+background:#17251c;
+border-top:1px solid #35483c;
+padding:12px 4px calc(12px + env(safe-area-inset-bottom));
+z-index:10;
+}
+nav button{
+background:transparent;
+color:#94a99a;
+font-size:10px;
+padding:4px;
+flex:1;
+}
+nav button span{
+display:block;
+font-size:23px;
+margin-bottom:5px;
+}
+nav button.active{color:var(--green)}
+.page{display:none}
+.page.active{display:block}
+.progress{
+height:10px;
+border-radius:20px;
+background:#35483c;
+overflow:hidden;
+margin:12px 0;
+}
+.fill{
+height:100%;
+border-radius:20px;
+background:var(--green);
+}
+.delete{
+background:#483030;
+color:#ffbaba;
+padding:7px 12px;
+}
+.notice{
+border-left:3px solid var(--green);
+padding-left:12px;
+}
+.chart{
+width:170px;
+height:170px;
+border-radius:50%;
+margin:20px auto;
+display:grid;
+place-items:center;
+}
+.chart-center{
+width:125px;
+height:125px;
+background:var(--card);
+border-radius:50%;
+display:grid;
+place-content:center;
+text-align:center;
+}
 </style>
 </head>
 <body>
 <main>
 
+<header>
+<div>
+<small>Dein Geld. Deine Zukunft.</small>
 <h1>Meine Finanzen</h1>
-<p>Dein Geld. Deine Zukunft.</p>
+</div>
+<button class="iconbutton" onclick="openPage('settings')" aria-label="Einstellungen">⚙</button>
+</header>
+
+<section id="home" class="page active">
 
 <div class="card balance">
 <small>Aktueller Kontostand</small>
-<h3 id="balance">0,00 €</h3>
+<div class="amount" id="balance">0,00 €</div>
 <div class="row">
-Einnahmen im Monat
-<strong id="income" class="green">0 €</strong>
-</div>
-<div class="row">
-Ausgaben im Monat
-<strong id="expenses" class="red">0 €</strong>
-</div>
-</div>
-
-<div class="card">
-<h2>Dein Finanzprofil</h2>
-<form id="profile">
-<label>Startkontostand (€)</label>
-<input id="start" type="number" step="0.01" required value="0">
-
-<label>Monatliches Nettoeinkommen (€)</label>
-<input id="salary" type="number" min="0" step="0.01" required value="0">
-
-<label>Monatliche Fixkosten (€)</label>
-<input id="fixed" type="number" min="0" step="0.01" required value="0">
-
-<label>Notwendige variable Kosten (€)</label>
-<input id="essential" type="number" min="0" step="0.01" required value="0">
-
-<label>Gewünschte Sparquote (%)</label>
-<input id="rate" type="number" min="0" max="100" required value="20">
-
-<button>Profil speichern</button>
-</form>
-</div>
-
-<div class="card">
-<h2>Dein persönliches Budget</h2>
-<div class="row">
-Empfohlene Sparrate
-<strong id="saving" class="green">0 €</strong>
-</div>
-<div class="row">
-Monatliches Freizeitbudget
-<strong id="budget">0 €</strong>
-</div>
-<div class="row">
-Verbleibendes Freizeitbudget
+<small>Verbleibendes Freizeitbudget</small>
 <strong id="remaining">0 €</strong>
 </div>
-<div class="row">
-Tägliches Freizeitbudget
-<strong id="daily" class="green">0 €</strong>
 </div>
-<p><small>Die Budgetwerte sind Planungswerte und keine Garantie für verfügbares Geld.</small></p>
+
+<div class="grid">
+<div class="card">
+<small>◎ Sparrate</small>
+<div class="metric green" id="saving">0 €</div>
+</div>
+<div class="card">
+<small>◷ Tagesbudget</small>
+<div class="metric green" id="daily">0 €</div>
+</div>
+<div class="card">
+<small>↗ Einnahmen</small>
+<div class="metric green" id="income">0 €</div>
+</div>
+<div class="card">
+<small>↘ Ausgaben</small>
+<div class="metric red" id="expenses">0 €</div>
+</div>
 </div>
 
 <div class="card">
-<h2>Dein Finanzcoach</h2>
-<p id="coach">Erstelle dein Finanzprofil.</p>
+<h3>✦ Dein Finanzcoach</h3>
+<p id="homeAdvice"></p>
 </div>
 
+<button class="primary" onclick="openPage('transactions')">+ Transaktion hinzufügen</button>
+
+<p class="muted">Budgetwerte sind Planungswerte und berücksichtigen nicht alle anstehenden Zahlungen.</p>
+</section>
+
+<section id="transactions" class="page">
 <div class="card">
-<h2>Transaktion hinzufügen</h2>
-<form id="transaction">
+<h2>Neue Transaktion</h2>
+<form id="transactionForm">
+
 <label>Beschreibung</label>
 <input id="description" placeholder="z. B. Supermarkt" required maxlength="100">
 
@@ -136,97 +239,241 @@ Tägliches Freizeitbudget
 
 <label>Kategorie</label>
 <select id="category">
-<option value="income">Einnahmen</option>
-<option value="fixed">Fixkosten</option>
-<option value="essential">Lebensmittel</option>
 <option value="leisure">Freizeit und Shopping</option>
-<option value="saving">Sparen</option>
+<option value="essential">Notwendige Ausgaben</option>
+<option value="fixed">Fixkosten</option>
+<option value="income">Einnahmen</option>
+<option value="saving">Sparüberweisung</option>
 </select>
 
-<button>Transaktion speichern</button>
+<button class="primary">Transaktion speichern</button>
 </form>
 </div>
 
 <div class="card">
-<h2>Letzte Transaktionen</h2>
+<h2>Deine Buchungen</h2>
 <div id="history"></div>
 </div>
+</section>
 
-<p><small>Finanz-App · Version 0.1<br>
-Deine Finanzdaten werden lokal gespeichert.</small></p>
+<section id="analysis" class="page">
+<div class="card">
+<h2>Ausgabenanalyse</h2>
+<small>Aktueller Monat</small>
+
+<div class="chart" id="chart">
+<div class="chart-center">
+<small>Ausgaben</small>
+<strong id="chartTotal">0 €</strong>
+</div>
+</div>
+
+<div id="categories"></div>
+</div>
+
+<div class="card">
+<h2>Dein Freizeitbudget</h2>
+<div class="metric" id="monthlyBudget">0 €</div>
+<div class="progress">
+<div class="fill" id="budgetProgress"></div>
+</div>
+<p id="budgetInfo"></p>
+</div>
+</section>
+
+<section id="savings" class="page">
+<div class="card">
+<h2>Deine Sparplanung</h2>
+<small>Mögliche Ersparnisse nach 12 Monaten</small>
+<div class="amount green" id="annualSavings">0 €</div>
+</div>
+
+<div class="card">
+<h2>Neues Sparziel</h2>
+<form id="goalForm">
+<label>Wofür möchtest du sparen?</label>
+<input id="goalName" placeholder="Urlaub, Auto, Notgroschen" maxlength="80" required>
+<label>Zielbetrag (€)</label>
+<input id="goalTarget" type="number" min="0.01" step="0.01" required>
+<button class="primary">Sparziel erstellen</button>
+</form>
+</div>
+
+<div id="goals"></div>
+<small>Sparziele sind separate Planungswerte. Ein Fortschritt verändert deinen Kontostand nicht.</small>
+</section>
+
+<section id="coach" class="page">
+<div class="card">
+<h2>✦ Dein Finanzcoach</h2>
+<p id="coachAdvice"></p>
+</div>
+
+<div class="card">
+<h2>Deine Sparquote</h2>
+<div class="amount green" id="actualRate">0 %</div>
+<p>Eine Sparquote von 20 % kann als Orientierung dienen. Deine tatsächlichen Kosten haben Vorrang.</p>
+</div>
+
+<div class="card">
+<h2>Dein Notgroschen</h2>
+<small>Orientierung: drei Monate notwendige Ausgaben</small>
+<div class="amount" id="emergency">0 €</div>
+</div>
+
+<div class="card">
+<h2>Kann ich mir das leisten?</h2>
+<form id="purchaseForm">
+<label>Geplanter Kauf (€)</label>
+<input id="purchase" type="number" min="0.01" step="0.01" required>
+<button class="primary">Kauf prüfen</button>
+</form>
+<p id="purchaseResult"></p>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="card">
+<h2>Dein Finanzprofil</h2>
+<form id="profileForm">
+
+<label>Startkontostand vor erfassten Buchungen (€)</label>
+<input id="start" type="number" step="0.01" required>
+
+<label>Monatliches Nettoeinkommen (€)</label>
+<input id="salary" type="number" min="0" step="0.01" required>
+
+<label>Monatliche Fixkosten (€)</label>
+<input id="fixed" type="number" min="0" step="0.01" required>
+
+<label>Notwendige variable Kosten (€)</label>
+<input id="essential" type="number" min="0" step="0.01" required>
+
+<label>Gewünschte Sparquote (%)</label>
+<input id="rate" type="number" min="0" max="100" required>
+
+<button class="primary">Profil speichern</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Datenschutz</h2>
+<p>Deine Finanzdaten werden lokal im Browser gespeichert. Sie werden durch diesen Code nicht an einen Server übertragen.</p>
+<p class="muted">Die Daten sind noch nicht zusätzlich verschlüsselt. Verwende vorerst Beispieldaten.</p>
+<button class="primary" onclick="exportData()">Datensicherung herunterladen</button>
+<p><small>Die Sicherungsdatei enthält unverschlüsselte Finanzdaten.</small></p>
+<button class="primary delete" onclick="resetData()">Alle Finanzdaten löschen</button>
+</div>
+
+<p class="muted">Meine Finanzen · Version 0.2</p>
+</section>
 
 </main>
 
+<nav>
+<button class="active" data-page="home" onclick="openPage('home')"><span>⌂</span>Übersicht</button>
+<button data-page="transactions" onclick="openPage('transactions')"><span>⇄</span>Buchungen</button>
+<button data-page="analysis" onclick="openPage('analysis')"><span>◔</span>Analyse</button>
+<button data-page="savings" onclick="openPage('savings')"><span>◎</span>Sparen</button>
+<button data-page="coach" onclick="openPage('coach')"><span>✦</span>Coach</button>
+</nav>
+
 <script>
 const $=id=>document.getElementById(id);
-
 const euro=n=>(n/100).toLocaleString("de-DE",{
 style:"currency",currency:"EUR"
 });
-
 const cents=n=>Math.round(Number(n)*100);
+const storageKey="finanzAppV1";
 
-let data={
+const defaults=()=>({
 start:0,
 salary:0,
 fixed:0,
 essential:0,
 rate:20,
-transactions:[]
-};
-
-try{
-const saved=localStorage.getItem("finanzAppV1");
-if(saved)data={...data,...JSON.parse(saved)};
-}catch(e){
-alert("Daten konnten nicht geladen werden.");
-}
-
-const fields=["start","salary","fixed","essential","rate"];
-
-fields.forEach(key=>{
-$(key).value=key==="rate"?data[key]:data[key]/100;
+transactions:[],
+goals:[]
 });
 
-function save(){
+let data=defaults();
+let storageError=false;
+
 try{
-localStorage.setItem("finanzAppV1",JSON.stringify(data));
+const saved=localStorage.getItem(storageKey);
+if(saved)data={...data,...JSON.parse(saved)};
+}catch(e){
+storageError=true;
+alert("Gespeicherte Daten konnten nicht geladen werden.");
+}
+
+function save(){
+if(storageError){
+alert("Speichern ist wegen eines Ladefehlers deaktiviert.");
+return;
+}
+try{
+localStorage.setItem(storageKey,JSON.stringify(data));
 }catch(e){
 alert("Speichern fehlgeschlagen.");
 }
 render();
 }
 
-$("profile").onsubmit=e=>{
+function openPage(id){
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.toggle("active",p.id===id);
+});
+document.querySelectorAll("nav button").forEach(b=>{
+b.classList.toggle("active",b.dataset.page===id);
+});
+window.scrollTo(0,0);
+}
+
+const fields=["start","salary","fixed","essential","rate"];
+
+function loadProfile(){
+fields.forEach(key=>{
+$(key).value=key==="rate"?data[key]:data[key]/100;
+});
+}
+
+$("profileForm").onsubmit=e=>{
 e.preventDefault();
 fields.forEach(key=>{
 data[key]=key==="rate"?Number($(key).value):cents($(key).value);
 });
 save();
+openPage("home");
 };
 
-$("transaction").onsubmit=e=>{
+$("transactionForm").onsubmit=e=>{
 e.preventDefault();
-
 const description=$("description").value.trim();
 const amount=cents($("amount").value);
-
 if(!description||amount<=0)return;
-
 data.transactions.unshift({
-description:description,
-amount:amount,
+description,
+amount,
 category:$("category").value,
 date:new Date().toISOString()
 });
-
 save();
 e.target.reset();
 };
 
-function render(){
-const now=new Date();
+$("goalForm").onsubmit=e=>{
+e.preventDefault();
+const name=$("goalName").value.trim();
+const target=cents($("goalTarget").value);
+if(!name||target<=0)return;
+data.goals.push({name,target,saved:0});
+save();
+e.target.reset();
+};
 
+function calculate(){
+const now=new Date();
 const month=data.transactions.filter(t=>{
 const d=new Date(t.date);
 return d.getMonth()===now.getMonth()
@@ -237,10 +484,7 @@ const sum=(list,test)=>list.filter(test)
 .reduce((a,t)=>a+t.amount,0);
 
 const income=sum(month,t=>t.category==="income");
-
-const expenses=sum(month,t=>
-t.category!=="income"&&t.category!=="saving");
-
+const expenses=sum(month,t=>t.category!=="income"&&t.category!=="saving");
 const balance=data.start
 +sum(data.transactions,t=>t.category==="income")
 -sum(data.transactions,t=>t.category!=="income");
@@ -253,53 +497,86 @@ Math.round(data.salary*data.rate/100)
 );
 
 const budget=Math.max(0,surplus-saving);
+const leisure=sum(month,t=>t.category==="leisure");
+const remaining=budget-leisure;
 
-const remaining=budget-sum(month,t=>t.category==="leisure");
+const days=new Date(now.getFullYear(),now.getMonth()+1,0)
+.getDate()-now.getDate()+1;
 
-const days=new Date(
-now.getFullYear(),
-now.getMonth()+1,0
-).getDate()-now.getDate()+1;
-
-$("balance").textContent=euro(balance);
-$("income").textContent=euro(income);
-$("expenses").textContent=euro(expenses);
-$("saving").textContent=euro(saving);
-$("budget").textContent=euro(budget);
-$("remaining").textContent=euro(remaining);
-$("daily").textContent=euro(Math.max(0,remaining)/days);
-
-let advice="";
-
-if(data.salary===0){
-advice="Trage dein Einkommen und deine Kosten ein.";
-}else if(surplus<0){
-advice="Deine notwendigen Kosten sind höher als dein Einkommen. Prüfe deine laufenden Ausgaben.";
-}else if(balance<0){
-advice="Dein Kontostand ist negativ. Prüfe deine Zahlungsverpflichtungen.";
-}else if(remaining<0){
-advice="Du hast dein Freizeitbudget überschritten.";
-}else{
-advice="Du könntest monatlich "+euro(saving)
-+" sparen. Das entspricht "+euro(saving*12)
-+" im Jahr. Plane auch einen Notgroschen ein.";
+return{
+month,income,expenses,balance,surplus,saving,
+budget,leisure,remaining,days
+};
 }
 
-$("coach").textContent=advice;
+function render(){
+const c=calculate();
 
+$("balance").textContent=euro(c.balance);
+$("income").textContent=euro(c.income);
+$("expenses").textContent=euro(c.expenses);
+$("saving").textContent=euro(c.saving);
+$("remaining").textContent=euro(c.remaining);
+$("daily").textContent=euro(Math.max(0,c.remaining)/c.days);
+$("annualSavings").textContent=euro(c.saving*12);
+$("monthlyBudget").textContent=euro(c.budget);
+$("emergency").textContent=euro((data.fixed+data.essential)*3);
+
+$("actualRate").textContent=data.salary>0
+?(c.saving/data.salary*100).toFixed(1)+" %"
+:"0 %";
+
+let advice;
+
+if(data.salary===0){
+advice="Richte über das Zahnrad oben rechts dein Finanzprofil ein.";
+}else if(c.surplus<0){
+advice="Deine notwendigen Kosten übersteigen dein Einkommen. Prüfe zuerst deine laufenden Ausgaben.";
+}else if(c.balance<0){
+advice="Dein Kontostand ist negativ. Prüfe deine Zahlungsverpflichtungen.";
+}else if(c.remaining<0){
+advice="Dein Freizeitbudget ist überschritten. Reduziere weitere freiwillige Ausgaben.";
+}else{
+advice="Du könntest rechnerisch "+euro(c.saving)
++" monatlich sparen. Das entspricht "+euro(c.saving*12)
++" im Jahr. Plane zusätzlich einen Puffer für unerwartete Kosten ein.";
+}
+
+$("homeAdvice").textContent=advice;
+$("coachAdvice").textContent=advice;
+
+$("budgetProgress").style.width=
+(c.budget>0?Math.min(100,c.leisure/c.budget*100):0)+"%";
+
+$("budgetInfo").textContent=euro(c.leisure)
++" von "+euro(c.budget)+" verbraucht.";
+
+$("purchaseResult").textContent="";
+
+renderHistory();
+renderChart(c);
+renderGoals();
+}
+
+function renderHistory(){
 const history=$("history");
 history.replaceChildren();
 
-if(data.transactions.length===0){
-history.textContent="Noch keine Transaktionen.";
+if(!data.transactions.length){
+history.textContent="Noch keine Buchungen vorhanden.";
 }
 
 data.transactions.forEach((t,i)=>{
 const row=document.createElement("div");
 row.className="row";
 
-const name=document.createElement("span");
+const name=document.createElement("div");
 name.textContent=t.description;
+
+const date=document.createElement("small");
+date.style.display="block";
+date.textContent=new Date(t.date).toLocaleDateString("de-DE");
+name.appendChild(date);
 
 const value=document.createElement("strong");
 value.className=t.category==="income"?"green":"red";
@@ -308,9 +585,9 @@ value.textContent=(t.category==="income"?"+":"−")+euro(t.amount);
 const button=document.createElement("button");
 button.className="delete";
 button.textContent="×";
-button.setAttribute("aria-label","Transaktion löschen");
+button.setAttribute("aria-label","Buchung löschen");
 button.onclick=()=>{
-if(confirm("Transaktion löschen?")){
+if(confirm("Buchung löschen?")){
 data.transactions.splice(i,1);
 save();
 }
@@ -321,6 +598,140 @@ history.appendChild(row);
 });
 }
 
+function renderChart(c){
+const types=[
+["fixed","Fixkosten","#a4e8b6"],
+["essential","Notwendige Ausgaben","#e7c37a"],
+["leisure","Freizeit","#8da9ed"]
+];
+
+let position=0;
+const segments=[];
+$("categories").replaceChildren();
+
+types.forEach(([key,label,color])=>{
+const value=c.month.filter(t=>t.category===key)
+.reduce((a,t)=>a+t.amount,0);
+
+const percent=c.expenses>0?value/c.expenses*100:0;
+
+segments.push(color+" "+position+"% "+(position+percent)+"%");
+position+=percent;
+
+const row=document.createElement("div");
+row.className="row";
+
+const name=document.createElement("span");
+name.textContent="● "+label;
+name.style.color=color;
+
+const amount=document.createElement("strong");
+amount.textContent=euro(value);
+
+row.append(name,amount);
+$("categories").appendChild(row);
+});
+
+$("chart").style.background=c.expenses>0
+?"conic-gradient("+segments.join(",")+")"
+:"#35483c";
+
+$("chartTotal").textContent=euro(c.expenses);
+}
+
+function renderGoals(){
+const container=$("goals");
+container.replaceChildren();
+
+data.goals.forEach((g,i)=>{
+const card=document.createElement("div");
+card.className="card";
+
+const title=document.createElement("h2");
+title.textContent=g.name;
+
+const amount=document.createElement("p");
+amount.textContent=euro(g.saved)+" von "+euro(g.target);
+
+const progress=document.createElement("div");
+progress.className="progress";
+
+const fill=document.createElement("div");
+fill.className="fill";
+fill.style.width=Math.min(100,g.saved/g.target*100)+"%";
+progress.appendChild(fill);
+
+const input=document.createElement("input");
+input.type="number";
+input.min="0";
+input.step="0.01";
+input.placeholder="Gesamter bisher gesparter Betrag (€)";
+
+const update=document.createElement("button");
+update.className="primary";
+update.textContent="Fortschritt aktualisieren";
+update.onclick=()=>{
+if(input.value===""||!input.checkValidity())return;
+const value=cents(input.value);
+if(!Number.isFinite(value)||value<0)return;
+g.saved=value;
+save();
+};
+
+const remove=document.createElement("button");
+remove.className="delete";
+remove.style.marginTop="12px";
+remove.textContent="Sparziel löschen";
+remove.onclick=()=>{
+if(confirm("Sparziel löschen?")){
+data.goals.splice(i,1);
+save();
+}
+};
+
+card.append(title,amount,progress,input,update,remove);
+container.appendChild(card);
+});
+}
+
+$("purchaseForm").onsubmit=e=>{
+e.preventDefault();
+const cost=cents($("purchase").value);
+const c=calculate();
+
+$("purchaseResult").textContent=
+cost<=c.remaining&&cost<=c.balance&&c.surplus>=0
+?"Der Kauf liegt innerhalb deines erfassten Kontostands und Freizeitbudgets. Prüfe vor dem Kauf noch offene Rechnungen."
+:"Der Kauf überschreitet deinen erfassten Kontostand oder dein geplantes Budget.";
+};
+
+function exportData(){
+const blob=new Blob([JSON.stringify(data,null,2)],{
+type:"application/json"
+});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="meine-finanzen-backup.json";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function resetData(){
+if(confirm("Wirklich alle Finanzdaten unwiderruflich löschen?")){
+try{
+localStorage.removeItem(storageKey);
+data=defaults();
+storageError=false;
+loadProfile();
+render();
+}catch(e){
+alert("Löschen fehlgeschlagen.");
+}
+}
+}
+
+loadProfile();
 render();
 </script>
 </body>
