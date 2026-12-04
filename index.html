@@ -2224,3 +2224,519 @@ apply();
 
 })();
 </script>
+<script>
+(function(){
+
+  const previousRender = render;
+
+  const panel =
+    document.createElement('div');
+
+  panel.className = 'card';
+
+  panel.id = 'monthComparison';
+
+  panel.innerHTML = `
+
+    <h2>Deine finanzielle Entwicklung</h2>
+
+    <label>Zeitraum auswählen</label>
+
+    <select id="comparisonPeriod">
+
+      <option value="3">
+        Letzte 3 Monate
+      </option>
+
+      <option value="6" selected>
+        Letzte 6 Monate
+      </option>
+
+      <option value="12">
+        Letzte 12 Monate
+      </option>
+
+    </select>
+
+    <div class="grid">
+
+      <div>
+        <small>Ø Einnahmen</small>
+        <div
+          class="metric green"
+          id="averageIncome">
+        </div>
+      </div>
+
+      <div>
+        <small>Ø Ausgaben</small>
+        <div
+          class="metric red"
+          id="averageExpenses">
+        </div>
+      </div>
+
+    </div>
+
+    <div
+      id="comparisonChart"
+      style="margin-top:24px">
+    </div>
+
+    <p class="muted">
+      Grün: Einnahmen<br>
+      Rot: Ausgaben<br>
+      Akzentfarbe: Sparüberweisungen
+    </p>
+
+    <p id="comparisonAdvice"></p>
+
+    <h2>Monatliche Details</h2>
+
+    <div id="comparisonDetails"></div>
+
+    <p class="muted">
+      Nur tatsächlich erfasste Buchungen.
+      Geplante Zahlungen werden
+      nicht berücksichtigt.
+      Der aktuelle Monat ist enthalten.
+    </p>
+
+  `;
+
+  document.getElementById('analysis')
+    .append(panel);
+
+  const style =
+    document.createElement('style');
+
+  style.textContent = `
+
+    .comparisonMonth{
+      margin-bottom:22px;
+    }
+
+    .comparisonTrack{
+      height:12px;
+      background:var(--line);
+      border-radius:8px;
+      overflow:hidden;
+      margin:6px 0;
+    }
+
+    .comparisonBar{
+      height:100%;
+      border-radius:8px;
+      transition:width .3s ease;
+    }
+
+    .comparisonLabel{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      font-size:12px;
+      margin-top:8px;
+    }
+
+    .comparisonDetail{
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      margin-bottom:10px;
+    }
+
+  `;
+
+  document.head.append(style);
+
+  function getMonth(offset){
+
+    const now = new Date();
+
+    const date = new Date(
+
+      now.getFullYear(),
+
+      now.getMonth()-offset,
+
+      1
+
+    );
+
+    const transactions =
+      data.transactions.filter(
+        function(t){
+
+          const d = new Date(t.date);
+
+          return d.getFullYear()
+            === date.getFullYear()
+
+            && d.getMonth()
+            === date.getMonth();
+
+        }
+      );
+
+    let income = 0;
+
+    let expenses = 0;
+
+    let savings = 0;
+
+    transactions.forEach(function(t){
+
+      if(t.category==='income'){
+
+        income += t.amount;
+
+      }else if(t.category==='saving'){
+
+        savings += t.amount;
+
+      }else{
+
+        expenses += t.amount;
+
+      }
+
+    });
+
+    return {
+
+      date:date,
+
+      name:date.toLocaleDateString(
+        'de-DE',
+        {
+          month:'long',
+          year:'numeric'
+        }
+      ),
+
+      income:income,
+
+      expenses:expenses,
+
+      savings:savings,
+
+      balance:income-expenses-savings
+
+    };
+
+  }
+
+  function addBar(
+    parent,
+    label,
+    value,
+    maximum,
+    color
+  ){
+
+    const heading =
+      document.createElement('div');
+
+    heading.className =
+      'comparisonLabel';
+
+    const name =
+      document.createElement('span');
+
+    name.textContent = label;
+
+    const amount =
+      document.createElement('strong');
+
+    amount.textContent = euro(value);
+
+    heading.append(name,amount);
+
+    const track =
+      document.createElement('div');
+
+    track.className = 'comparisonTrack';
+
+    const bar =
+      document.createElement('div');
+
+    bar.className = 'comparisonBar';
+
+    bar.style.background = color;
+
+    bar.style.width =
+
+      Math.min(
+        100,
+        Math.max(0,value/maximum*100)
+      )+'%';
+
+    track.append(bar);
+
+    parent.append(heading,track);
+
+  }
+
+  function renderComparison(){
+
+    const chart = document.getElementById(
+      'comparisonChart'
+    );
+
+    const details =
+      document.getElementById(
+        'comparisonDetails'
+      );
+
+    const advice =
+      document.getElementById(
+        'comparisonAdvice'
+      );
+
+    chart.replaceChildren();
+
+    details.replaceChildren();
+
+    advice.textContent = '';
+
+    document.getElementById(
+      'averageIncome'
+    ).textContent = '';
+
+    document.getElementById(
+      'averageExpenses'
+    ).textContent = '';
+
+    if(!key) return;
+
+    const period = Number(
+      document.getElementById(
+        'comparisonPeriod'
+      ).value
+    );
+
+    const months = [];
+
+    for(let i=period-1;i>=0;i--){
+
+      months.push(getMonth(i));
+
+    }
+
+    const maximum = Math.max(
+
+      1,
+
+      ...months.map(function(m){
+
+        return Math.max(
+
+          m.income,
+
+          m.expenses,
+
+          m.savings
+
+        );
+
+      })
+
+    );
+
+    let totalIncome = 0;
+
+    let totalExpenses = 0;
+
+    months.forEach(function(m){
+
+      totalIncome += m.income;
+
+      totalExpenses += m.expenses;
+
+      const group =
+        document.createElement('div');
+
+      group.className =
+        'comparisonMonth';
+
+      const title =
+        document.createElement('strong');
+
+      title.textContent = m.name;
+
+      group.append(title);
+
+      addBar(
+
+        group,
+
+        'Einnahmen',
+
+        m.income,
+
+        maximum,
+
+        'var(--positive)'
+
+      );
+
+      addBar(
+
+        group,
+
+        'Ausgaben',
+
+        m.expenses,
+
+        maximum,
+
+        'var(--negative)'
+
+      );
+
+      addBar(
+
+        group,
+
+        'Sparüberweisungen',
+
+        m.savings,
+
+        maximum,
+
+        'var(--accent)'
+
+      );
+
+      chart.append(group);
+
+    });
+
+    document.getElementById(
+      'averageIncome'
+    ).textContent = euro(
+
+      Math.round(totalIncome/period)
+
+    );
+
+    document.getElementById(
+      'averageExpenses'
+    ).textContent = euro(
+
+      Math.round(totalExpenses/period)
+
+    );
+
+    months.slice().reverse().forEach(
+      function(m){
+
+        const card =
+          document.createElement('div');
+
+        card.className =
+          'comparisonDetail';
+
+        const title =
+          document.createElement('h2');
+
+        title.textContent = m.name;
+
+        card.append(title);
+
+        row(
+          card,
+          'Einnahmen',
+          euro(m.income)
+        );
+
+        row(
+          card,
+          'Ausgaben',
+          euro(m.expenses)
+        );
+
+        row(
+          card,
+          'Sparüberweisungen',
+          euro(m.savings)
+        );
+
+        row(
+          card,
+          'Buchungssaldo',
+          euro(m.balance)
+        );
+
+        details.append(card);
+
+      }
+    );
+
+    const current = getMonth(0);
+
+    const previous = getMonth(1);
+
+    const difference =
+
+      current.expenses
+      - previous.expenses;
+
+    if(!data.transactions.length){
+
+      advice.textContent =
+
+        'Erfasse deine ersten Buchungen, '
+        + 'um deine Entwicklung zu sehen.';
+
+    }else if(difference>0){
+
+      advice.textContent =
+
+        'Deine bisher erfassten Ausgaben '
+        + 'in diesem Monat liegen '
+
+        + euro(difference)
+
+        + ' über dem gesamten Vormonat.';
+
+    }else if(difference<0){
+
+      advice.textContent =
+
+        'Deine bisher erfassten Ausgaben '
+        + 'in diesem Monat liegen '
+
+        + euro(Math.abs(difference))
+
+        + ' unter dem gesamten Vormonat.';
+
+    }else{
+
+      advice.textContent =
+
+        'Deine bisher erfassten Ausgaben '
+        + 'entsprechen dem gesamten '
+        + 'Vormonat.';
+
+    }
+
+  }
+
+  document.getElementById(
+    'comparisonPeriod'
+  ).onchange = renderComparison;
+
+  render = function(){
+
+    previousRender();
+
+    renderComparison();
+
+  };
+
+  render();
+
+})();
+</script>
