@@ -5179,3 +5179,468 @@ body{
 
 })();
 </script>
+<style>
+
+#premiumBalanceChart{
+
+  margin-top:18px;
+
+  width:100%;
+
+}
+
+#premiumBalanceChart svg{
+
+  width:100%;
+
+  height:auto;
+
+  display:block;
+
+  overflow:visible;
+
+}
+
+.premiumTrend{
+
+  display:flex;
+
+  align-items:center;
+
+  flex-wrap:wrap;
+
+  gap:8px;
+
+  font-size:13px;
+
+  margin-top:8px;
+
+  margin-bottom:18px;
+
+}
+
+.premiumTrendValue{
+
+  font-weight:650;
+
+  padding:6px 10px;
+
+  border-radius:20px;
+
+  background:#ffffff15;
+
+}
+
+.premiumChartDates{
+
+  display:flex;
+
+  justify-content:space-between;
+
+  font-size:11px;
+
+  opacity:.75;
+
+  margin-top:10px;
+
+}
+
+.premiumChartEmpty{
+
+  font-size:12px;
+
+  opacity:.8;
+
+  margin-top:12px;
+
+}
+
+</style>
+
+<script>
+(function(){
+
+  const previousRender = render;
+
+  const balance =
+    document.getElementById('balance');
+
+  if(!balance) return;
+
+  const hero = balance.closest('.card');
+
+  if(!hero) return;
+
+  const chart =
+    document.createElement('div');
+
+  chart.id = 'premiumBalanceChart';
+
+  chart.innerHTML = `
+
+    <div class="premiumTrend">
+
+      <span
+        class="premiumTrendValue"
+        id="premiumTrendValue">
+      </span>
+
+      <span>
+        in diesem Monat
+      </span>
+
+    </div>
+
+    <svg
+      viewBox="0 0 320 100"
+      role="img"
+      aria-label="Kontostandentwicklung"
+    >
+
+      <defs>
+
+        <linearGradient
+          id="premiumChartGradient"
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+
+          <stop
+            offset="0%"
+            stop-color="currentColor"
+            stop-opacity=".24"
+          />
+
+          <stop
+            offset="100%"
+            stop-color="currentColor"
+            stop-opacity="0"
+          />
+
+        </linearGradient>
+
+      </defs>
+
+      <path
+
+        d="M0 25H320
+           M0 50H320
+           M0 75H320"
+
+        stroke="currentColor"
+
+        stroke-opacity=".08"
+
+        fill="none"
+
+      />
+
+      <path
+        id="premiumChartArea"
+        fill="url(#premiumChartGradient)"
+      />
+
+      <path
+        id="premiumChartLine"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
+      <circle
+        id="premiumChartPoint"
+        r="4"
+        fill="currentColor"
+      />
+
+    </svg>
+
+    <div class="premiumChartDates">
+
+      <span id="premiumChartStart"></span>
+
+      <span>Heute</span>
+
+    </div>
+
+    <div
+      class="premiumChartEmpty"
+      id="premiumChartEmpty">
+    </div>
+
+  `;
+
+  hero.append(chart);
+
+  function transactionValue(t){
+
+    return t.category==='income'
+
+      ? t.amount
+
+      : -t.amount;
+
+  }
+
+  function renderBalanceChart(){
+
+    const trend =
+      document.getElementById(
+        'premiumTrendValue'
+      );
+
+    const line =
+      document.getElementById(
+        'premiumChartLine'
+      );
+
+    const area =
+      document.getElementById(
+        'premiumChartArea'
+      );
+
+    const point =
+      document.getElementById(
+        'premiumChartPoint'
+      );
+
+    const empty =
+      document.getElementById(
+        'premiumChartEmpty'
+      );
+
+    if(!key){
+
+      chart.hidden = true;
+
+      trend.textContent = '';
+
+      empty.textContent = '';
+
+      line.removeAttribute('d');
+
+      area.removeAttribute('d');
+
+      point.removeAttribute('cx');
+
+      point.removeAttribute('cy');
+
+      return;
+
+    }
+
+    chart.hidden = false;
+
+    const now = new Date();
+
+    const first = new Date(
+
+      now.getFullYear(),
+
+      now.getMonth(),
+
+      1
+
+    );
+
+    const today = now.getDate();
+
+    const end = new Date(
+
+      now.getFullYear(),
+
+      now.getMonth(),
+
+      today+1
+
+    );
+
+    let opening = data.start;
+
+    const daily = {};
+
+    let count = 0;
+
+    data.transactions.forEach(
+      function(t){
+
+        const date = new Date(t.date);
+
+        if(!Number.isFinite(
+          date.getTime()
+        )) return;
+
+        if(date>=end) return;
+
+        const value =
+          transactionValue(t);
+
+        if(date<first){
+
+          opening += value;
+
+        }else{
+
+          const day = date.getDate();
+
+          daily[day] =
+
+            (daily[day] || 0)
+
+            + value;
+
+          count++;
+
+        }
+
+      }
+    );
+
+    let current = opening;
+
+    const values = [opening];
+
+    for(let day=1;day<=today;day++){
+
+      current += daily[day] || 0;
+
+      values.push(current);
+
+    }
+
+    const change = current-opening;
+
+    const prefix = change>0
+
+      ? '+'
+
+      : '';
+
+    trend.textContent =
+
+      prefix+euro(change);
+
+    trend.style.color =
+
+      change>0
+
+        ? '#b5f5ce'
+
+        : change<0
+
+          ? '#ffc2c2'
+
+          : 'inherit';
+
+    const min = Math.min(...values);
+
+    const max = Math.max(...values);
+
+    const range = max-min;
+
+    const points = values.map(
+      function(value,index){
+
+        const x =
+
+          5+index/(values.length-1)*310;
+
+        const y = range===0
+
+          ? 50
+
+          : 90-(value-min)/range*80;
+
+        return {
+
+          x:x,
+
+          y:y
+
+        };
+
+      }
+    );
+
+    let path = '';
+
+    points.forEach(function(p,i){
+
+      path +=
+
+        (i===0?'M':' L')
+
+        +p.x.toFixed(2)
+
+        +' '
+
+        +p.y.toFixed(2);
+
+    });
+
+    line.setAttribute('d',path);
+
+    area.setAttribute(
+
+      'd',
+
+      path+' L315 100 L5 100 Z'
+
+    );
+
+    const last =
+      points[points.length-1];
+
+    point.setAttribute(
+
+      'cx',
+
+      last.x
+
+    );
+
+    point.setAttribute(
+
+      'cy',
+
+      last.y
+
+    );
+
+    document.getElementById(
+      'premiumChartStart'
+    ).textContent =
+
+      first.toLocaleDateString(
+        'de-DE',
+        {
+          day:'numeric',
+          month:'short'
+        }
+      );
+
+    empty.textContent = count===0
+
+      ? 'Noch keine Buchungen '
+        + 'in diesem Monat.'
+
+      : '';
+
+  }
+
+  render = function(){
+
+    previousRender();
+
+    renderBalanceChart();
+
+  };
+
+  render();
+
+})();
+</script>
