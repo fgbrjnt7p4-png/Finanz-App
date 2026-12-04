@@ -3162,3 +3162,763 @@ apply();
 
 })();
 </script>
+<script>
+(function(){
+
+  const previousRender = render;
+
+  let editingWish = null;
+
+  const panel =
+    document.createElement('div');
+
+  panel.className = 'card';
+
+  panel.id = 'wishlistPanel';
+
+  panel.innerHTML = `
+
+    <h2>☆ Meine Wunschliste</h2>
+
+    <small>Offene Wünsche insgesamt</small>
+
+    <div
+      class="amount"
+      id="wishlistTotal">
+    </div>
+
+    <small>Noch benötigter Betrag</small>
+
+    <div
+      class="metric"
+      id="wishlistRemaining">
+    </div>
+
+    <p class="muted">
+
+      Plane deine Anschaffungen
+      und behalte deine Wünsche
+      im Überblick.
+
+    </p>
+
+    <form id="wishlistForm">
+
+      <label>Was wünschst du dir?</label>
+
+      <input
+        id="wishName"
+        maxlength="80"
+        placeholder="z. B. Neues iPhone"
+        required
+      >
+
+      <label>Preis (€)</label>
+
+      <input
+        id="wishPrice"
+        type="number"
+        min="0.01"
+        step="0.01"
+        required
+      >
+
+      <label>Bereits gespart (€)</label>
+
+      <input
+        id="wishSaved"
+        type="number"
+        min="0"
+        step="0.01"
+        value="0"
+        required
+      >
+
+      <label>Priorität</label>
+
+      <select id="wishPriority">
+
+        <option value="high">
+          Hoch – besonders wichtig
+        </option>
+
+        <option value="medium" selected>
+          Mittel – wäre schön
+        </option>
+
+        <option value="low">
+          Niedrig – hat Zeit
+        </option>
+
+      </select>
+
+      <label>Gewünschtes Kaufdatum</label>
+
+      <input
+        id="wishDate"
+        type="date"
+      >
+
+      <label>Symbol</label>
+
+      <select id="wishIcon">
+
+        <option>🎁</option>
+        <option>📱</option>
+        <option>🚗</option>
+        <option>✈️</option>
+        <option>🏠</option>
+        <option>💻</option>
+        <option>⌚</option>
+        <option>👟</option>
+        <option>🛋️</option>
+        <option>🎮</option>
+        <option>📷</option>
+        <option>💎</option>
+
+      </select>
+
+      <button
+        class="primary"
+        id="wishSubmit">
+
+        Wunsch hinzufügen
+
+      </button>
+
+      <button
+        type="button"
+        class="primary"
+        id="wishAbort"
+        hidden>
+
+        Bearbeitung abbrechen
+
+      </button>
+
+    </form>
+
+    <h2>Meine offenen Wünsche</h2>
+
+    <div id="wishlistItems"></div>
+
+    <details class="setting">
+
+      <summary>✓ Erfüllte Wünsche</summary>
+
+      <div
+        class="settingbody"
+        id="wishlistCompleted">
+      </div>
+
+    </details>
+
+    <p class="muted">
+
+      Die Wunschliste dient der Planung.
+      Gesparte Beträge und erfüllte
+      Wünsche verändern deinen
+      Kontostand nicht automatisch.
+
+    </p>
+
+  `;
+
+  document.getElementById('savings')
+    .append(panel);
+
+  const shortcut =
+    document.createElement('button');
+
+  shortcut.className = 'primary';
+
+  shortcut.textContent =
+    '☆ Meine Wunschliste';
+
+  shortcut.onclick = function(){
+
+    if(!key || busy) return;
+
+    openPage('savings');
+
+    panel.scrollIntoView({
+
+      behavior:'smooth'
+
+    });
+
+  };
+
+  document.getElementById('home')
+    .append(shortcut);
+
+  function wishes(){
+
+    if(!Array.isArray(data.wishlist)){
+
+      data.wishlist = [];
+
+    }
+
+    return data.wishlist;
+
+  }
+
+  function resetWishForm(){
+
+    editingWish = null;
+
+    document.getElementById(
+      'wishlistForm'
+    ).reset();
+
+    document.getElementById(
+      'wishSubmit'
+    ).textContent = 'Wunsch hinzufügen';
+
+    document.getElementById(
+      'wishAbort'
+    ).hidden = true;
+
+  }
+
+  document.getElementById(
+    'wishAbort'
+  ).onclick = resetWishForm;
+
+  document.getElementById(
+    'wishlistForm'
+  ).onsubmit = function(e){
+
+    e.preventDefault();
+
+    if(!key || busy) return;
+
+    const name = document.getElementById(
+      'wishName'
+    ).value.trim();
+
+    const price = cents(
+      document.getElementById(
+        'wishPrice'
+      ).value
+    );
+
+    const saved = cents(
+      document.getElementById(
+        'wishSaved'
+      ).value
+    );
+
+    const priority =
+      document.getElementById(
+        'wishPriority'
+      ).value;
+
+    const date = document.getElementById(
+      'wishDate'
+    ).value;
+
+    const icon = document.getElementById(
+      'wishIcon'
+    ).value;
+
+    if(!name) return;
+
+    if(!Number.isSafeInteger(price)
+      || price<=0) return;
+
+    if(!Number.isSafeInteger(saved)
+      || saved<0) return;
+
+    if(!['high','medium','low']
+      .includes(priority)) return;
+
+    if(saved>price){
+
+      alert(
+        'Der gesparte Betrag darf '
+        + 'den Preis nicht übersteigen.'
+      );
+
+      return;
+
+    }
+
+    const entry = {
+
+      id:editingWish || crypto.randomUUID(),
+
+      name:name,
+
+      price:price,
+
+      saved:saved,
+
+      priority:priority,
+
+      date:date,
+
+      icon:icon,
+
+      completed:false
+
+    };
+
+    if(editingWish){
+
+      const index = wishes().findIndex(
+        function(w){
+
+          return w.id===editingWish;
+
+        }
+      );
+
+      if(index<0){
+
+        resetWishForm();
+
+        return;
+
+      }
+
+      entry.completed =
+        wishes()[index].completed;
+
+      data.wishlist[index] = entry;
+
+    }else{
+
+      wishes().push(entry);
+
+    }
+
+    resetWishForm();
+
+    save();
+
+  };
+
+  function editWish(w){
+
+    if(!key || busy) return;
+
+    editingWish = w.id;
+
+    document.getElementById(
+      'wishName'
+    ).value = w.name;
+
+    document.getElementById(
+      'wishPrice'
+    ).value = w.price/100;
+
+    document.getElementById(
+      'wishSaved'
+    ).value = w.saved/100;
+
+    document.getElementById(
+      'wishPriority'
+    ).value = w.priority;
+
+    document.getElementById(
+      'wishDate'
+    ).value = w.date || '';
+
+    document.getElementById(
+      'wishIcon'
+    ).value = w.icon;
+
+    document.getElementById(
+      'wishSubmit'
+    ).textContent = 'Änderungen speichern';
+
+    document.getElementById(
+      'wishAbort'
+    ).hidden = false;
+
+    document.getElementById(
+      'wishlistForm'
+    ).scrollIntoView({
+
+      behavior:'smooth'
+
+    });
+
+  }
+
+  function createWishCard(w){
+
+    const card =
+      document.createElement('div');
+
+    card.className = 'card';
+
+    card.style.background = 'var(--bg)';
+
+    const heading =
+      document.createElement('h2');
+
+    heading.textContent =
+
+      w.icon+' '+w.name;
+
+    const price =
+      document.createElement('div');
+
+    price.className = 'metric';
+
+    price.textContent = euro(w.price);
+
+    const priority =
+      document.createElement('small');
+
+    const priorities = {
+
+      high:'🔴 Hohe Priorität',
+
+      medium:'🟡 Mittlere Priorität',
+
+      low:'🟢 Niedrige Priorität'
+
+    };
+
+    priority.textContent =
+      priorities[w.priority];
+
+    card.append(
+
+      heading,
+
+      priority,
+
+      price
+
+    );
+
+    if(w.date){
+
+      const date =
+        document.createElement('p');
+
+      date.textContent =
+
+        'Gewünschter Kauf: '
+
+        + new Date(
+          w.date+'T12:00:00'
+        ).toLocaleDateString('de-DE');
+
+      card.append(date);
+
+    }
+
+    const percent = Math.min(
+
+      100,
+
+      Math.round(w.saved/w.price*100)
+
+    );
+
+    const progress =
+      document.createElement('div');
+
+    progress.className = 'progress';
+
+    const fill =
+      document.createElement('div');
+
+    fill.className = 'fill';
+
+    fill.style.width = percent+'%';
+
+    progress.append(fill);
+
+    const info =
+      document.createElement('p');
+
+    info.textContent =
+
+      euro(w.saved)
+
+      +' von '+euro(w.price)
+
+      +' · '+percent+' %';
+
+    const remaining =
+      document.createElement('p');
+
+    remaining.textContent =
+
+      'Noch benötigt: '
+
+      + euro(Math.max(
+
+        0,
+
+        w.price-w.saved
+
+      ));
+
+    remaining.className =
+
+      percent===100
+
+        ? 'green'
+
+        : 'muted';
+
+    card.append(
+
+      progress,
+
+      info,
+
+      remaining
+
+    );
+
+    if(w.saved>=w.price
+      && !w.completed){
+
+      const ready =
+        document.createElement('p');
+
+      ready.className = 'green';
+
+      ready.textContent =
+
+        '✓ Sparziel erreicht!';
+
+      card.append(ready);
+
+    }
+
+    const buttons =
+      document.createElement('div');
+
+    buttons.className = 'grid';
+
+    const edit =
+      document.createElement('button');
+
+    edit.textContent = '✎ Bearbeiten';
+
+    edit.onclick = function(){
+
+      editWish(w);
+
+    };
+
+    const remove =
+      document.createElement('button');
+
+    remove.className = 'delete';
+
+    remove.textContent = 'Löschen';
+
+    remove.onclick = function(){
+
+      if(!key || busy) return;
+
+      if(!confirm(
+        'Wunsch wirklich löschen?'
+      )) return;
+
+      data.wishlist = wishes().filter(
+        function(x){
+
+          return x.id!==w.id;
+
+        }
+      );
+
+      resetWishForm();
+
+      save();
+
+    };
+
+    buttons.append(edit,remove);
+
+    card.append(buttons);
+
+    const complete =
+      document.createElement('button');
+
+    complete.className = 'primary';
+
+    complete.style.marginTop = '12px';
+
+    complete.textContent =
+
+      w.completed
+
+        ? 'Wieder öffnen'
+
+        : '✓ Als erfüllt markieren';
+
+    complete.onclick = function(){
+
+      if(!key || busy) return;
+
+      if(!w.completed){
+
+        if(!confirm(
+          'Wunsch als erfüllt markieren?'
+        )) return;
+
+      }
+
+      w.completed = !w.completed;
+
+      resetWishForm();
+
+      save();
+
+    };
+
+    card.append(complete);
+
+    return card;
+
+  }
+
+  function renderWishlist(){
+
+    const list =
+      document.getElementById(
+        'wishlistItems'
+      );
+
+    const completed =
+      document.getElementById(
+        'wishlistCompleted'
+      );
+
+    list.replaceChildren();
+
+    completed.replaceChildren();
+
+    document.getElementById(
+      'wishlistTotal'
+    ).textContent = '';
+
+    document.getElementById(
+      'wishlistRemaining'
+    ).textContent = '';
+
+    if(!key){
+
+      resetWishForm();
+
+      return;
+
+    }
+
+    const open = wishes().filter(
+      function(w){
+
+        return !w.completed;
+
+      }
+    );
+
+    const done = wishes().filter(
+      function(w){
+
+        return w.completed;
+
+      }
+    );
+
+    let total = 0;
+
+    let remaining = 0;
+
+    open.forEach(function(w){
+
+      total += w.price;
+
+      remaining += Math.max(
+
+        0,
+
+        w.price-w.saved
+
+      );
+
+    });
+
+    document.getElementById(
+      'wishlistTotal'
+    ).textContent = euro(total);
+
+    document.getElementById(
+      'wishlistRemaining'
+    ).textContent = euro(remaining);
+
+    const order = {
+
+      high:0,
+
+      medium:1,
+
+      low:2
+
+    };
+
+    open.sort(function(a,b){
+
+      return order[a.priority]
+
+        - order[b.priority];
+
+    });
+
+    if(!open.length){
+
+      list.textContent =
+
+        'Noch keine offenen Wünsche.';
+
+    }
+
+    if(!done.length){
+
+      completed.textContent =
+
+        'Noch keine erfüllten Wünsche.';
+
+    }
+
+    open.forEach(function(w){
+
+      list.append(createWishCard(w));
+
+    });
+
+    done.forEach(function(w){
+
+      completed.append(
+        createWishCard(w)
+      );
+
+    });
+
+  }
+
+  render = function(){
+
+    previousRender();
+
+    renderWishlist();
+
+  };
+
+  render();
+
+})();
+</script>
