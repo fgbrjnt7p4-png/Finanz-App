@@ -12222,3 +12222,1206 @@ render();
 
 })();
 </script>
+
+<style id="achievementsDesignV9">
+
+#achievementGridV9{
+  display:grid;
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:18px;
+}
+
+.achievementV9{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:18px 10px;
+  text-align:center;
+}
+
+.achievementV9.unlocked{
+  border-color:var(--accent);
+}
+
+.achievementV9.locked{
+  opacity:.65;
+}
+
+.achievementIconV9{
+  font-size:32px;
+  margin-bottom:12px;
+}
+
+.achievementNameV9{
+  font-size:14px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.achievementDescriptionV9{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+.achievementStatusV9{
+  font-size:11px;
+  margin-top:10px;
+  color:var(--muted);
+}
+
+.unlocked .achievementStatusV9{
+  color:var(--positive);
+}
+
+#achievementProgressV9{
+  height:9px;
+  background:var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  margin:16px 0;
+}
+
+#achievementFillV9{
+  height:100%;
+  width:0%;
+  background:var(--accent);
+  border-radius:20px;
+  transition:width .4s ease;
+}
+
+#achievementHomeV9{
+  cursor:pointer;
+}
+
+#achievementHomeV9 .row{
+  align-items:center;
+}
+
+#achievementHomeV9 .metric{
+  font-size:26px;
+}
+
+#home.premiumPrivate
+#achievementHomeV9{
+  display:none;
+}
+
+#connectionV9{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:8px;
+}
+
+#connectionDotV9{
+  height:7px;
+  width:7px;
+  border-radius:50%;
+  background:var(--positive);
+}
+
+#connectionDotV9.offline{
+  background:#d6a64c;
+}
+
+@media(display-mode:standalone){
+
+  body{
+    overscroll-behavior-y:none;
+  }
+
+  #app{
+    padding-top:max(
+      24px,
+      env(safe-area-inset-top)
+    );
+  }
+
+}
+
+</style>
+
+<script>
+(function(){
+
+if($('achievementPageV9')) return;
+
+const previousRender = render;
+
+const page =
+  document.createElement('section');
+
+page.id = 'achievementPageV9';
+
+page.className = 'page';
+
+page.hidden = true;
+
+page.style.display = 'none';
+
+page.innerHTML = `
+
+<div class="card">
+
+  <button
+    type="button"
+    id="achievementBackV9">
+
+    ← Übersicht
+
+  </button>
+
+  <h1>Deine Erfolge</h1>
+
+  <p class="muted">
+
+    Jeder kleine Schritt zählt.
+    Entwickle gesunde Finanzgewohnheiten
+    und erreiche deine persönlichen Ziele.
+
+  </p>
+
+</div>
+
+<div class="card">
+
+  <small>Dein Fortschritt</small>
+
+  <h1 id="achievementCountV9">
+    0 von 12
+  </h1>
+
+  <div id="achievementProgressV9">
+
+    <div id="achievementFillV9">
+    </div>
+
+  </div>
+
+  <p id="achievementPercentV9">
+  </p>
+
+</div>
+
+<div class="card">
+
+  <h2>Dein nächstes Ziel</h2>
+
+  <div id="achievementNextV9">
+  </div>
+
+</div>
+
+<div id="achievementGridV9">
+</div>
+
+<p class="muted">
+
+  Deine Erfolge werden anhand
+  deiner aktuell gespeicherten
+  Finanzdaten berechnet.
+
+</p>
+
+`;
+
+$('settings').before(page);
+
+const home =
+  document.createElement('div');
+
+home.id = 'achievementHomeV9';
+
+home.className = 'card premiumSensitive';
+
+home.innerHTML = `
+
+<div class="row">
+
+  <div>
+
+    <small>Deine Finanzmeilensteine</small>
+
+    <div
+      class="metric"
+      id="achievementHomeCountV9">
+    </div>
+
+  </div>
+
+  <div style="font-size:34px">
+    🏆
+  </div>
+
+</div>
+
+<p
+  class="muted"
+  id="achievementHomeNextV9">
+</p>
+
+<button
+  type="button"
+  class="primary"
+  id="achievementOpenV9">
+
+  Alle Erfolge ansehen
+
+</button>
+
+`;
+
+$('home').append(home);
+
+function openAchievements(){
+
+  if(!key || busy) return;
+
+  openPage('achievementPageV9');
+
+  page.hidden = false;
+
+  page.style.display = '';
+
+  window.scrollTo(0,0);
+
+}
+
+const previousOpenPage = openPage;
+
+openPage = function(id){
+
+  previousOpenPage(id);
+
+  const visible =
+    id==='achievementPageV9';
+
+  page.hidden = !visible;
+
+  page.style.display =
+    visible ? '' : 'none';
+
+};
+
+$('achievementOpenV9').onclick =
+  openAchievements;
+
+$('achievementBackV9').onclick = ()=>{
+
+  openPage('home');
+
+};
+
+function totalSavings(){
+
+  const goals = data.goals || [];
+
+  const goalSavings = goals.reduce(
+
+    (sum,g)=>sum+
+      Math.max(0,Number(g.saved)||0),
+
+    0
+
+  );
+
+  const accounts = data.accounts || [];
+
+  const savingsAccounts =
+    accounts.filter(
+      a=>a.type==='savings'
+    );
+
+  const bankSavings =
+    savingsAccounts.reduce((sum,a)=>{
+
+      let balance = a.opening || 0;
+
+      data.transactions.forEach(t=>{
+
+        const accountId =
+          t.accountId || 'main-account';
+
+        if(accountId!==a.id) return;
+
+        balance +=
+
+          t.category==='income'
+
+            ? t.amount
+
+            : -t.amount;
+
+      });
+
+      (data.transfers || [])
+        .forEach(t=>{
+
+          if(t.to===a.id){
+
+            balance += t.amount;
+
+          }
+
+          if(t.from===a.id){
+
+            balance -= t.amount;
+
+          }
+
+        });
+
+      return sum+Math.max(0,balance);
+
+    },0);
+
+  return Math.max(
+    goalSavings,
+    bankSavings
+  );
+
+}
+
+function getAchievements(){
+
+  const c = calculate();
+
+  const savings = totalSavings();
+
+  const transactions =
+    data.transactions || [];
+
+  const goals = data.goals || [];
+
+  const accounts = data.accounts || [];
+
+  const emergencyTarget =
+
+    ((data.fixed || 0)
+
+    +(data.essential || 0))*3;
+
+  return [
+
+    {
+
+      id:'first',
+
+      icon:'🌱',
+
+      name:'Der Anfang',
+
+      description:'Erste Buchung erfassen',
+
+      current:transactions.length,
+
+      target:1,
+
+      money:false
+
+    },
+
+    {
+
+      id:'ten',
+
+      icon:'📚',
+
+      name:'Finanzprofi',
+
+      description:'10 Buchungen erfassen',
+
+      current:transactions.length,
+
+      target:10,
+
+      money:false
+
+    },
+
+    {
+
+      id:'fifty',
+
+      icon:'📊',
+
+      name:'Alles im Blick',
+
+      description:'50 Buchungen erfassen',
+
+      current:transactions.length,
+
+      target:50,
+
+      money:false
+
+    },
+
+    {
+
+      id:'accounts',
+
+      icon:'🏦',
+
+      name:'Kontenmanager',
+
+      description:'2 Konten verwalten',
+
+      current:accounts.length,
+
+      target:2,
+
+      money:false
+
+    },
+
+    {
+
+      id:'goal',
+
+      icon:'🎯',
+
+      name:'Ziel gesetzt',
+
+      description:'Erstes Sparziel erstellen',
+
+      current:goals.length,
+
+      target:1,
+
+      money:false
+
+    },
+
+    {
+
+      id:'goalDone',
+
+      icon:'🏆',
+
+      name:'Ziel erreicht',
+
+      description:'Ein Sparziel erfüllen',
+
+      current:goals.filter(g=>
+
+        g.target>0 && g.saved>=g.target
+
+      ).length,
+
+      target:1,
+
+      money:false
+
+    },
+
+    {
+
+      id:'budget',
+
+      icon:'🧭',
+
+      name:'Budgetplaner',
+
+      description:'Ein Kategoriebudget erstellen',
+
+      current:
+
+        (data.categoryBudgets || []).length,
+
+      target:1,
+
+      money:false
+
+    },
+
+    {
+
+      id:'save500',
+
+      icon:'🥈',
+
+      name:'Sparstarter',
+
+      description:'500 € Sparguthaben',
+
+      current:savings,
+
+      target:50000,
+
+      money:true
+
+    },
+
+    {
+
+      id:'save1000',
+
+      icon:'🥇',
+
+      name:'Sparchampion',
+
+      description:'1.000 € Sparguthaben',
+
+      current:savings,
+
+      target:100000,
+
+      money:true
+
+    },
+
+    {
+
+      id:'save5000',
+
+      icon:'💰',
+
+      name:'Sparmeister',
+
+      description:'5.000 € Sparguthaben',
+
+      current:savings,
+
+      target:500000,
+
+      money:true
+
+    },
+
+    {
+
+      id:'wealth',
+
+      icon:'💎',
+
+      name:'Vermögensaufbau',
+
+      description:'10.000 € Gesamtvermögen',
+
+      current:Math.max(0,c.balance),
+
+      target:1000000,
+
+      money:true
+
+    },
+
+    {
+
+      id:'emergency',
+
+      icon:'🛡️',
+
+      name:'Sicherheitsnetz',
+
+      description:
+
+        '3 Monate notwendige Ausgaben',
+
+      current:savings,
+
+      target:emergencyTarget || 1,
+
+      available:emergencyTarget>0,
+
+      money:true
+
+    }
+
+  ];
+
+}
+
+function isUnlocked(a){
+
+  return a.available!==false
+
+    && a.current>=a.target;
+
+}
+
+function renderAchievements(){
+
+  const grid = $('achievementGridV9');
+
+  grid.replaceChildren();
+
+  if(!key){
+
+    [
+
+      'achievementCountV9',
+
+      'achievementPercentV9',
+
+      'achievementNextV9',
+
+      'achievementHomeCountV9',
+
+      'achievementHomeNextV9'
+
+    ].forEach(id=>{
+
+      $(id).textContent = '';
+
+    });
+
+    $('achievementFillV9')
+      .style.width = '0%';
+
+    page.hidden = true;
+
+    page.style.display = 'none';
+
+    return;
+
+  }
+
+  const achievements =
+    getAchievements();
+
+  const unlocked = achievements.filter(
+    isUnlocked
+  ).length;
+
+  const percent = Math.round(
+
+    unlocked/achievements.length*100
+
+  );
+
+  $('achievementCountV9').textContent =
+
+    unlocked+' von '+achievements.length;
+
+  $('achievementHomeCountV9').textContent =
+
+    unlocked+' / '+achievements.length;
+
+  $('achievementPercentV9').textContent =
+
+    percent+' % freigeschaltet';
+
+  $('achievementFillV9').style.width =
+
+    percent+'%';
+
+  achievements.forEach(a=>{
+
+    const complete = isUnlocked(a);
+
+    const card = node(
+
+      'div',
+
+      '',
+
+      'achievementV9 '
+
+        +(complete?'unlocked':'locked')
+
+    );
+
+    const icon = node(
+
+      'div',
+
+      complete?a.icon:'🔒',
+
+      'achievementIconV9'
+
+    );
+
+    const name = node(
+
+      'div',
+
+      a.name,
+
+      'achievementNameV9'
+
+    );
+
+    const description = node(
+
+      'div',
+
+      a.description,
+
+      'achievementDescriptionV9'
+
+    );
+
+    const status = node(
+
+      'div',
+
+      complete
+
+        ? '✓ Freigeschaltet'
+
+        : 'Noch nicht erreicht',
+
+      'achievementStatusV9'
+
+    );
+
+    card.append(
+
+      icon,
+
+      name,
+
+      description,
+
+      status
+
+    );
+
+    grid.append(card);
+
+  });
+
+  const next = achievements
+
+    .filter(a=>
+
+      !isUnlocked(a)
+
+      && a.available!==false
+
+    )
+
+    .sort((a,b)=>
+
+      b.current/b.target
+
+      -a.current/a.target
+
+    )[0];
+
+  const nextBox =
+    $('achievementNextV9');
+
+  nextBox.replaceChildren();
+
+  if(next){
+
+    const remaining = Math.max(
+
+      0,
+
+      next.target-next.current
+
+    );
+
+    const progress = Math.min(
+
+      100,
+
+      Math.max(
+
+        0,
+
+        Math.round(
+
+          next.current/next.target*100
+
+        )
+
+      )
+
+    );
+
+    nextBox.append(
+
+      node('h2',next.icon+' '+next.name),
+
+      node('p',next.description),
+
+      node(
+
+        'p',
+
+        'Noch '+(
+
+          next.money
+
+            ? euro(remaining)
+
+            : remaining
+
+        )
+
+        +' bis zum Ziel.'
+
+      ),
+
+      node(
+
+        'small',
+
+        progress+' % erreicht'
+
+      )
+
+    );
+
+    $('achievementHomeNextV9')
+      .textContent =
+
+      'Nächstes Ziel: '+next.name;
+
+  }else{
+
+    nextBox.textContent =
+
+      unlocked===achievements.length
+
+        ? '🎉 Alle Erfolge erreicht!'
+
+        : 'Ergänze dein Finanzprofil.';
+
+    $('achievementHomeNextV9')
+      .textContent =
+
+      'Entdecke deine Fortschritte.';
+
+  }
+
+}
+
+/* APP-SYMBOL UND VOLLBILD */
+
+function addMeta(name,content){
+
+  let meta = document.head.querySelector(
+
+    'meta[name="'+name+'"]'
+
+  );
+
+  if(!meta){
+
+    meta = document.createElement('meta');
+
+    meta.name = name;
+
+    document.head.append(meta);
+
+  }
+
+  meta.content = content;
+
+}
+
+addMeta(
+
+  'apple-mobile-web-app-capable',
+
+  'yes'
+
+);
+
+addMeta(
+
+  'apple-mobile-web-app-title',
+
+  'Meine Finanzen'
+
+);
+
+addMeta(
+
+  'apple-mobile-web-app-status-bar-style',
+
+  'black-translucent'
+
+);
+
+addMeta(
+
+  'mobile-web-app-capable',
+
+  'yes'
+
+);
+
+const canvas =
+  document.createElement('canvas');
+
+canvas.width = 512;
+
+canvas.height = 512;
+
+const ctx = canvas.getContext('2d');
+
+const gradient =
+  ctx.createLinearGradient(0,0,512,512);
+
+gradient.addColorStop(0,'#142d24');
+
+gradient.addColorStop(1,'#081510');
+
+ctx.fillStyle = gradient;
+
+ctx.fillRect(0,0,512,512);
+
+ctx.strokeStyle = '#a4e8b6';
+
+ctx.lineWidth = 24;
+
+ctx.lineCap = 'round';
+
+ctx.lineJoin = 'round';
+
+ctx.beginPath();
+
+ctx.moveTo(112,370);
+
+ctx.lineTo(112,150);
+
+ctx.stroke();
+
+ctx.beginPath();
+
+ctx.moveTo(112,370);
+
+ctx.lineTo(400,370);
+
+ctx.stroke();
+
+ctx.beginPath();
+
+ctx.moveTo(160,305);
+
+ctx.lineTo(235,240);
+
+ctx.lineTo(290,270);
+
+ctx.lineTo(392,145);
+
+ctx.stroke();
+
+ctx.beginPath();
+
+ctx.moveTo(330,145);
+
+ctx.lineTo(392,145);
+
+ctx.lineTo(392,207);
+
+ctx.stroke();
+
+ctx.fillStyle = '#e5c16e';
+
+ctx.beginPath();
+
+ctx.arc(392,145,12,0,Math.PI*2);
+
+ctx.fill();
+
+const iconURL =
+  canvas.toDataURL('image/png');
+
+function addLink(rel,href){
+
+  let link = document.head.querySelector(
+
+    'link[rel="'+rel+'"]'
+
+  );
+
+  if(!link){
+
+    link = document.createElement('link');
+
+    link.rel = rel;
+
+    document.head.append(link);
+
+  }
+
+  link.href = href;
+
+}
+
+addLink('icon',iconURL);
+
+addLink('apple-touch-icon',iconURL);
+
+addLink('manifest','./manifest.webmanifest');
+
+/* OFFLINE-STATUS */
+
+const offlinePanel =
+  document.createElement('details');
+
+offlinePanel.className = 'card setting';
+
+offlinePanel.id = 'offlinePanelV9';
+
+offlinePanel.innerHTML = `
+
+<summary>
+  📱 App & Offline-Modus
+</summary>
+
+<div class="settingbody">
+
+  <div id="connectionV9">
+
+    <span id="connectionDotV9">
+    </span>
+
+    <span id="connectionTextV9">
+    </span>
+
+  </div>
+
+  <p id="offlineStatusV9">
+
+    Offline-Modus wird vorbereitet.
+
+  </p>
+
+  <h2>Zum Home-Bildschirm</h2>
+
+  <p>
+
+    Öffne deine App in Safari,
+    tippe auf Teilen und wähle
+    Zum Home-Bildschirm.
+
+  </p>
+
+  <p class="muted">
+
+    Deine Finanzdaten bleiben
+    lokal verschlüsselt gespeichert.
+
+    Eine regelmäßige verschlüsselte
+    Datensicherung wird empfohlen.
+
+  </p>
+
+</div>
+
+`;
+
+$('settings').append(offlinePanel);
+
+function updateConnection(){
+
+  const online = navigator.onLine;
+
+  $('connectionTextV9').textContent =
+
+    online
+
+      ? 'Internet verbunden'
+
+      : 'Offline';
+
+  $('connectionDotV9').classList.toggle(
+
+    'offline',
+
+    !online
+
+  );
+
+}
+
+window.addEventListener(
+
+  'online',
+
+  updateConnection
+
+);
+
+window.addEventListener(
+
+  'offline',
+
+  updateConnection
+
+);
+
+updateConnection();
+
+async function enableOffline(){
+
+  if(!('serviceWorker' in navigator)){
+
+    $('offlineStatusV9').textContent =
+
+      'Offline-Modus wird von diesem '
+      +'Browser nicht unterstützt.';
+
+    return;
+
+  }
+
+  try{
+
+    await navigator.serviceWorker.register(
+
+      './sw.js',
+
+      {scope:'./'}
+
+    );
+
+    await navigator.serviceWorker.ready;
+
+    $('offlineStatusV9').textContent =
+
+      'Offline-Modus eingerichtet. '
+      +'Bitte einmal neu öffnen '
+      +'und im Flugmodus testen.';
+
+  }catch(e){
+
+    $('offlineStatusV9').textContent =
+
+      'Offline-Modus noch nicht '
+      +'vollständig eingerichtet.';
+
+  }
+
+}
+
+enableOffline();
+
+/* APP AKTUALISIEREN */
+
+render = function(){
+
+  previousRender();
+
+  renderAchievements();
+
+};
+
+const version = $('premiumVersionV8');
+
+if(version){
+
+  version.textContent =
+
+    'Version 0.9';
+
+}
+
+render();
+
+})();
+</script>
