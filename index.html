@@ -9701,3 +9701,2524 @@ render();
 
 })();
 </script>
+
+<style id="financeToolsV9">
+
+.toolsV9Card{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:15px;
+  margin:12px 0;
+}
+
+.toolsV9Buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+.toolsV9Buttons button{
+  padding:10px 12px;
+  font-size:12px;
+}
+
+.toolsV9Receipt{
+  width:100%;
+  max-height:450px;
+  object-fit:contain;
+  border-radius:15px;
+  margin-top:12px;
+}
+
+.toolsV9Bar{
+  height:10px;
+  background:var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+
+.toolsV9Bar div{
+  height:100%;
+  border-radius:20px;
+}
+
+#history .row{
+  flex-wrap:wrap;
+}
+
+#history .row>span{
+  flex:1;
+  min-width:100px;
+}
+
+.toolsV9Warning{
+  color:var(--negative);
+  font-size:13px;
+}
+
+#receiptDialogV9{
+  width:calc(100% - 32px);
+  max-width:500px;
+  max-height:85vh;
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--surface);
+  color:var(--fg);
+  padding:20px;
+}
+
+#receiptDialogV9::backdrop{
+  background:#000000aa;
+}
+
+</style>
+
+<script>
+(function(){
+
+if($('searchPanelV9')) return;
+
+const previousRender = render;
+
+const labels = {
+  income:'Einnahmen',
+  fixed:'Fixkosten',
+  essential:'Notwendige Ausgaben',
+  leisure:'Freizeit',
+  saving:'Sparüberweisungen'
+};
+
+function ready(){
+  return !!key && !busy;
+}
+
+function array(name){
+
+  if(!Array.isArray(data[name])){
+    data[name] = [];
+  }
+
+  return data[name];
+
+}
+
+function button(text,action,cls){
+
+  const b = node(
+    'button',
+    text,
+    cls || ''
+  );
+
+  b.type = 'button';
+
+  b.onclick = ()=>{
+
+    if(ready()) action();
+
+  };
+
+  return b;
+
+}
+
+function accountName(t){
+
+  const list = data.accounts || [];
+
+  const a = list.find(
+    x=>x.id===t.accountId
+  ) || list.find(
+    x=>x.id==='main-account'
+  ) || list[0];
+
+  return a ? a.name : 'Girokonto';
+
+}
+
+function categoryName(t){
+
+  return t.customName
+    || labels[t.category]
+    || 'Sonstiges';
+
+}
+
+function localDate(value){
+
+  const d = new Date(value);
+
+  if(!Number.isFinite(
+    d.getTime()
+  )) return '';
+
+  return d.getFullYear()
+
+    +'-'+String(
+      d.getMonth()+1
+    ).padStart(2,'0')
+
+    +'-'+String(
+      d.getDate()
+    ).padStart(2,'0');
+
+}
+
+function dateLabel(value){
+
+  return new Date(value)
+    .toLocaleDateString('de-DE');
+
+}
+
+function options(
+  select,
+  items,
+  first
+){
+
+  const old = select.value;
+
+  select.replaceChildren();
+
+  if(first){
+
+    const o = node(
+      'option',
+      first
+    );
+
+    o.value = '';
+
+    select.append(o);
+
+  }
+
+  items.forEach(item=>{
+
+    const o = node(
+      'option',
+      item.name
+    );
+
+    o.value = item.id;
+
+    select.append(o);
+
+  });
+
+  if(Array.from(select.options)
+    .some(o=>o.value===old)){
+
+    select.value = old;
+
+  }
+
+}
+
+function categoryOptions(
+  includeIncome
+){
+
+  const result = Object.entries(
+    labels
+  ).filter(([id])=>
+
+    includeIncome
+
+    || !['income','saving']
+      .includes(id)
+
+  ).map(([id,name])=>({
+    id,name
+  }));
+
+  array('customCategories')
+    .forEach(c=>{
+
+      result.push({
+        id:c.id,
+        name:c.name
+      });
+
+    });
+
+  return result;
+
+}
+
+/* BUCHUNGSSUCHE */
+
+const search =
+  document.createElement('details');
+
+search.id = 'searchPanelV9';
+
+search.className = 'card setting';
+
+search.innerHTML = `
+
+<summary>
+  ⌕ Buchungen suchen & filtern
+</summary>
+
+<div class="settingbody">
+
+  <label>Suchbegriff</label>
+
+  <input
+    id="searchTextV9"
+    placeholder="Beschreibung suchen"
+  >
+
+  <label>Konto</label>
+
+  <select id="searchAccountV9">
+  </select>
+
+  <label>Kategorie</label>
+
+  <select id="searchCategoryV9">
+  </select>
+
+  <div class="grid">
+
+    <div>
+
+      <label>Von</label>
+
+      <input
+        id="searchFromV9"
+        type="date"
+      >
+
+    </div>
+
+    <div>
+
+      <label>Bis</label>
+
+      <input
+        id="searchToV9"
+        type="date"
+      >
+
+    </div>
+
+    <div>
+
+      <label>Mindestens (€)</label>
+
+      <input
+        id="searchMinV9"
+        type="number"
+        min="0"
+        step="0.01"
+      >
+
+    </div>
+
+    <div>
+
+      <label>Höchstens (€)</label>
+
+      <input
+        id="searchMaxV9"
+        type="number"
+        min="0"
+        step="0.01"
+      >
+
+    </div>
+
+  </div>
+
+  <button
+    class="primary"
+    id="searchResetV9">
+
+    Filter zurücksetzen
+
+  </button>
+
+  <p
+    class="muted"
+    id="searchCountV9">
+  </p>
+
+</div>
+
+`;
+
+$('history')
+  .closest('.card')
+  .before(search);
+
+const filterIds = [
+
+  'searchTextV9',
+
+  'searchAccountV9',
+
+  'searchCategoryV9',
+
+  'searchFromV9',
+
+  'searchToV9',
+
+  'searchMinV9',
+
+  'searchMaxV9'
+
+];
+
+function applySearch(){
+
+  if(!key) return;
+
+  const text =
+    $('searchTextV9')
+    .value.toLowerCase().trim();
+
+  const account =
+    $('searchAccountV9').value;
+
+  const category =
+    $('searchCategoryV9').value;
+
+  const from =
+    $('searchFromV9').value;
+
+  const to =
+    $('searchToV9').value;
+
+  const min =
+    $('searchMinV9').value;
+
+  const max =
+    $('searchMaxV9').value;
+
+  let count = 0;
+
+  const rows =
+    $('history')
+    .querySelectorAll('.row');
+
+  rows.forEach((r,i)=>{
+
+    const t = data.transactions[i];
+
+    if(!t) return;
+
+    const date = localDate(t.date);
+
+    const accountId =
+      t.accountId || 'main-account';
+
+    const matches =
+
+      (!text ||
+
+        t.description
+        .toLowerCase()
+        .includes(text)
+
+        || categoryName(t)
+        .toLowerCase()
+        .includes(text)
+
+      )
+
+      && (!account
+        || account===accountId)
+
+      && (!category
+        || category===t.category
+        || category===t.customCategory)
+
+      && (!from || date>=from)
+
+      && (!to || date<=to)
+
+      && (!min || t.amount>=cents(min))
+
+      && (!max || t.amount<=cents(max));
+
+    r.hidden = !matches;
+
+    if(matches) count++;
+
+  });
+
+  $('searchCountV9').textContent =
+
+    count+' von '
+
+    +data.transactions.length
+
+    +' Buchungen';
+
+}
+
+filterIds.forEach(id=>{
+
+  $(id).addEventListener(
+    'input',
+    applySearch
+  );
+
+  $(id).addEventListener(
+    'change',
+    applySearch
+  );
+
+});
+
+$('searchResetV9').onclick = ()=>{
+
+  if(!ready()) return;
+
+  filterIds.forEach(id=>{
+
+    $(id).value = '';
+
+  });
+
+  applySearch();
+
+};
+
+/* DIGITALE KASSENBONS */
+
+const dialog =
+  document.createElement('dialog');
+
+dialog.id = 'receiptDialogV9';
+
+dialog.innerHTML = `
+
+<h2>Digitaler Kassenbon</h2>
+
+<p id="receiptTitleV9"></p>
+
+<img
+  id="receiptImageV9"
+  class="toolsV9Receipt"
+  alt="Gespeicherter Kassenbon"
+  hidden
+>
+
+<label>Foto auswählen</label>
+
+<input
+  id="receiptFileV9"
+  type="file"
+  accept="image/*"
+>
+
+<p class="muted">
+
+  Bilder werden komprimiert
+  und verschlüsselt gespeichert.
+
+</p>
+
+<button
+  class="primary"
+  id="receiptSaveV9">
+
+  Beleg speichern
+
+</button>
+
+<button
+  class="primary delete"
+  id="receiptDeleteV9">
+
+  Beleg entfernen
+
+</button>
+
+<button
+  class="primary"
+  id="receiptCloseV9">
+
+  Schließen
+
+</button>
+
+<p id="receiptStatusV9"></p>
+
+`;
+
+document.body.append(dialog);
+
+let activeReceipt = null;
+
+function clearReceipt(){
+
+  activeReceipt = null;
+
+  $('receiptImageV9')
+    .removeAttribute('src');
+
+  $('receiptImageV9').hidden = true;
+
+  $('receiptTitleV9').textContent = '';
+
+  $('receiptStatusV9').textContent = '';
+
+  $('receiptFileV9').value = '';
+
+}
+
+dialog.addEventListener(
+  'close',
+  clearReceipt
+);
+
+function showReceipt(t){
+
+  if(!ready()) return;
+
+  clearReceipt();
+
+  activeReceipt = t;
+
+  $('receiptTitleV9').textContent =
+    t.description;
+
+  if(typeof t.receipt==='string'
+
+    && /^data:image\/jpeg;base64,/
+      .test(t.receipt)){
+
+    $('receiptImageV9').src =
+      t.receipt;
+
+    $('receiptImageV9').hidden =
+      false;
+
+  }
+
+  $('receiptDeleteV9').hidden =
+    !t.receipt;
+
+  dialog.showModal();
+
+}
+
+$('receiptCloseV9').onclick = ()=>{
+
+  dialog.close();
+
+};
+
+async function compressReceipt(file){
+
+  if(file.size>25000000){
+
+    throw Error(
+      'Das Bild ist zu groß.'
+    );
+
+  }
+
+  const url =
+    URL.createObjectURL(file);
+
+  try{
+
+    const image = new Image();
+
+    await new Promise(
+      (resolve,reject)=>{
+
+        image.onload = resolve;
+
+        image.onerror = ()=>reject(
+          Error(
+            'Bildformat nicht lesbar.'
+          )
+        );
+
+        image.src = url;
+
+      }
+    );
+
+    const scale = Math.min(
+
+      1,
+
+      1200/Math.max(
+        image.width,
+        image.height
+      )
+
+    );
+
+    const canvas =
+      document.createElement('canvas');
+
+    canvas.width = Math.max(
+
+      1,
+
+      Math.round(image.width*scale)
+
+    );
+
+    canvas.height = Math.max(
+
+      1,
+
+      Math.round(image.height*scale)
+
+    );
+
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+
+    ctx.fillRect(
+      0,0,
+      canvas.width,
+      canvas.height
+    );
+
+    ctx.drawImage(
+
+      image,
+
+      0,0,
+
+      canvas.width,
+
+      canvas.height
+
+    );
+
+    let quality = .75;
+
+    let result = canvas.toDataURL(
+      'image/jpeg',
+      quality
+    );
+
+    while(result.length>160000
+      && quality>.2){
+
+      quality -= .1;
+
+      result = canvas.toDataURL(
+        'image/jpeg',
+        quality
+      );
+
+    }
+
+    if(result.length>160000){
+
+      throw Error(
+        'Beleg konnte nicht ausreichend '
+        +'komprimiert werden.'
+      );
+
+    }
+
+    return result;
+
+  }finally{
+
+    URL.revokeObjectURL(url);
+
+  }
+
+}
+
+$('receiptSaveV9').onclick =
+async ()=>{
+
+  if(!ready()) return;
+
+  const t = activeReceipt;
+
+  const file =
+    $('receiptFileV9').files[0];
+
+  if(!t || !file){
+
+    alert('Bitte ein Foto auswählen.');
+
+    return;
+
+  }
+
+  const currentKey = key;
+
+  const saveButton = $('receiptSaveV9');
+
+  saveButton.disabled = true;
+
+  try{
+
+    const image =
+      await compressReceipt(file);
+
+    if(!ready()
+
+      || key!==currentKey
+
+      || activeReceipt!==t
+
+      || !data.transactions.includes(t)
+
+    ) return;
+
+    const total = data.transactions
+
+      .filter(x=>x!==t)
+
+      .reduce(
+
+        (sum,x)=>sum+
+        (x.receipt?.length || 0),
+
+        0
+
+      );
+
+    if(total+image.length>1500000){
+
+      throw Error(
+
+        'Der Belegspeicher ist voll. '
+        +'Bitte alte Belege entfernen.'
+
+      );
+
+    }
+
+    const old = t.receipt;
+
+    t.receipt = image;
+
+    await save();
+
+    if(key!==currentKey) return;
+
+    if(failed){
+
+      if(old===undefined){
+
+        delete t.receipt;
+
+      }else{
+
+        t.receipt = old;
+
+      }
+
+      render();
+
+      throw Error(
+        'Beleg konnte nicht gespeichert werden.'
+      );
+
+    }
+
+    if(activeReceipt!==t) return;
+
+    $('receiptImageV9').src = image;
+
+    $('receiptImageV9').hidden = false;
+
+    $('receiptDeleteV9').hidden = false;
+
+    $('receiptStatusV9').textContent =
+      '✓ Beleg gespeichert';
+
+    $('receiptFileV9').value = '';
+
+  }catch(e){
+
+    if(key===currentKey
+      && activeReceipt===t){
+
+      $('receiptStatusV9').textContent =
+        e.message;
+
+    }
+
+  }finally{
+
+    saveButton.disabled = false;
+
+  }
+
+};
+
+$('receiptDeleteV9').onclick = ()=>{
+
+  if(!ready() || !activeReceipt) return;
+
+  if(!confirm('Beleg entfernen?')) return;
+
+  if(!ready() || !activeReceipt) return;
+
+  delete activeReceipt.receipt;
+
+  dialog.close();
+
+  save();
+
+};
+
+function renderReceipts(){
+
+  $('history')
+    .querySelectorAll('.row')
+    .forEach((r,i)=>{
+
+      const t = data.transactions[i];
+
+      if(!t) return;
+
+      const b = button(
+
+        t.receipt
+          ? '▣ Beleg'
+          : '+ Beleg',
+
+        ()=>showReceipt(t)
+
+      );
+
+      b.style.fontSize = '11px';
+
+      b.style.padding = '8px';
+
+      r.append(b);
+
+    });
+
+}
+
+/* KATEGORIEBUDGETS */
+
+const budget =
+  document.createElement('div');
+
+budget.id = 'categoryBudgetV9';
+
+budget.className = 'card';
+
+budget.innerHTML = `
+
+<h2>Individuelle Kategoriebudgets</h2>
+
+<p class="muted">
+  Monatliche Ausgabenlimits festlegen.
+</p>
+
+<form id="budgetFormV9">
+
+  <label>Kategorie</label>
+
+  <select id="budgetCategoryV9">
+  </select>
+
+  <label>Monatliches Limit (€)</label>
+
+  <input
+    id="budgetLimitV9"
+    type="number"
+    min="0.01"
+    step="0.01"
+    required
+  >
+
+  <button class="primary">
+
+    Budget speichern
+
+  </button>
+
+</form>
+
+<div id="budgetListV9"></div>
+
+<p class="muted">
+
+  Übergeordnete Kategorien und
+  eigene Unterkategorien können
+  sich überschneiden.
+
+</p>
+
+`;
+
+$('analysis').append(budget);
+
+form('budgetFormV9',f=>{
+
+  const category =
+    $('budgetCategoryV9').value;
+
+  const limit =
+    cents($('budgetLimitV9').value);
+
+  if(!categoryOptions(false)
+    .some(c=>c.id===category)) return;
+
+  if(!Number.isSafeInteger(limit)
+    || limit<=0) return;
+
+  const list = array('categoryBudgets');
+
+  const existing = list.find(
+    b=>b.category===category
+  );
+
+  const name = categoryOptions(false)
+    .find(c=>c.id===category).name;
+
+  if(existing){
+
+    existing.limit = limit;
+
+    existing.name = name;
+
+  }else{
+
+    list.push({
+
+      id:crypto.randomUUID(),
+
+      category,
+
+      limit,
+
+      name
+
+    });
+
+  }
+
+  f.reset();
+
+  save();
+
+});
+
+function renderBudgets(){
+
+  const list = $('budgetListV9');
+
+  list.replaceChildren();
+
+  const budgets =
+    array('categoryBudgets');
+
+  if(!budgets.length){
+
+    list.textContent =
+      'Noch keine Budgets erstellt.';
+
+    return;
+
+  }
+
+  const month = calculate().month;
+
+  budgets.forEach(b=>{
+
+    const spent = month.filter(t=>
+
+      t.category===b.category
+
+      || t.customCategory===b.category
+
+    ).reduce(
+      (sum,t)=>sum+t.amount,
+      0
+    );
+
+    const percent =
+      Math.round(spent/b.limit*100);
+
+    const remaining = b.limit-spent;
+
+    const color = percent>=100
+
+      ? 'var(--negative)'
+
+      : percent>=80
+
+        ? '#d69a38'
+
+        : 'var(--positive)';
+
+    const card = node(
+      'div',
+      '',
+      'toolsV9Card'
+    );
+
+    const track = node(
+      'div',
+      '',
+      'toolsV9Bar'
+    );
+
+    const fill =
+      document.createElement('div');
+
+    fill.style.width =
+      Math.min(100,percent)+'%';
+
+    fill.style.background = color;
+
+    track.append(fill);
+
+    const status = node(
+
+      'p',
+
+      remaining<0
+
+        ? 'Überschritten: '
+          +euro(-remaining)
+
+        : 'Noch verfügbar: '
+          +euro(remaining)
+
+    );
+
+    status.style.color = color;
+
+    card.append(
+
+      node('h2',b.name),
+
+      node(
+        'strong',
+        euro(spent)+' / '+euro(b.limit)
+      ),
+
+      track,
+
+      node(
+        'small',
+        percent+' % verbraucht'
+      ),
+
+      status,
+
+      button(
+
+        'Limit bearbeiten',
+
+        ()=>{
+
+          const value = prompt(
+
+            'Neues Monatslimit (€):',
+
+            (b.limit/100).toFixed(2)
+
+          );
+
+          if(value===null) return;
+
+          const amount = cents(
+            value.replace(',','.')
+          );
+
+          if(!Number.isSafeInteger(amount)
+            || amount<=0) return;
+
+          if(!ready()) return;
+
+          b.limit = amount;
+
+          save();
+
+        }
+
+      ),
+
+      button(
+
+        'Löschen',
+
+        ()=>{
+
+          if(!confirm(
+            'Budget löschen?'
+          )) return;
+
+          if(!ready()) return;
+
+          data.categoryBudgets =
+            budgets.filter(
+              x=>x.id!==b.id
+            );
+
+          save();
+
+        },
+
+        'delete'
+
+      )
+
+    );
+
+    list.append(card);
+
+  });
+
+}
+
+/* FINANZBERICHTE */
+
+const report =
+  document.createElement('div');
+
+report.id = 'reportPanelV9';
+
+report.className = 'card';
+
+report.innerHTML = `
+
+<h2>Deine Finanzberichte</h2>
+
+<label>Berichtsart</label>
+
+<select id="reportTypeV9">
+
+  <option value="month">
+    Monatsbericht
+  </option>
+
+  <option value="year">
+    Jahresbericht
+  </option>
+
+</select>
+
+<label>Jahr</label>
+
+<input
+  id="reportYearV9"
+  type="number"
+  min="1900"
+  max="2200"
+  step="1"
+>
+
+<label id="reportMonthLabelV9">
+  Monat
+</label>
+
+<select id="reportMonthV9">
+</select>
+
+<div id="reportPreviewV9"></div>
+
+<button
+  class="primary"
+  id="reportPDFV9">
+
+  PDF-Bericht / Drucken
+
+</button>
+
+<button
+  class="primary"
+  id="reportCSVV9">
+
+  CSV-Datei exportieren
+
+</button>
+
+<p class="muted">
+
+  Exportierte Berichte sind
+  nicht verschlüsselt.
+  Bewahre sie sicher auf.
+
+</p>
+
+`;
+
+$('analysis').append(report);
+
+const months = [
+
+  'Januar','Februar','März',
+
+  'April','Mai','Juni',
+
+  'Juli','August','September',
+
+  'Oktober','November','Dezember'
+
+];
+
+months.forEach((name,i)=>{
+
+  const o = node('option',name);
+
+  o.value = String(i);
+
+  $('reportMonthV9').append(o);
+
+});
+
+function resetReportDate(){
+
+  const now = new Date();
+
+  $('reportYearV9').value =
+    now.getFullYear();
+
+  $('reportMonthV9').value =
+    String(now.getMonth());
+
+}
+
+resetReportDate();
+
+function reportData(){
+
+  const year =
+    Number($('reportYearV9').value);
+
+  const month =
+    Number($('reportMonthV9').value);
+
+  const annual =
+    $('reportTypeV9').value==='year';
+
+  const list = data.transactions.filter(
+    t=>{
+
+      const d = new Date(t.date);
+
+      return d.getFullYear()===year
+
+        && (annual
+          || d.getMonth()===month);
+
+    }
+  );
+
+  const moves = array('transfers')
+    .filter(t=>{
+
+      const d = new Date(t.date);
+
+      return d.getFullYear()===year
+
+        && (annual
+          || d.getMonth()===month);
+
+    });
+
+  const income = list.filter(
+    t=>t.category==='income'
+  ).reduce(
+    (s,t)=>s+t.amount,0
+  );
+
+  const savings = list.filter(
+    t=>t.category==='saving'
+  ).reduce(
+    (s,t)=>s+t.amount,0
+  );
+
+  const expenses = list.filter(
+    t=>!['income','saving']
+      .includes(t.category)
+  ).reduce(
+    (s,t)=>s+t.amount,0
+  );
+
+  return {
+
+    title:annual
+
+      ? 'Jahresbericht '+year
+
+      : 'Monatsbericht '
+        +months[month]+' '+year,
+
+    list,
+
+    moves,
+
+    income,
+
+    expenses,
+
+    savings,
+
+    balance:income-expenses-savings
+
+  };
+
+}
+
+function renderReport(){
+
+  if(!key) return;
+
+  const annual =
+    $('reportTypeV9').value==='year';
+
+  $('reportMonthV9').hidden = annual;
+
+  $('reportMonthLabelV9').hidden =
+    annual;
+
+  const preview =
+    $('reportPreviewV9');
+
+  preview.replaceChildren();
+
+  const r = reportData();
+
+  row(preview,'Einnahmen',euro(r.income));
+
+  row(preview,'Ausgaben',euro(r.expenses));
+
+  row(
+    preview,
+    'Sparüberweisungen',
+    euro(r.savings)
+  );
+
+  row(
+    preview,
+    'Buchungssaldo',
+    euro(r.balance)
+  );
+
+  row(
+    preview,
+    'Buchungen',
+    String(r.list.length)
+  );
+
+  row(
+    preview,
+    'Interne Umbuchungen',
+    String(r.moves.length)
+  );
+
+}
+
+[
+
+  'reportTypeV9',
+
+  'reportYearV9',
+
+  'reportMonthV9'
+
+].forEach(id=>{
+
+  $(id).onchange = renderReport;
+
+});
+
+function csvCell(value){
+
+  let text = String(value ?? '');
+
+  if(/^[\s]*[=+\-@]/.test(text)){
+
+    text = "'"+text;
+
+  }
+
+  return '"'
+
+    +text.replace(/"/g,'""')
+
+    +'"';
+
+}
+
+function csvAmount(amount){
+
+  return (amount/100)
+    .toFixed(2)
+    .replace('.',',');
+
+}
+
+function downloadFile(
+  content,
+  type,
+  filename
+){
+
+  const url = URL.createObjectURL(
+
+    new Blob(
+      [content],
+      {type}
+    )
+
+  );
+
+  const a =
+    document.createElement('a');
+
+  a.href = url;
+
+  a.download = filename;
+
+  document.body.append(a);
+
+  a.click();
+
+  a.remove();
+
+  setTimeout(
+    ()=>URL.revokeObjectURL(url),
+    5000
+  );
+
+}
+
+$('reportCSVV9').onclick = ()=>{
+
+  if(!ready()) return;
+
+  if(!$('reportYearV9')
+    .checkValidity()) return;
+
+  if(!confirm(
+
+    'Unverschlüsselte CSV-Datei '
+    +'exportieren?'
+
+  )) return;
+
+  if(!ready()) return;
+
+  const r = reportData();
+
+  const lines = [
+
+    [
+
+      'Datum',
+
+      'Beschreibung',
+
+      'Kategorie',
+
+      'Konto',
+
+      'Zielkonto',
+
+      'Betrag EUR',
+
+      'Art'
+
+    ].map(csvCell).join(';')
+
+  ];
+
+  r.list.forEach(t=>{
+
+    lines.push([
+
+      localDate(t.date),
+
+      t.description,
+
+      categoryName(t),
+
+      accountName(t),
+
+      '',
+
+      csvAmount(t.amount),
+
+      t.category==='income'
+        ? 'Einnahme'
+        : 'Abgang'
+
+    ].map(csvCell).join(';'));
+
+  });
+
+  r.moves.forEach(t=>{
+
+    const accounts = data.accounts || [];
+
+    const from = accounts.find(
+      a=>a.id===t.from
+    );
+
+    const to = accounts.find(
+      a=>a.id===t.to
+    );
+
+    lines.push([
+
+      localDate(t.date),
+
+      t.note,
+
+      'Umbuchung',
+
+      from?.name || '',
+
+      to?.name || '',
+
+      csvAmount(t.amount),
+
+      'Intern'
+
+    ].map(csvCell).join(';'));
+
+  });
+
+  downloadFile(
+
+    '\uFEFF'+lines.join('\r\n'),
+
+    'text/csv;charset=utf-8',
+
+    'Finanzbericht.csv'
+
+  );
+
+};
+
+$('reportPDFV9').onclick = ()=>{
+
+  if(!ready()) return;
+
+  if(!$('reportYearV9')
+    .checkValidity()) return;
+
+  if(!confirm(
+
+    'Unverschlüsselten Druckbericht '
+    +'öffnen?'
+
+  )) return;
+
+  if(!ready()) return;
+
+  const r = reportData();
+
+  const w = window.open(
+    '',
+    '_blank'
+  );
+
+  if(!w){
+
+    alert(
+      'Bitte Pop-ups in Safari erlauben.'
+    );
+
+    return;
+
+  }
+
+  w.opener = null;
+
+  const doc = w.document;
+
+  doc.title = r.title;
+
+  const style = doc.createElement('style');
+
+  style.textContent = `
+
+    body{
+      font:15px Arial,sans-serif;
+      color:#182334;
+      margin:30px;
+      background:white;
+    }
+
+    h1{
+      font-size:28px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+    }
+
+    td,th{
+      padding:10px 5px;
+      border-bottom:1px solid #ddd;
+      text-align:left;
+      overflow-wrap:anywhere;
+    }
+
+    tr{
+      break-inside:avoid;
+    }
+
+    button{
+      padding:14px;
+      margin:15px 0;
+    }
+
+    @media print{
+      button{
+        display:none;
+      }
+    }
+
+  `;
+
+  doc.head.append(style);
+
+  const add = (tag,text,parent)=>{
+
+    const el = doc.createElement(tag);
+
+    el.textContent = text;
+
+    (parent || doc.body).append(el);
+
+    return el;
+
+  };
+
+  add('h1','Meine Finanzen');
+
+  add('h2',r.title);
+
+  add(
+    'p',
+    'Erstellt am '+dateLabel(new Date())
+  );
+
+  add(
+    'p',
+    'Einnahmen: '+euro(r.income)
+  );
+
+  add(
+    'p',
+    'Ausgaben: '+euro(r.expenses)
+  );
+
+  add(
+    'p',
+    'Sparüberweisungen: '+euro(r.savings)
+  );
+
+  add(
+    'h2',
+    'Buchungssaldo: '+euro(r.balance)
+  );
+
+  const print = add(
+    'button',
+    'Drucken / Als PDF sichern'
+  );
+
+  print.onclick = ()=>w.print();
+
+  add('h2','Buchungen');
+
+  const table = add('table','');
+
+  const header = add('tr','',table);
+
+  [
+
+    'Datum',
+
+    'Beschreibung',
+
+    'Konto',
+
+    'Kategorie',
+
+    'Betrag'
+
+  ].forEach(x=>add('th',x,header));
+
+  r.list.forEach(t=>{
+
+    const tr = add('tr','',table);
+
+    [
+
+      dateLabel(t.date),
+
+      t.description,
+
+      accountName(t),
+
+      categoryName(t),
+
+      (t.category==='income'?'+':'−')
+        +euro(t.amount)
+
+    ].forEach(x=>add('td',x,tr));
+
+  });
+
+  add('h2','Interne Umbuchungen');
+
+  r.moves.forEach(t=>{
+
+    const accounts = data.accounts || [];
+
+    const from = accounts.find(
+      a=>a.id===t.from
+    );
+
+    const to = accounts.find(
+      a=>a.id===t.to
+    );
+
+    add(
+
+      'p',
+
+      dateLabel(t.date)
+
+      +' · '+(from?.name || 'Konto')
+
+      +' → '+(to?.name || 'Konto')
+
+      +' · '+euro(t.amount)
+
+    );
+
+  });
+
+  add(
+
+    'p',
+
+    'Interne Umbuchungen sind nicht '
+    +'im Buchungssaldo enthalten.'
+
+  );
+
+  add(
+
+    'p',
+
+    'Dieser Bericht basiert ausschließlich '
+    +'auf manuell erfassten Finanzdaten.'
+
+  );
+
+};
+
+/* ABOS UND VERTRÄGE */
+
+const contracts =
+  document.createElement('details');
+
+contracts.id = 'subscriptionPanel';
+
+contracts.className = 'card setting';
+
+contracts.innerHTML = `
+
+<summary>
+  ◈ Abos & Verträge
+</summary>
+
+<div class="settingbody">
+
+  <small>Durchschnitt pro Monat</small>
+
+  <div
+    class="amount"
+    id="contractMonthlyV9">
+  </div>
+
+  <small>Gesamtkosten pro Jahr</small>
+
+  <div
+    class="metric"
+    id="contractAnnualV9">
+  </div>
+
+  <form id="contractFormV9">
+
+    <label>Name</label>
+
+    <input
+      id="contractNameV9"
+      maxlength="80"
+      placeholder="z. B. Streaming"
+      required
+    >
+
+    <label>Betrag pro Zahlung (€)</label>
+
+    <input
+      id="contractAmountV9"
+      type="number"
+      min="0.01"
+      step="0.01"
+      required
+    >
+
+    <label>Zahlungsintervall</label>
+
+    <select id="contractIntervalV9">
+
+      <option value="1">
+        Monatlich
+      </option>
+
+      <option value="3">
+        Vierteljährlich
+      </option>
+
+      <option value="12">
+        Jährlich
+      </option>
+
+    </select>
+
+    <label>Nächster Zahlungstermin</label>
+
+    <input
+      id="contractDateV9"
+      type="date"
+      required
+    >
+
+    <label>Kündigungsfrist (optional)</label>
+
+    <input
+      id="contractCancelV9"
+      type="date"
+    >
+
+    <button
+      class="primary"
+      id="contractSubmitV9">
+
+      Vertrag hinzufügen
+
+    </button>
+
+    <button
+      type="button"
+      class="primary"
+      id="contractAbortV9"
+      hidden>
+
+      Bearbeitung abbrechen
+
+    </button>
+
+  </form>
+
+  <div id="contractListV9"></div>
+
+  <p class="muted">
+
+    Verträge dienen der Planung.
+    Es erfolgen keine automatischen
+    Abbuchungen oder Kündigungen.
+
+    Berücksichtige die Kosten
+    auch in deinem Finanzprofil.
+
+  </p>
+
+</div>
+
+`;
+
+$('fixedPanel').after(contracts);
+
+let editingContract = null;
+
+function resetContract(){
+
+  editingContract = null;
+
+  $('contractFormV9').reset();
+
+  $('contractSubmitV9').textContent =
+    'Vertrag hinzufügen';
+
+  $('contractAbortV9').hidden = true;
+
+}
+
+$('contractAbortV9').onclick =
+  resetContract;
+
+function nextContractDate(s){
+
+  const original = new Date(
+    s.date+'T12:00:00'
+  );
+
+  if(!Number.isFinite(
+    original.getTime()
+  )) return '';
+
+  const today = localDate(new Date());
+
+  let result = localDate(original);
+
+  let i = 0;
+
+  while(result<today && i<2400){
+
+    i++;
+
+    const month = new Date(
+
+      original.getFullYear(),
+
+      original.getMonth()
+        +i*s.interval,
+
+      1,12
+
+    );
+
+    const last = new Date(
+
+      month.getFullYear(),
+
+      month.getMonth()+1,
+
+      0
+
+    ).getDate();
+
+    month.setDate(
+
+      Math.min(
+        original.getDate(),
+        last
+      )
+
+    );
+
+    result = localDate(month);
+
+  }
+
+  return result;
+
+}
+
+function syncContracts(){
+
+  const planned = array(
+    'plannedPayments'
+  ).filter(p=>!p.subscriptionId);
+
+  array('subscriptions')
+    .forEach(s=>{
+
+      const date = nextContractDate(s);
+
+      if(!date) return;
+
+      planned.push({
+
+        id:'subscription-'+s.id,
+
+        subscriptionId:s.id,
+
+        name:s.name+' (Vertrag)',
+
+        amount:s.amount,
+
+        date,
+
+        type:'expense'
+
+      });
+
+    });
+
+  data.plannedPayments = planned;
+
+}
+
+form('contractFormV9',()=>{
+
+  const name =
+    $('contractNameV9').value.trim();
+
+  const amount =
+    cents($('contractAmountV9').value);
+
+  const interval =
+    Number($('contractIntervalV9').value);
+
+  const date =
+    $('contractDateV9').value;
+
+  const cancel =
+    $('contractCancelV9').value;
+
+  if(!name || !date) return;
+
+  if(!Number.isSafeInteger(amount)
+    || amount<=0) return;
+
+  if(![1,3,12].includes(interval)) return;
+
+  const entry = {
+
+    id:editingContract
+      || crypto.randomUUID(),
+
+    name,
+
+    amount,
+
+    interval,
+
+    date,
+
+    cancel,
+
+    type:'contract'
+
+  };
+
+  const list = array('subscriptions');
+
+  const index = list.findIndex(
+    s=>s.id===editingContract
+  );
+
+  if(index>=0){
+
+    list[index] = entry;
+
+  }else{
+
+    list.push(entry);
+
+  }
+
+  resetContract();
+
+  syncContracts();
+
+  save();
+
+});
+
+function renderContracts(){
+
+  const list = $('contractListV9');
+
+  list.replaceChildren();
+
+  const subscriptions =
+    array('subscriptions');
+
+  const annual = subscriptions.reduce(
+
+    (sum,s)=>sum+
+      s.amount*12/s.interval,
+
+    0
+
+  );
+
+  $('contractAnnualV9').textContent =
+    euro(annual);
+
+  $('contractMonthlyV9').textContent =
+    euro(Math.round(annual/12));
+
+  if(!subscriptions.length){
+
+    list.textContent =
+      'Noch keine Verträge erfasst.';
+
+    return;
+
+  }
+
+  subscriptions.forEach(s=>{
+
+    const card = node(
+      'div',
+      '',
+      'toolsV9Card'
+    );
+
+    const intervals = {
+
+      1:'monatlich',
+
+      3:'vierteljährlich',
+
+      12:'jährlich'
+
+    };
+
+    card.append(
+
+      node('h2',s.name),
+
+      node(
+        'div',
+        euro(s.amount),
+        'metric'
+      ),
+
+      node(
+        'p',
+        intervals[s.interval],
+        'muted'
+      ),
+
+      node(
+
+        'p',
+
+        'Nächste Zahlung: '
+
+        +dateLabel(
+          nextContractDate(s)
+          +'T12:00:00'
+        )
+
+      ),
+
+      node(
+
+        'small',
+
+        'Jährliche Kosten: '
+
+        +euro(s.amount*12/s.interval)
+
+      )
+
+    );
+
+    if(s.cancel){
+
+      const days = Math.ceil(
+
+        (
+          new Date(
+            s.cancel+'T23:59:59'
+          )-new Date()
+        )/86400000
+
+      );
+
+      card.append(
+
+        node(
+
+          'p',
+
+          'Kündigungsfrist: '
+
+          +dateLabel(
+            s.cancel+'T12:00:00'
+          ),
+
+          days<=30
+            ? 'toolsV9Warning'
+            : 'muted'
+
+        )
+
+      );
+
+      if(days<0){
+
+        card.append(
+
+          node(
+            'p',
+            'Kündigungsfrist abgelaufen.',
+            'toolsV9Warning'
+          )
+
+        );
+
+      }else if(days<=30){
+
+        card.append(
+
+          node(
+
+            'p',
+
+            '⚠ Kündigungsfrist in '
+
+            +days+' Tagen',
+
+            'toolsV9Warning'
+
+          )
+
+        );
+
+      }
+
+    }
+
+    const actions = node(
+      'div',
+      '',
+      'toolsV9Buttons'
+    );
+
+    actions.append(
+
+      button(
+
+        'Bearbeiten',
+
+        ()=>{
+
+          editingContract = s.id;
+
+          $('contractNameV9').value =
+            s.name;
+
+          $('contractAmountV9').value =
+            s.amount/100;
+
+          $('contractIntervalV9').value =
+            s.interval;
+
+          $('contractDateV9').value =
+            s.date;
+
+          $('contractCancelV9').value =
+            s.cancel || '';
+
+          $('contractSubmitV9')
+            .textContent =
+            'Änderungen speichern';
+
+          $('contractAbortV9').hidden =
+            false;
+
+          $('contractFormV9')
+            .scrollIntoView({
+              behavior:'smooth'
+            });
+
+        }
+
+      ),
+
+      button(
+
+        'Löschen',
+
+        ()=>{
+
+          if(!confirm(
+            'Vertrag entfernen?'
+          )) return;
+
+          if(!ready()) return;
+
+          data.subscriptions =
+            subscriptions.filter(
+              x=>x.id!==s.id
+            );
+
+          resetContract();
+
+          syncContracts();
+
+          save();
+
+        },
+
+        'delete'
+
+      )
+
+    );
+
+    card.append(actions);
+
+    list.append(card);
+
+  });
+
+}
+
+/* SCHNELLZUGRIFFE */
+
+const reportShortcut = button(
+
+  '▤ Finanzberichte',
+
+  ()=>{
+
+    openPage('analysis');
+
+    report.scrollIntoView({
+      behavior:'smooth'
+    });
+
+  },
+
+  'primary'
+
+);
+
+$('analysis').prepend(reportShortcut);
+
+/* SICHERHEIT UND AKTUALISIERUNG */
+
+function clearTools(){
+
+  if(dialog.open){
+
+    dialog.close();
+
+  }
+
+  clearReceipt();
+
+  resetContract();
+
+  filterIds.forEach(id=>{
+
+    $(id).value = '';
+
+  });
+
+  [
+
+    'budgetListV9',
+
+    'reportPreviewV9',
+
+    'contractListV9',
+
+    'contractMonthlyV9',
+
+    'contractAnnualV9',
+
+    'searchCountV9',
+
+    'searchAccountV9',
+
+    'searchCategoryV9',
+
+    'budgetCategoryV9'
+
+  ].forEach(id=>{
+
+    $(id).replaceChildren();
+
+  });
+
+  resetReportDate();
+
+}
+
+render = function(){
+
+  if(key){
+
+    syncContracts();
+
+  }
+
+  previousRender();
+
+  if(!key){
+
+    clearTools();
+
+    return;
+
+  }
+
+  options(
+
+    $('searchAccountV9'),
+
+    data.accounts || [],
+
+    'Alle Konten'
+
+  );
+
+  options(
+
+    $('searchCategoryV9'),
+
+    categoryOptions(true),
+
+    'Alle Kategorien'
+
+  );
+
+  options(
+
+    $('budgetCategoryV9'),
+
+    categoryOptions(false)
+
+  );
+
+  renderReceipts();
+
+  applySearch();
+
+  renderBudgets();
+
+  renderReport();
+
+  renderContracts();
+
+};
+
+const version = $('premiumVersionV8');
+
+if(version){
+
+  version.textContent =
+    'Version 0.9 · Entwicklung 2/3';
+
+}
+
+render();
+
+})();
+</script>
