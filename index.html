@@ -1089,3 +1089,88 @@ apply();
 </script>
 </body>
 </html>
+<script>
+(function(){
+  const originalRender = render;
+
+  function editTransaction(index){
+    if(!key || busy) return;
+
+    const t = data.transactions[index];
+    if(!t) return;
+
+    const description = prompt(
+      'Beschreibung bearbeiten:',
+      t.description
+    );
+
+    if(description === null) return;
+    if(!description.trim()) return;
+
+    const amount = prompt(
+      'Betrag in Euro:',
+      (t.amount / 100).toFixed(2)
+    );
+
+    if(amount === null) return;
+
+    const value = Number(
+      amount.replace(',', '.')
+    );
+
+    const newAmount = Math.round(
+      value * 100
+    );
+
+    if(!Number.isSafeInteger(newAmount)
+      || newAmount <= 0){
+      alert('Ungültiger Betrag.');
+      return;
+    }
+
+    if(!key || busy) return;
+    if(data.transactions[index] !== t) return;
+
+    t.description = description.trim();
+    t.amount = newAmount;
+
+    save();
+  }
+
+  render = function(){
+    originalRender();
+
+    if(!key) return;
+
+    const history =
+      document.getElementById('history');
+
+    const rows = history.querySelectorAll(
+      '.row'
+    );
+
+    rows.forEach(function(row, index){
+      const button =
+        document.createElement('button');
+
+      button.textContent = '✎';
+      button.type = 'button';
+      button.title = 'Buchung bearbeiten';
+
+      button.style.padding = '10px';
+      button.style.flexShrink = '0';
+
+      button.onclick = function(){
+        editTransaction(index);
+      };
+
+      row.insertBefore(
+        button,
+        row.lastElementChild
+      );
+    });
+  };
+
+  render();
+})();
+</script>
