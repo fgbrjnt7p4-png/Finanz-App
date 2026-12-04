@@ -734,5 +734,222 @@ alert("Löschen fehlgeschlagen.");
 loadProfile();
 render();
 </script>
+  
+<script>
+(() => {
+  const panel = document.createElement("div");
+  panel.className = "card";
+  panel.innerHTML = `
+    <h2>Meine Fixkosten</h2>
+    <small>Erfasste monatliche Fixkosten</small>
+    <div class="amount green" id="fixedTotal">0 €</div>
+    <form id="fixedForm">
+      <label>Bezeichnung</label>
+      <input id="fixedName" required maxlength="80"
+      placeholder="z. B. Miete">
+      <label>Monatlicher Betrag (€)</label>
+      <input id="fixedAmount" type="number"
+      min="0.01" step="0.01" required>
+      <label>Abbuchungstag (1–28)</label>
+      <input id="fixedDay" type="number"
+      min="1" max="28" required>
+      <button class="primary">
+        Fixkosten hinzufügen
+      </button>
+    </form>
+    <p class="muted">
+      Automatische Buchungen beginnen mit
+      dem nächsten Zahlungstermin.
+      Sie werden beim Öffnen der App erfasst.
+      Es wird kein echtes Geld überwiesen.
+    </p>
+    <div id="fixedList"></div>
+    <p class="muted">
+      Berücksichtige diese Beträge auch
+      in den monatlichen Fixkosten
+      deines Finanzprofils.
+    </p>
+  `;
+
+  $("settings").prepend(panel);
+
+  if (!Array.isArray(data.recurring)) {
+    data.recurring = [];
+  }
+
+  function dateLabel(date) {
+    return date.toLocaleDateString("de-DE");
+  }
+
+  function nextDate(day) {
+    const now = new Date();
+    const next = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      day
+    );
+    if (next <= now) {
+      next.setMonth(next.getMonth() + 1);
+    }
+    return next;
+  }
+
+  function renderFixed() {
+    const list = $("fixedList");
+    list.replaceChildren();
+
+    const total = data.recurring.reduce(
+      (sum, item) => sum + item.amount, 0
+    );
+
+    $("fixedTotal").textContent = euro(total);
+
+    data.recurring.forEach((item, index) => {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const info = document.createElement("div");
+      info.textContent = item.name;
+
+      const date = document.createElement("small");
+      date.style.display = "block";
+      date.textContent = "Nächste Zahlung: " +
+        dateLabel(new Date(item.next));
+
+      info.appendChild(date);
+
+      const value = document.createElement("strong");
+      value.textContent = euro(item.amount);
+
+      const remove = document.createElement("button");
+      remove.className = "delete";
+      remove.textContent = "×";
+
+      remove.onclick = () => {
+        if (confirm("Wiederkehrende Zahlung entfernen?")) {
+          data.recurring.splice(index, 1);
+          save();
+          renderFixed();
+        }
+      };
+
+      row.append(info, value, remove);
+      list.appendChild(row);
+    });
+  }
+
+  $("fixedForm").onsubmit = event => {
+    event.preventDefault();
+
+    if (storageError) return;
+
+    const name = $("fixedName").value.trim();
+    const amount = cents($("fixedAmount").value);
+    const day = Number($("fixedDay").value);
+
+    if (!name || !Number.isSafeInteger(amount)
+      || amount <= 0 || !Number.isInteger(day)
+      || day < 1 || day > 28) return;
+
+    data.recurring.push({
+      id: crypto.randomUUID(),
+      name,
+      amount,
+      day,
+      next: nextDate(day).toISOString()
+    });
+
+    save();
+    renderFixed();
+    event.target.reset();
+  };
+
+  function bookRecurring() {
+    if (storageError) return;
+
+    const now = new Date();
+    let changed = false;
+
+    data.recurring.forEach(item => {
+      let due = new Date(item.next);
+      let count = 0;
+
+      while (due <= now && count < 120) {
+        const bookingId =
+          item.id + ":" + due.toISOString();
+
+        const exists = data.transactions.some(
+          t => t.recurringId === bookingId
+        );
+
+        if (!exists) {
+          data.transactions.unshift({
+            description: item.name,
+            amount: item.amount,
+            category: "fixed",
+            date: due.toISOString(),
+            recurringId: bookingId
+          });
+        }
+
+        due = new Date(
+          due.getFullYear(),
+          due.getMonth() + 1,
+          item.day
+        );
+
+        item.next = due.toISOString();
+        changed = true;
+        count++;
+      }
+    });
+
+    if (changed) save();
+    renderFixed();
+  }
+
+  const originalRender = render;
+
+  render = function() {
+    originalRender();
+    if (!Array.isArray(data.recurring)) {
+      data.recurring = [];
+    }
+    renderFixed();
+  };
+
+  const shortcut = document.createElement("button");
+  shortcut.className = "primary";
+  shortcut.textContent = "Meine Fixkosten verwalten";
+  shortcut.style.marginTop = "12px";
+  shortcut.onclick = () => {
+    openPage("settings");
+  };
+
+  $("home").appendChild(shortcut);
+
+  const update = document.createElement("button");
+  update.className = "primary";
+  update.textContent = "App aktualisieren";
+  update.style.marginBottom = "15px";
+  update.onclick = () => location.reload();
+
+  $("settings").appendChild(update);
+
+  document.querySelectorAll("#settings p")
+    .forEach(p => {
+      if (p.textContent.includes("Version 0.2")) {
+        p.textContent = "Meine Finanzen · Version 0.3";
+      }
+    });
+
+  bookRecurring();
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) bookRecurring();
+  });
+})();
+</script>
+
 </body>
 </html>
