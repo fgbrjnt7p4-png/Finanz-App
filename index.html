@@ -3922,3 +3922,724 @@ apply();
 
 })();
 </script>
+<script>
+(function(){
+
+  const previousRender = render;
+
+  const panel =
+    document.createElement('div');
+
+  panel.className = 'card';
+
+  panel.id = 'personalCoach';
+
+  panel.innerHTML = `
+
+    <h2>✦ Dein persönlicher Finanzcoach</h2>
+
+    <p class="muted">
+
+      Individuelle Hinweise anhand
+      deiner eingetragenen Finanzdaten.
+
+    </p>
+
+    <div id="coachSituation"></div>
+
+    <div id="coachTips"></div>
+
+    <p class="muted">
+
+      Automatische Orientierungshilfe.
+      Keine professionelle Finanzberatung.
+
+    </p>
+
+  `;
+
+  document.getElementById('coach')
+    .prepend(panel);
+
+  const style =
+    document.createElement('style');
+
+  style.textContent = `
+
+    .coachTip{
+
+      background:var(--bg);
+
+      border:1px solid var(--line);
+
+      border-radius:18px;
+
+      padding:16px;
+
+      margin-bottom:12px;
+
+    }
+
+    .coachTip h3{
+
+      font-size:16px;
+
+      margin:0 0 8px;
+
+    }
+
+    .coachTip p{
+
+      margin:0;
+
+      font-size:14px;
+
+      line-height:1.6;
+
+    }
+
+    .coachTipIcon{
+
+      font-size:25px;
+
+      margin-bottom:10px;
+
+    }
+
+  `;
+
+  document.head.append(style);
+
+  function addTip(
+    parent,
+    icon,
+    title,
+    message,
+    color
+  ){
+
+    const card =
+      document.createElement('div');
+
+    card.className = 'coachTip';
+
+    card.style.borderLeft =
+
+      '4px solid '+color;
+
+    const symbol =
+      document.createElement('div');
+
+    symbol.className = 'coachTipIcon';
+
+    symbol.textContent = icon;
+
+    const heading =
+      document.createElement('h3');
+
+    heading.textContent = title;
+
+    const text =
+      document.createElement('p');
+
+    text.textContent = message;
+
+    card.append(
+
+      symbol,
+
+      heading,
+
+      text
+
+    );
+
+    parent.append(card);
+
+  }
+
+  function renderPersonalCoach(){
+
+    const situation =
+      document.getElementById(
+        'coachSituation'
+      );
+
+    const tips =
+      document.getElementById(
+        'coachTips'
+      );
+
+    situation.replaceChildren();
+
+    tips.replaceChildren();
+
+    if(!key) return;
+
+    const c = calculate();
+
+    const positive = 'var(--positive)';
+
+    const negative = 'var(--negative)';
+
+    const accent = 'var(--accent)';
+
+    const neutral = 'var(--muted)';
+
+    if(data.salary<=0){
+
+      addTip(
+
+        situation,
+
+        '📋',
+
+        'Finanzprofil vervollständigen',
+
+        'Trage dein monatliches Einkommen '
+        + 'und deine regelmäßigen Kosten '
+        + 'in den Einstellungen ein. '
+        + 'So werden deine Hinweise genauer.',
+
+        accent
+
+      );
+
+    }else if(c.surplus<0){
+
+      addTip(
+
+        situation,
+
+        '⚠️',
+
+        'Dein Budget benötigt Aufmerksamkeit',
+
+        'Deine geplanten notwendigen '
+        + 'Ausgaben übersteigen dein '
+        + 'monatliches Einkommen um '
+
+        + euro(Math.abs(c.surplus))
+
+        + '. Prüfe deine laufenden Kosten.',
+
+        negative
+
+      );
+
+    }else{
+
+      addTip(
+
+        situation,
+
+        '📊',
+
+        'Deine monatliche Planung',
+
+        'Nach deinen geplanten notwendigen '
+        + 'Ausgaben bleiben dir '
+
+        + euro(c.surplus)
+
+        + ' für Sparen und Freizeit.',
+
+        positive
+
+      );
+
+    }
+
+    if(c.balance<0){
+
+      addTip(
+
+        tips,
+
+        '💳',
+
+        'Negativer Kontostand',
+
+        'Dein erfasster Kontostand '
+        + 'liegt bei '
+
+        + euro(c.balance)
+
+        + '. Prüfe bevorstehende Zahlungen '
+        + 'und vermeide unnötige Ausgaben.',
+
+        negative
+
+      );
+
+    }
+
+    if(data.salary>0){
+
+      if(c.remaining<0){
+
+        addTip(
+
+          tips,
+
+          '🚦',
+
+          'Freizeitbudget überschritten',
+
+          'Du hast dein geplantes '
+          + 'Freizeitbudget um '
+
+          + euro(Math.abs(c.remaining))
+
+          + ' überschritten. Prüfe, '
+          + 'welche Ausgaben warten können.',
+
+          negative
+
+        );
+
+      }else{
+
+        addTip(
+
+          tips,
+
+          '📅',
+
+          'Dein verbleibendes Tagesbudget',
+
+          'Für die restlichen '
+
+          + c.days
+
+          + ' Tage dieses Monats bleiben '
+          + 'rechnerisch durchschnittlich '
+
+          + euro(c.remaining/c.days)
+
+          + ' pro Tag für Freizeit. '
+          + 'Berücksichtige offene Rechnungen.',
+
+          positive
+
+        );
+
+      }
+
+    }
+
+    const groups = {};
+
+    c.month.forEach(function(t){
+
+      if(t.category==='income'
+        || t.category==='saving'){
+
+        return;
+
+      }
+
+      const labels = {
+
+        fixed:'Fixkosten',
+
+        essential:'Notwendige Ausgaben',
+
+        leisure:'Freizeit und Shopping'
+
+      };
+
+      const name =
+
+        t.customName
+
+        || labels[t.category]
+
+        || 'Sonstige Ausgaben';
+
+      if(!Object.hasOwn(groups,name)){
+
+        Object.defineProperty(
+          groups,
+          name,
+          {
+            value:0,
+            writable:true,
+            enumerable:true
+          }
+        );
+
+      }
+
+      groups[name] += t.amount;
+
+    });
+
+    const ranked = Object.entries(groups)
+      .sort(function(a,b){
+
+        return b[1]-a[1];
+
+      });
+
+    if(ranked.length && c.expenses>0){
+
+      const largest = ranked[0];
+
+      const percent = Math.round(
+
+        largest[1]/c.expenses*100
+
+      );
+
+      addTip(
+
+        tips,
+
+        '🔍',
+
+        'Deine größte Ausgabenkategorie',
+
+        largest[0]
+
+        + ' macht mit '
+
+        + euro(largest[1])
+
+        + ' rund '
+
+        + percent
+
+        + ' % deiner bisher erfassten '
+        + 'Monatsausgaben aus. '
+        + 'Prüfe, ob Einsparungen möglich sind.',
+
+        accent
+
+      );
+
+    }
+
+    const contracts = Array.isArray(
+      data.subscriptions
+    )
+
+      ? data.subscriptions
+
+      : [];
+
+    if(contracts.length){
+
+      const annual = contracts.reduce(
+        function(total,s){
+
+          return total
+
+            + s.amount*12/s.interval;
+
+        },
+        0
+      );
+
+      addTip(
+
+        tips,
+
+        '🔄',
+
+        'Deine laufenden Verträge',
+
+        'Deine '
+
+        + contracts.length
+
+        + ' erfassten Verträge kosten '
+        + 'durchschnittlich '
+
+        + euro(annual/12)
+
+        + ' monatlich und '
+
+        + euro(annual)
+
+        + ' jährlich. Prüfe regelmäßig, '
+        + 'welche Verträge du noch nutzt.',
+
+        accent
+
+      );
+
+      const now = new Date();
+
+      const upcoming = contracts.filter(
+        function(s){
+
+          if(!s.cancel) return false;
+
+          const days = Math.ceil(
+
+            (
+              new Date(
+                s.cancel+'T23:59:59'
+              )-now
+            )/86400000
+
+          );
+
+          return days>=0 && days<=30;
+
+        }
+      );
+
+      upcoming.forEach(function(s){
+
+        addTip(
+
+          tips,
+
+          '⏰',
+
+          'Kündigungsfrist beachten',
+
+          'Bei '+s.name
+
+          + ' ist eine Kündigungsfrist '
+          + 'innerhalb der nächsten '
+          + '30 Tage hinterlegt. '
+          + 'Prüfe deinen Vertrag.',
+
+          negative
+
+        );
+
+      });
+
+    }
+
+    const emergencyTarget =
+
+      (data.fixed+data.essential)*3;
+
+    if(emergencyTarget>0){
+
+      addTip(
+
+        tips,
+
+        '🛡️',
+
+        'Dein Notgroschen',
+
+        'Drei Monate deiner geplanten '
+        + 'notwendigen Ausgaben entsprechen '
+
+        + euro(emergencyTarget)
+
+        + '. Das kann als Orientierung '
+        + 'für eine finanzielle Reserve '
+        + 'dienen. Deine tatsächlich '
+        + 'verfügbare Reserve ist unbekannt.',
+
+        accent
+
+      );
+
+    }
+
+    const actualSavings = c.month.filter(
+      function(t){
+
+        return t.category==='saving';
+
+      }
+    ).reduce(function(total,t){
+
+      return total+t.amount;
+
+    },0);
+
+    if(c.income>0){
+
+      const actualRate =
+
+        actualSavings/c.income*100;
+
+      addTip(
+
+        tips,
+
+        '🐷',
+
+        'Deine tatsächlichen Sparüberweisungen',
+
+        'Du hast diesen Monat '
+
+        + euro(actualSavings)
+
+        + ' als Sparüberweisungen erfasst. '
+        + 'Das entspricht '
+
+        + actualRate.toFixed(1)
+
+        + ' % deiner gebuchten Einnahmen.',
+
+        positive
+
+      );
+
+    }
+
+    const goals = data.goals.filter(
+      function(g){
+
+        return g.saved<g.target;
+
+      }
+    );
+
+    if(goals.length){
+
+      const remaining = goals.reduce(
+        function(total,g){
+
+          return total
+
+            + Math.max(0,g.target-g.saved);
+
+        },
+        0
+      );
+
+      addTip(
+
+        tips,
+
+        '🎯',
+
+        'Deine offenen Sparziele',
+
+        'Für deine '
+
+        + goals.length
+
+        + ' offenen Sparziele fehlen '
+        + 'insgesamt noch '
+
+        + euro(remaining)
+
+        + '. Lege fest, welches Ziel '
+        + 'dir besonders wichtig ist.',
+
+        accent
+
+      );
+
+    }
+
+    const wishlist = Array.isArray(
+      data.wishlist
+    )
+
+      ? data.wishlist
+
+      : [];
+
+    const wishes = wishlist.filter(
+      function(w){
+
+        return !w.completed;
+
+      }
+    );
+
+    if(wishes.length){
+
+      const remaining = wishes.reduce(
+        function(total,w){
+
+          return total
+
+            + Math.max(0,w.price-w.saved);
+
+        },
+        0
+      );
+
+      addTip(
+
+        tips,
+
+        '⭐',
+
+        'Deine Wunschliste',
+
+        'Für deine '
+
+        + wishes.length
+
+        + ' offenen Wünsche fehlen '
+        + 'noch insgesamt '
+
+        + euro(remaining)
+
+        + '. Plane größere Anschaffungen '
+        + 'getrennt von deiner '
+        + 'finanziellen Reserve.',
+
+        accent
+
+      );
+
+    }
+
+    if(!c.month.length){
+
+      addTip(
+
+        tips,
+
+        '📝',
+
+        'Regelmäßig Buchungen erfassen',
+
+        'Je vollständiger deine Buchungen '
+        + 'sind, desto aussagekräftiger '
+        + 'werden deine Auswertungen.',
+
+        neutral
+
+      );
+
+    }
+
+  }
+
+  render = function(){
+
+    previousRender();
+
+    renderPersonalCoach();
+
+  };
+
+  const versionLabels =
+    document.querySelectorAll('#settings p');
+
+  versionLabels.forEach(function(p){
+
+    if(p.textContent.includes(
+      'Version 0.6'
+    )){
+
+      p.textContent =
+
+        'Meine Finanzen · Version 0.7';
+
+    }
+
+  });
+
+  render();
+
+})();
+</script>
