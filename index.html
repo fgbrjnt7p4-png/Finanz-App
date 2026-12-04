@@ -1461,3 +1461,766 @@ apply();
 
 })();
 </script>
+<script>
+(function(){
+
+  const previousRender = render;
+
+  let calendarDate = new Date();
+  let selectedDay = null;
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    .calendarGrid{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:4px;
+      text-align:center;
+    }
+
+    .calendarDay{
+      min-height:49px;
+      padding:7px 0;
+      background:var(--bg);
+      color:var(--fg);
+      border:1px solid var(--line);
+      border-radius:10px;
+      font-size:14px;
+    }
+
+    .calendarDay.today{
+      border:2px solid var(--accent);
+    }
+
+    .calendarDay.selected{
+      background:var(--accent);
+      color:var(--buttonText);
+    }
+
+    .calendarDots{
+      display:flex;
+      justify-content:center;
+      gap:3px;
+      margin-top:5px;
+      min-height:6px;
+    }
+
+    .calendarDot{
+      width:6px;
+      height:6px;
+      border-radius:50%;
+    }
+
+    .calendarHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:20px;
+    }
+
+    .calendarHeader button{
+      padding:10px 15px;
+    }
+
+    .calendarWeekday{
+      font-size:12px;
+      color:var(--muted);
+      padding:8px 0;
+    }
+  `;
+
+  document.head.append(style);
+
+  const page = document.createElement('section');
+
+  page.id = 'calendar';
+  page.className = 'page';
+
+  page.innerHTML = `
+    <div class="card">
+
+      <h2>Dein Finanzkalender</h2>
+
+      <div class="calendarHeader">
+
+        <button id="calendarPrevious">
+          ‹
+        </button>
+
+        <strong id="calendarMonth"></strong>
+
+        <button id="calendarNext">
+          ›
+        </button>
+
+      </div>
+
+      <div
+        id="calendarGrid"
+        class="calendarGrid">
+      </div>
+
+      <p class="muted">
+        🟢 Einnahmen · 🔴 Ausgaben
+      </p>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Monatsübersicht</h2>
+
+      <div class="row">
+        <span>Einnahmen</span>
+        <strong
+          class="green"
+          id="calendarIncome">
+        </strong>
+      </div>
+
+      <div class="row">
+        <span>Ausgaben</span>
+        <strong
+          class="red"
+          id="calendarExpenses">
+        </strong>
+      </div>
+
+      <div class="row">
+        <span>Saldo</span>
+        <strong id="calendarBalance"></strong>
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <h2 id="calendarDayTitle">
+        Buchungen des Monats
+      </h2>
+
+      <button
+        class="primary"
+        id="calendarShowAll">
+        Ganzen Monat anzeigen
+      </button>
+
+      <div id="calendarEvents"></div>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Zahlung einplanen</h2>
+
+      <form id="calendarForm">
+
+        <label>Beschreibung</label>
+
+        <input
+          id="calendarName"
+          maxlength="80"
+          placeholder="z. B. Gehalt"
+          required
+        >
+
+        <label>Betrag (€)</label>
+
+        <input
+          id="calendarAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required
+        >
+
+        <label>Datum</label>
+
+        <input
+          id="calendarDate"
+          type="date"
+          required
+        >
+
+        <label>Zahlungsart</label>
+
+        <select id="calendarType">
+
+          <option value="income">
+            Einnahme
+          </option>
+
+          <option value="expense">
+            Ausgabe
+          </option>
+
+        </select>
+
+        <button class="primary">
+          Zahlung einplanen
+        </button>
+
+      </form>
+
+      <p class="muted">
+        Geplante Zahlungen verändern
+        deinen Kontostand noch nicht.
+      </p>
+
+    </div>
+  `;
+
+  document.getElementById('settings')
+    .before(page);
+
+  const navButton =
+    document.createElement('button');
+
+  navButton.dataset.page = 'calendar';
+
+  navButton.innerHTML =
+    '<span>▦</span>Kalender';
+
+  navButton.onclick = function(){
+
+    if(!key || busy) return;
+
+    openPage('calendar');
+
+    renderCalendar();
+
+  };
+
+  document.getElementById('nav')
+    .append(navButton);
+
+  function dateKey(date){
+
+    const y = date.getFullYear();
+
+    const m = String(
+      date.getMonth() + 1
+    ).padStart(2,'0');
+
+    const d = String(
+      date.getDate()
+    ).padStart(2,'0');
+
+    return y + '-' + m + '-' + d;
+
+  }
+
+  function plannedPayments(){
+
+    if(!Array.isArray(data.plannedPayments)){
+
+      data.plannedPayments = [];
+
+    }
+
+    return data.plannedPayments;
+
+  }
+
+  function getEvents(){
+
+    const events = [];
+
+    data.transactions.forEach(function(t){
+
+      events.push({
+
+        name: t.description,
+
+        amount: t.amount,
+
+        date: dateKey(new Date(t.date)),
+
+        type: t.category === 'income'
+          ? 'income'
+          : 'expense',
+
+        planned: false
+
+      });
+
+    });
+
+    plannedPayments().forEach(function(p){
+
+      events.push({
+
+        ...p,
+
+        planned: true,
+
+        manual: true
+
+      });
+
+    });
+
+    const year = calendarDate.getFullYear();
+
+    const month = calendarDate.getMonth();
+
+    data.recurring.forEach(function(r){
+
+      const next = new Date(r.next);
+
+      const due = new Date(
+        year,
+        month,
+        r.day
+      );
+
+      if(dateKey(due) < dateKey(next)){
+
+        return;
+
+      }
+
+      events.push({
+
+        name: r.name,
+
+        amount: r.amount,
+
+        date: dateKey(due),
+
+        type: 'expense',
+
+        planned: true,
+
+        manual: false
+
+      });
+
+    });
+
+    return events.sort(function(a,b){
+
+      return a.date.localeCompare(b.date);
+
+    });
+
+  }
+
+  function renderCalendar(){
+
+    const grid =
+      document.getElementById('calendarGrid');
+
+    const list =
+      document.getElementById('calendarEvents');
+
+    grid.replaceChildren();
+
+    list.replaceChildren();
+
+    if(!key){
+
+      document.getElementById(
+        'calendarIncome'
+      ).textContent = '';
+
+      document.getElementById(
+        'calendarExpenses'
+      ).textContent = '';
+
+      document.getElementById(
+        'calendarBalance'
+      ).textContent = '';
+
+      return;
+
+    }
+
+    const year = calendarDate.getFullYear();
+
+    const month = calendarDate.getMonth();
+
+    const first = new Date(year,month,1);
+
+    const monthKey = dateKey(first).slice(0,7);
+
+    const events = getEvents().filter(
+      function(e){
+
+        return e.date.startsWith(monthKey);
+
+      }
+    );
+
+    document.getElementById(
+      'calendarMonth'
+    ).textContent = first.toLocaleDateString(
+      'de-DE',
+      {
+        month:'long',
+        year:'numeric'
+      }
+    );
+
+    const weekdays = [
+      'Mo','Di','Mi','Do','Fr','Sa','So'
+    ];
+
+    weekdays.forEach(function(day){
+
+      const label =
+        document.createElement('div');
+
+      label.className = 'calendarWeekday';
+
+      label.textContent = day;
+
+      grid.append(label);
+
+    });
+
+    const offset = (first.getDay()+6)%7;
+
+    for(let i=0;i<offset;i++){
+
+      grid.append(
+        document.createElement('div')
+      );
+
+    }
+
+    const days = new Date(
+      year,month+1,0
+    ).getDate();
+
+    for(let day=1;day<=days;day++){
+
+      const date = dateKey(
+        new Date(year,month,day)
+      );
+
+      const button =
+        document.createElement('button');
+
+      button.className = 'calendarDay';
+
+      button.textContent = day;
+
+      if(date === dateKey(new Date())){
+
+        button.classList.add('today');
+
+      }
+
+      if(date === selectedDay){
+
+        button.classList.add('selected');
+
+      }
+
+      const dots =
+        document.createElement('div');
+
+      dots.className = 'calendarDots';
+
+      const dayEvents = events.filter(
+        function(e){
+
+          return e.date === date;
+
+        }
+      );
+
+      ['income','expense'].forEach(
+        function(type){
+
+          if(!dayEvents.some(function(e){
+
+            return e.type === type;
+
+          })) return;
+
+          const dot =
+            document.createElement('span');
+
+          dot.className = 'calendarDot';
+
+          dot.style.background =
+            type === 'income'
+              ? 'var(--positive)'
+              : 'var(--negative)';
+
+          dots.append(dot);
+
+        }
+      );
+
+      button.append(dots);
+
+      button.onclick = function(){
+
+        selectedDay = date;
+
+        renderCalendar();
+
+      };
+
+      grid.append(button);
+
+    }
+
+    let income = 0;
+
+    let expenses = 0;
+
+    events.forEach(function(e){
+
+      if(e.type === 'income'){
+
+        income += e.amount;
+
+      }else{
+
+        expenses += e.amount;
+
+      }
+
+    });
+
+    document.getElementById(
+      'calendarIncome'
+    ).textContent = euro(income);
+
+    document.getElementById(
+      'calendarExpenses'
+    ).textContent = euro(expenses);
+
+    document.getElementById(
+      'calendarBalance'
+    ).textContent = euro(income-expenses);
+
+    document.getElementById(
+      'calendarDayTitle'
+    ).textContent = selectedDay
+      ? 'Buchungen am ' +
+        new Date(
+          selectedDay+'T12:00:00'
+        ).toLocaleDateString('de-DE')
+      : 'Buchungen des Monats';
+
+    const visible = events.filter(
+      function(e){
+
+        return !selectedDay ||
+          e.date === selectedDay;
+
+      }
+    );
+
+    if(!visible.length){
+
+      list.textContent =
+        'Keine Zahlungen vorhanden.';
+
+    }
+
+    visible.forEach(function(e){
+
+      const item =
+        document.createElement('div');
+
+      item.className = 'row';
+
+      const description =
+        document.createElement('div');
+
+      const name =
+        document.createElement('strong');
+
+      name.textContent = e.name;
+
+      const info =
+        document.createElement('small');
+
+      info.style.display = 'block';
+
+      info.textContent =
+
+        new Date(
+          e.date+'T12:00:00'
+        ).toLocaleDateString('de-DE')
+
+        + (e.planned
+          ? ' · Geplant'
+          : ' · Gebucht');
+
+      description.append(name,info);
+
+      const amount =
+        document.createElement('strong');
+
+      amount.className =
+        e.type === 'income'
+          ? 'green'
+          : 'red';
+
+      amount.textContent =
+
+        (e.type === 'income' ? '+' : '−')
+
+        + euro(e.amount);
+
+      item.append(description,amount);
+
+      if(e.manual){
+
+        const remove =
+          document.createElement('button');
+
+        remove.className = 'delete';
+
+        remove.textContent = '×';
+
+        remove.onclick = function(){
+
+          if(!key || busy) return;
+
+          if(!confirm(
+            'Geplante Zahlung löschen?'
+          )) return;
+
+          data.plannedPayments =
+            plannedPayments().filter(
+              function(p){
+
+                return p.id !== e.id;
+
+              }
+            );
+
+          save();
+
+        };
+
+        item.append(remove);
+
+      }
+
+      list.append(item);
+
+    });
+
+  }
+
+  document.getElementById(
+    'calendarPrevious'
+  ).onclick = function(){
+
+    calendarDate = new Date(
+      calendarDate.getFullYear(),
+      calendarDate.getMonth()-1,
+      1
+    );
+
+    selectedDay = null;
+
+    renderCalendar();
+
+  };
+
+  document.getElementById(
+    'calendarNext'
+  ).onclick = function(){
+
+    calendarDate = new Date(
+      calendarDate.getFullYear(),
+      calendarDate.getMonth()+1,
+      1
+    );
+
+    selectedDay = null;
+
+    renderCalendar();
+
+  };
+
+  document.getElementById(
+    'calendarShowAll'
+  ).onclick = function(){
+
+    selectedDay = null;
+
+    renderCalendar();
+
+  };
+
+  document.getElementById(
+    'calendarForm'
+  ).onsubmit = function(e){
+
+    e.preventDefault();
+
+    if(!key || busy) return;
+
+    const name = document.getElementById(
+      'calendarName'
+    ).value.trim();
+
+    const amount = cents(
+      document.getElementById(
+        'calendarAmount'
+      ).value
+    );
+
+    const date = document.getElementById(
+      'calendarDate'
+    ).value;
+
+    const type = document.getElementById(
+      'calendarType'
+    ).value;
+
+    if(!name || !date) return;
+
+    if(!Number.isSafeInteger(amount)
+      || amount<=0) return;
+
+    plannedPayments().push({
+
+      id:crypto.randomUUID(),
+
+      name:name,
+
+      amount:amount,
+
+      date:date,
+
+      type:type
+
+    });
+
+    calendarDate = new Date(
+      date+'T12:00:00'
+    );
+
+    selectedDay = date;
+
+    e.target.reset();
+
+    save();
+
+  };
+
+  render = function(){
+
+    previousRender();
+
+    renderCalendar();
+
+  };
+
+  render();
+
+})();
+</script>
