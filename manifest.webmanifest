@@ -1,0 +1,18 @@
+
+{
+  "id": "./",
+  "name": "Meine Finanzen",
+  "short_name": "Finanzen",
+  "description": "Deine persönlichen Finanzen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101914",
+  "theme_color": "#101914",
+  "categories": [
+    "finance",
+    "productivity"
+  ]
+}
