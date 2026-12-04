@@ -1433,5 +1433,55 @@ render();
 })();
 </script>
 
+<script>
+(() => {
+  const button = document.createElement("button");
+
+  button.className = "primary";
+  button.textContent = "Face ID – Kompatibilität prüfen";
+  button.style.marginTop = "15px";
+
+  document.getElementById("settings")
+    .prepend(button);
+
+  button.onclick = async () => {
+    try {
+      if (!window.PublicKeyCredential) {
+        alert("WebAuthn nicht verfügbar.");
+        return;
+      }
+
+      const available = await
+        PublicKeyCredential
+        .isUserVerifyingPlatformAuthenticatorAvailable();
+
+      let prf = "Unbekannt";
+
+      if (typeof PublicKeyCredential
+        .getClientCapabilities === "function") {
+
+        const capabilities = await
+          PublicKeyCredential.getClientCapabilities();
+
+        prf = capabilities["extension:prf"] === true
+          ? "Unterstützt"
+          : capabilities["extension:prf"] === false
+          ? "Nicht unterstützt"
+          : "Unbekannt";
+      }
+
+      alert(
+        "Face ID / Geräteauthentifizierung: " +
+        (available ? "Verfügbar" : "Nicht verfügbar") +
+        "\n\nPRF-Verschlüsselung: " + prf
+      );
+
+    } catch (error) {
+      alert("Prüfung fehlgeschlagen: " + error.message);
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
