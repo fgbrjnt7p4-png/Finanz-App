@@ -5644,3 +5644,655 @@ body{
 
 })();
 </script>
+<style>
+
+#premiumQuickActions{
+
+  display:grid;
+
+  grid-template-columns:
+    repeat(4,minmax(0,1fr));
+
+  gap:18px 8px;
+
+  margin:24px 0;
+
+}
+
+#home .premiumAction{
+
+  display:flex;
+
+  flex-direction:column;
+
+  align-items:center;
+
+  justify-content:flex-start;
+
+  gap:8px;
+
+  background:transparent;
+
+  color:var(--fg);
+
+  border:0;
+
+  box-shadow:none;
+
+  padding:0;
+
+  min-width:0;
+
+  width:100%;
+
+  font-size:11px;
+
+  font-weight:500;
+
+}
+
+.premiumActionIcon{
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:center;
+
+  width:52px;
+
+  height:52px;
+
+  border-radius:19px;
+
+  background:var(--surface);
+
+  border:1px solid
+    var(--premium-border);
+
+  color:var(--accent);
+
+  box-shadow:
+    0 4px 12px #00000008;
+
+}
+
+.premiumActionIcon svg{
+
+  width:24px;
+
+  height:24px;
+
+}
+
+.premiumActionLabel{
+
+  white-space:nowrap;
+
+  font-size:11px;
+
+}
+
+#home .premiumPrivacyButton{
+
+  position:absolute;
+
+  top:16px;
+
+  right:16px;
+
+  width:44px;
+
+  height:44px;
+
+  min-height:44px;
+
+  padding:10px;
+
+  border:0;
+
+  border-radius:16px;
+
+  color:var(--heroText);
+
+  background:#ffffff18;
+
+}
+
+.premiumPrivacyButton svg{
+
+  width:22px;
+
+  height:22px;
+
+}
+
+#home .premiumOldShortcut{
+
+  display:none !important;
+
+}
+
+#home.premiumPrivate .premiumHero
+  > :not(.premiumPrivacyButton)
+  :not(.premiumPrivacyNotice){
+
+  filter:blur(8px);
+
+  user-select:none;
+
+  pointer-events:none;
+
+}
+
+#home.premiumPrivate .premiumMetric,
+#home.premiumPrivate .premiumCoach,
+#home.premiumPrivate .premiumSensitive{
+
+  filter:blur(8px);
+
+  user-select:none;
+
+  pointer-events:none;
+
+}
+
+#home.premiumPrivate
+  #premiumBalanceChart{
+
+  display:none;
+
+}
+
+.premiumPrivacyNotice{
+
+  font-size:12px;
+
+  margin-top:18px;
+
+  opacity:.8;
+
+}
+
+#home [hidden]{
+
+  display:none !important;
+
+}
+
+</style>
+
+<script>
+(function(){
+
+  const home =
+    document.getElementById('home');
+
+  const balance =
+    document.getElementById('balance');
+
+  if(!home || !balance) return;
+
+  const hero = balance.closest('.card');
+
+  if(!hero) return;
+
+  const previousRender = render;
+
+  const icons = {
+
+    plus:
+      '<path d="M12 5v14M5 12h14"/>',
+
+    calendar:
+      '<rect x="3" y="5" width="18" '
+      +'height="16" rx="3"/>'
+      +'<path d="M7 3v4M17 3v4'
+      +'M3 10h18"/>',
+
+    card:
+      '<rect x="2" y="5" width="20" '
+      +'height="14" rx="3"/>'
+      +'<path d="M2 10h20M6 15h4"/>',
+
+    star:
+      '<path d="M12 3l2.8 5.7'
+      +' 6.2.9-4.5 4.4'
+      +' 1.1 6.2L12 17.3'
+      +' 6.4 20.2l1.1-6.2'
+      +'L3 9.6l6.2-.9Z"/>',
+
+    receipt:
+      '<path d="M5 3h14v18'
+      +'l-3-2-4 2-4-2-3 2Z'
+      +'M9 8h6M9 12h6M9 16h4"/>',
+
+    chart:
+      '<path d="M3 3v18h18'
+      +'M8 16v-4M13 16V8'
+      +'M18 16V5"/>',
+
+    coach:
+      '<path d="M12 3l2.5 6.5'
+      +'L21 12l-6.5 2.5L12 21'
+      +'l-2.5-6.5L3 12'
+      +'l6.5-2.5Z"/>',
+
+    settings:
+      '<path d="M4 6h16M4 12h16'
+      +'M4 18h16"/>'
+      +'<circle cx="8" cy="6" r="2"/>'
+      +'<circle cx="16" cy="12" r="2"/>'
+      +'<circle cx="10" cy="18" r="2"/>',
+
+    eye:
+      '<path d="M2 12s4-7 10-7'
+      +' 10 7 10 7-4 7-10 7'
+      +'S2 12 2 12Z"/>'
+      +'<circle cx="12" cy="12" r="3"/>',
+
+    eyeOff:
+      '<path d="M3 3l18 18'
+      +'M10 5.2c.7-.1 1.3-.2 2-.2'
+      +' 6 0 10 7 10 7'
+      +'a19 19 0 0 1-3 3.8'
+      +'M6 6.5C3.5 8.5 2 12 2 12'
+      +'s4 7 10 7c1.8 0 3.4-.6'
+      +' 4.8-1.4"/>'
+
+  };
+
+  function icon(name){
+
+    return '<svg viewBox="0 0 24 24" '
+
+      +'fill="none" '
+
+      +'stroke="currentColor" '
+
+      +'stroke-width="1.7" '
+
+      +'stroke-linecap="round" '
+
+      +'stroke-linejoin="round" '
+
+      +'aria-hidden="true">'
+
+      +icons[name]
+
+      +'</svg>';
+
+  }
+
+  const quick =
+    document.createElement('div');
+
+  quick.id = 'premiumQuickActions';
+
+  hero.after(quick);
+
+  function openSection(page,id){
+
+    if(!key || busy) return;
+
+    openPage(page);
+
+    if(!id) return;
+
+    const section =
+      document.getElementById(id);
+
+    if(!section) return;
+
+    if(section.tagName==='DETAILS'){
+
+      section.open = true;
+
+    }
+
+    section.scrollIntoView({
+
+      behavior:'smooth',
+
+      block:'start'
+
+    });
+
+  }
+
+  const actions = [
+
+    {
+      name:'Buchen',
+      icon:'plus',
+      page:'transactions',
+      section:'transactionForm',
+      preference:'transactions'
+    },
+
+    {
+      name:'Kalender',
+      icon:'calendar',
+      page:'calendar'
+    },
+
+    {
+      name:'Verträge',
+      icon:'card',
+      page:'settings',
+      section:'subscriptionPanel',
+      preference:'subscriptions'
+    },
+
+    {
+      name:'Wünsche',
+      icon:'star',
+      page:'savings',
+      section:'wishlistPanel'
+    },
+
+    {
+      name:'Fixkosten',
+      icon:'receipt',
+      page:'settings',
+      section:'fixedPanel',
+      preference:'fixed'
+    },
+
+    {
+      name:'Analyse',
+      icon:'chart',
+      page:'analysis'
+    },
+
+    {
+      name:'Coach',
+      icon:'coach',
+      page:'coach'
+    },
+
+    {
+      name:'Anpassen',
+      icon:'settings',
+      page:'settings',
+      section:'dashboardPanel'
+    }
+
+  ];
+
+  const oldButtons = Array.from(
+
+    home.querySelectorAll('button')
+
+  );
+
+  const replacements = [
+
+    'Transaktion hinzufügen',
+
+    'Meine Fixkosten verwalten',
+
+    'Meine Abos & Verträge',
+
+    'Dashboard gestalten',
+
+    'Meine Wunschliste'
+
+  ];
+
+  const actionButtons = [];
+
+  actions.forEach(function(a){
+
+    const button =
+      document.createElement('button');
+
+    button.type = 'button';
+
+    button.className = 'premiumAction';
+
+    button.innerHTML =
+
+      '<span class="premiumActionIcon">'
+
+      +icon(a.icon)
+
+      +'</span>'
+
+      +'<span class="premiumActionLabel">'
+
+      +a.name
+
+      +'</span>';
+
+    button.onclick = function(){
+
+      if(!key || busy) return;
+
+      if(a.name==='Buchen'){
+
+        const original =
+          oldButtons.find(function(b){
+
+            return b.textContent.includes(
+
+              'Transaktion hinzufügen'
+
+            );
+
+          });
+
+        if(original){
+
+          original.click();
+
+          return;
+
+        }
+
+        const form =
+          document.getElementById(
+
+            'transactionForm'
+
+          );
+
+        const page = form
+          ? form.closest('.page')
+          : null;
+
+        if(page){
+
+          openSection(
+            page.id,
+            'transactionForm'
+          );
+
+          return;
+
+        }
+
+      }
+
+      openSection(a.page,a.section);
+
+    };
+
+    quick.append(button);
+
+    actionButtons.push({
+
+      button:button,
+
+      action:a
+
+    });
+
+  });
+
+  oldButtons.forEach(function(button){
+
+    const text = button.textContent;
+
+    if(replacements.some(function(name){
+
+      return text.includes(name);
+
+    })){
+
+      button.classList.add(
+
+        'premiumOldShortcut'
+
+      );
+
+    }
+
+  });
+
+  const privacy =
+    document.createElement('button');
+
+  privacy.type = 'button';
+
+  privacy.className =
+    'premiumPrivacyButton';
+
+  hero.append(privacy);
+
+  const notice =
+    document.createElement('p');
+
+  notice.className =
+    'premiumPrivacyNotice';
+
+  notice.textContent =
+    'Finanzbeträge verborgen';
+
+  notice.hidden = true;
+
+  hero.append(notice);
+
+  let privateMode = false;
+
+  function applyPrivacy(){
+
+    home.classList.toggle(
+
+      'premiumPrivate',
+
+      privateMode
+
+    );
+
+    privacy.innerHTML = icon(
+
+      privateMode?'eyeOff':'eye'
+
+    );
+
+    privacy.setAttribute(
+
+      'aria-label',
+
+      privateMode
+
+        ? 'Beträge anzeigen'
+
+        : 'Beträge verbergen'
+
+    );
+
+    privacy.setAttribute(
+
+      'aria-pressed',
+
+      String(privateMode)
+
+    );
+
+    notice.hidden = !privateMode;
+
+    const sensitive =
+      home.querySelectorAll(
+
+        '.premiumMetric,'
+        +'.premiumCoach,'
+        +'.premiumSensitive'
+
+      );
+
+    sensitive.forEach(function(card){
+
+      if(privateMode){
+
+        card.setAttribute(
+          'aria-hidden','true'
+        );
+
+      }else{
+
+        card.removeAttribute(
+          'aria-hidden'
+        );
+
+      }
+
+    });
+
+  }
+
+  privacy.onclick = function(){
+
+    if(!key || busy) return;
+
+    privateMode = !privateMode;
+
+    applyPrivacy();
+
+  };
+
+  function renderPremiumActions(){
+
+    if(!key){
+
+      privateMode = false;
+
+      applyPrivacy();
+
+      return;
+
+    }
+
+    const prefs =
+      data.dashboardPreferences || {};
+
+    actionButtons.forEach(
+      function(entry){
+
+        const pref =
+          entry.action.preference;
+
+        entry.button.hidden =
+
+          !!pref && prefs[pref]===false;
+
+      }
+    );
+
+    applyPrivacy();
+
+  }
+
+  render = function(){
+
+    previousRender();
+
+    renderPremiumActions();
+
+  };
+
+  render();
+
+})();
+</script>
