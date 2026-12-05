@@ -15098,3 +15098,19 @@ const previous=render;render=function(){previous();$('intelligenceResultV14').te
 const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 · Professional Edition · 3/4';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Professional Edition · 2/4'))p.textContent=p.textContent.replace('Professional Edition · 2/4','Professional Edition · 3/4');});
 })();
 </script>
+
+<style id="releaseReadinessV14">
+#releaseCheckV14 p{overflow-wrap:anywhere;line-height:1.55}
+#releasePrivacyV14 p{line-height:1.6}
+</style>
+<script>
+(function(){
+'use strict';
+if($('releasePanelV14'))return;
+const panel=node('details','','setting card');panel.id='releasePanelV14';panel.innerHTML='<summary>App-Informationen & Systemcheck</summary><div class="settingbody"><h2>Meine Finanzen</h2><p>Version 1.4 · Professional Edition</p><p class="muted">Web-App · Vorbereitung auf eine native iOS-Version</p><button type="button" class="primary" id="releaseRunV14">Systemcheck starten</button><div id="releaseCheckV14" role="status"></div><p class="muted">Dieser Check prüft technische Voraussetzungen, nicht die Sicherheit des gesamten Systems oder die App-Store-Zulassung.</p></div>';$('performancePanelV14').after(panel);
+const privacy=node('details','','setting card');privacy.id='releasePrivacyV14';privacy.innerHTML='<summary>Datenschutz & Datenverwaltung</summary><div class="settingbody"><h2>Wie deine Daten verarbeitet werden</h2><p>Finanzbuchungen, Konten, Sparziele und gespeicherte Chatverläufe werden im lokalen verschlüsselten Datentresor dieser Web-App gespeichert. Die Finanzanalysen arbeiten regelbasiert auf deinem Gerät. Es gibt keine integrierte Bankverbindung oder externe KI-Schnittstelle.</p><p>Beim Laden und Aktualisieren der Web-App wird der Hostingdienst kontaktiert. Dabei können technische Verbindungsdaten wie die IP-Adresse verarbeitet werden. Die lokale Speicherung ist an Browser und Website gebunden.</p><p>Verschlüsselte Sicherungen kannst du im Bereich Backup erstellen. CSV- und Druckberichte können unverschlüsselte Finanzdaten enthalten. Bewahre exportierte Dateien geschützt auf.</p><p>Das Löschen von Website-Daten oder ein Gerätewechsel kann zum Verlust lokaler Daten führen. Erstelle vorher eine verschlüsselte Sicherung. Verwende die vorhandene Zurücksetzen-Funktion nur, wenn du deine Daten wirklich löschen möchtest.</p><p class="muted">Diese technischen Informationen sind noch keine vollständige rechtlich geprüfte Datenschutzerklärung für eine öffentliche Veröffentlichung.</p></div>';panel.after(privacy);
+$('releaseRunV14').onclick=async()=>{if(!key||busy)return;const active=key,output=$('releaseCheckV14');output.textContent='Systemcheck läuft …';const checks=[['Sicherer Browserkontext',window.isSecureContext],['Web-Verschlüsselung verfügbar',!!window.crypto?.subtle],['Passkey-Schnittstelle verfügbar',!!window.PublicKeyCredential],['Offline-Technik unterstützt','serviceWorker' in navigator],['Verschlüsselter Tresor vorhanden',!!localStorage.getItem(vault)]];try{await pending;if(key!==active)return;const raw=localStorage.getItem(vault);if(!raw)throw Error('missing');await read(active,JSON.parse(raw));checks.push(['Datentresor lesbar',true]);}catch(e){checks.push(['Datentresor lesbar',false]);}if(key!==active)return;checks.push(['Kein bekannter Speicherfehler',!failed]);output.replaceChildren(...checks.map(([name,ok])=>node('p',(ok?'✓ ':'! ')+name+(ok?' – OK':' – prüfen'))));};
+const previous=render;render=function(){previous();if(!key)$('releaseCheckV14').replaceChildren();};
+const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 · Professional Edition';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Professional Edition · 3/4'))p.textContent=p.textContent.replace('Professional Edition · 3/4','Professional Edition');});
+})();
+</script>
