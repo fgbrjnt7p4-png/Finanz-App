@@ -1014,6 +1014,7 @@ showLock();
 <script>
 (()=>{
 const themes={
+ hybrid:['Hybrid Premium','#9aafff','#66d5aa','#8797b0','#101216','#1c2027','#f4f5f7','#17263d','#17263d','#244dca'],
  aurora:['Aurora','#a78bfa','#f0a6d8','#5edbc5','#191326','#2c2040',
 '#f7f2ff','#6343a0','#e3d5ff','#6240a0'],
  ocean:['Ocean','#60a5fa','#50c9c3','#ffab91','#101f30','#1b3045',
@@ -1028,7 +1029,7 @@ const themes={
 '#fff3ed','#984d54','#ffd9c5','#984d54']}
 ;
 const mq=matchMedia('(prefers-color-scheme: dark)');
-let mode='dark',theme='emerald';
+let mode='system',theme='hybrid';
 try{
 const saved=JSON.parse(localStorage.getItem('finanzAppAppearanceV6')||'{}');
 if(['light','dark','system'].includes(saved.mode))mode=saved.mode;
@@ -1044,7 +1045,7 @@ bg:dark?t[4]:t[6],surface:dark?t[5]:'#ffffff',fg:dark?'#ffffff':'#202638',
 muted:dark?'#c5c6d1':'#536075',accent:dark?t[1]:t[9],hero:dark?t[7]:t[8],
 line:dark?'#ffffff28':'#cbd1da',c1:t[1],c2:t[2],c3:t[3],positive:dark?'#83d9a1':'#17663d',
 negative:dark?'#ff9e9e':'#a32d40',buttonText:dark?'#15202b':'#ffffff',
-heroText:dark?'#ffffff':'#202638'}
+heroText:dark||theme==='hybrid'?'#ffffff':'#202638'}
 ;
 for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,
 v);
@@ -15232,5 +15233,75 @@ const active=key;importing=true;try{applyPdfImportV22(plan,data.transactions);aw
 $('pdfCommitV15').onclick=()=>commitRows([...rows.children].filter(f=>f.querySelector('.pdfPickV15').checked&&!f.querySelector('.pdfPickV15').disabled));
 const previous=render;render=function(){previous();if(!key){clear();$('pdfTestResultV22').replaceChildren();$('pdfYearV22').value='';account.replaceChildren();return;}const old=account.value;account.replaceChildren();(data.accounts||[]).forEach(a=>{const o=node('option',a.name);o.value=a.id;account.append(o);});if([...account.options].some(o=>o.value===old))account.value=old;};
 const version=$('premiumVersionV8');if(version)version.textContent='Version 1.5 · Smart Connect · PDF 2.2';render();
+})();
+</script>
+
+<style id="hybridPremiumV20">
+:root{--pro-radius:18px;--premium-radius:18px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:-.012em}
+#app{max-width:760px;padding: max(18px,env(safe-area-inset-top)) clamp(16px,4vw,30px) calc(110px + env(safe-area-inset-bottom))}
+#app>header{border:0;margin-bottom:12px;padding:8px 0 16px}
+#app>header h1{font-size:29px;font-weight:650;letter-spacing:-.045em}
+#app>header small{font-size:10px;letter-spacing:.18em;font-weight:750}
+#app .card,#lock .card,#home .card{border-radius:18px;box-shadow:none;border:1px solid var(--line);padding:18px;margin-bottom:12px}
+#app h2{font-size:18px;font-weight:650;letter-spacing:-.025em}
+#app .amount,#balance{font-weight:600;letter-spacing:-.045em;font-size:clamp(29px,8vw,42px)}
+#app .metric{font-weight:650;letter-spacing:-.035em}
+#home .grid .card{border:1px solid var(--line)}
+#app .premiumHero,#app .balance,#app .accountV9Hero{background:#17263d;color:#fff;border:0;border-radius:22px;box-shadow:none}
+#app .premiumHero:before,#app .premiumHero:after{display:none}
+#app .premiumHero small,#app .balance small,#app .accountV9Hero small{color:#c3cede}
+#app .premiumHero .green,#app .balance .green,#app .accountV9Hero .green{color:#87e2bc}
+#app .premiumHero .red,#app .balance .red,#app .accountV9Hero .red{color:#ffb5b5}
+#app .premiumHero button,#app .balance button{color:#fff;background:#ffffff18}
+#app .row{gap:9px;min-width:0}
+#app .row>span{min-width:0;overflow-wrap:anywhere}
+#app .row strong{font-variant-numeric:tabular-nums}
+#app input:not([type=checkbox]):not([type=radio]),#app select,#app textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px}
+#app input[type=checkbox],#app input[type=radio]{width:auto;accent-color:var(--accent);margin:8px}
+#app .setting summary{min-height:44px;font-weight:600}
+#app .settingbody>.card{padding:0;border:0;margin:0}
+#app .accountV9,#app .toolsV9Card{border-radius:14px}
+#app .primary{font-weight:600}
+#nav{background:var(--surface);border-top:1px solid var(--line);padding:9px 5px calc(9px + env(safe-area-inset-bottom));box-shadow:none;gap:0}
+#nav button{background:transparent;min-width:0;flex:1;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px 0;white-space:nowrap;color:var(--muted)}
+#nav button.active{color:var(--accent);font-weight:750}
+#nav button svg{width:23px;height:23px;display:block}
+#hybridMoreV20 .hybridLinkV20{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--fg);border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;font-weight:600}
+#hybridMoreV20 .hybridLinkV20:last-child{border:0}
+.hybridIconV20{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--accent);flex-shrink:0}
+.hybridIconV20 svg{width:21px;height:21px}
+.hybridLinkV20 .muted{display:block;font-size:12px;font-weight:400;margin-top:4px}
+.hybridLinkV20 .hybridArrowV20{margin-left:auto;color:var(--muted)}
+#hybridFilterV20{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#hybridFilterV20 button{flex:1;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:9px;font-size:12px}
+#hybridFilterV20 button[aria-pressed=true]{background:var(--accent);color:var(--buttonText)}
+#hybridSearchV20{margin-bottom:8px}
+#app #history .row{padding-block:12px}
+#hybridMonthV20{font-size:12px;color:#c3cede;margin-top:8px}
+@media(min-width:850px){#app{max-width:920px}#nav{padding-inline:max(12px,calc((100vw - 850px)/2))}}
+@media(prefers-reduced-motion:reduce){#app *,#nav *{animation:none!important;transition:none!important}}
+</style>
+<script id="hybridPremiumLogicV20">
+(function(){
+'use strict';
+if($('hybridMoreV20'))return;
+const paths={home:'<path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/>',accounts:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-5 5h2"/>',transactions:'<path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/>',analysis:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[k]+'</svg>';
+const more=node('section','','page');more.id='hybridMoreV20';more.append(node('h1','Mehr'));$('settings').before(more);
+function go(id,panel){if(!key||busy)return;openPage(id);if(panel&&$(panel)){$(panel).open=true;$(panel).scrollIntoView({block:'start'});}}
+function group(title,links){const c=node('div','','card');c.append(node('h2',title));links.forEach(([name,sub,id,icon,panel])=>{if(!$(id))return;const b=node('button','','hybridLinkV20');b.type='button';const ico=node('span','','hybridIconV20');ico.innerHTML=svg(icon);const label=node('span',name);label.append(node('small',sub,'muted'));b.append(ico,label,node('span','›','hybridArrowV20'));b.onclick=()=>go(id,panel);c.append(b);});more.append(c);}
+group('Finanzplanung',[['Sparziele','Rücklagen und Ziele','savings','analysis'],['Finanzcoach','Budget und Kaufprüfung','coach','analysis'],['Finanzassistent','Lokale Finanzanalyse','aiPageV10','analysis'],['Erfolge','Finanzgewohnheiten','achievementPageV9','analysis']]);
+group('Verwaltung',[['Smart Import','PDF und CSV','settings','transactions','pdfPanelV15'],['Fixkosten','Regelmäßige Zahlungen','settings','accounts','fixedPanel'],['Einstellungen','Darstellung, Sicherheit und Daten','settings','more']]);
+const nav=$('nav');nav.replaceChildren();[['home','Übersicht','home'],['accountPageV9','Konten','accounts'],['transactions','Buchungen','transactions'],['analysis','Analyse','analysis'],['hybridMoreV20','Mehr','more']].forEach(([id,label,icon])=>{const b=node('button','');b.type='button';b.dataset.page=id;b.innerHTML=svg(icon);b.append(document.createTextNode(label));b.onclick=()=>go(id);nav.append(b);});
+const previousOpen=openPage;openPage=function(id){if(!key||busy)return;previousOpen(id);const main=['home','accountPageV9','transactions','analysis'].includes(id)?id:'hybridMoreV20';nav.querySelectorAll('button').forEach(b=>{const active=b.dataset.page===main;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});};
+const header=$('app').querySelector('header');header.querySelector('small').textContent='FINANZ · PRIVATE FINANCE';
+const history=$('history'),search=node('input');search.id='hybridSearchV20';search.type='search';search.placeholder='Buchungen suchen';search.setAttribute('aria-label','Buchungen suchen');const filters=node('div');filters.id='hybridFilterV20';let filter='Alle';
+function applyFilter(){const q=search.value.toLocaleLowerCase('de-DE');history.querySelectorAll('.row').forEach(r=>{const txt=r.textContent||'',amount=r.querySelector('strong')?.textContent?.trim()||'';const income=amount.startsWith('+');r.hidden=!!(q&&!txt.toLocaleLowerCase('de-DE').includes(q))||(filter==='Einnahmen'&&!income)||(filter==='Ausgaben'&&income);});}
+['Alle','Einnahmen','Ausgaben'].forEach(f=>{const b=node('button',f);b.type='button';b.setAttribute('aria-pressed',String(f===filter));b.onclick=()=>{filter=f;[...filters.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));applyFilter();};filters.append(b);});history.before(search,filters);search.oninput=applyFilter;
+const month=node('div','','');month.id='hybridMonthV20';$('balance').after(month);
+const previousRender=render;render=function(){previousRender();if(!key){search.value='';filter='Alle';[...filters.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===filter)));month.textContent='';return;}month.textContent=new Date().toLocaleDateString('de-DE',{month:'long',year:'numeric'});applyFilter();};
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0 · Hybrid Premium';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.trim()==='Version 1.5 · Smart Connect')p.textContent='Version 2.0 · Hybrid Premium';});
+render();
 })();
 </script>
