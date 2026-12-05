@@ -21,3 +21,10 @@ test('no native network API',()=>assert.ok(!/URLSession|https?:|NWConnection/.te
 test('password verification before enrollment',()=>assert.ok(html.indexOf('await read(verified,r);')<html.indexOf('await native.enroll(')));
 test('reset removes native key',()=>assert.ok(html.includes('await removeNativeKey();\n    localStorage.removeItem(faceVault);\n    localStorage.removeItem(vault);')));
 test('restore removes native key',()=>assert.ok(html.includes('await removeNativeKey();\n    localStorage.setItem(vault,raw);')));
+
+test('new vault only onboarding',()=>assert.ok(html.includes('d.onboardingDoneV303=false;')&&html.includes('setup.hidden=!key||data.onboardingDoneV303!==false')));
+test('existing vault skips welcome',()=>assert.ok(html.includes('function fresh(){return !localStorage.getItem(vault);}')));
+test('profile stored in encrypted data model',()=>assert.ok(html.includes('data.localNameV303=value.trim().slice(0,60)')));
+test('backup waits for encrypted save',()=>assert.ok(html.includes('await pending;if(key===active&&!busy&&!failed)')));
+test('reduced motion',()=>assert.ok(html.includes('prefers-reduced-motion:reduce')));
+test('native safe area',()=>assert.ok(html.includes('html[data-native-build="ios"] #nav{bottom:0!important')));
