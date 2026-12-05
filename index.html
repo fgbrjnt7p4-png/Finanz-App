@@ -13456,6 +13456,58 @@ render();
 })();
 </script>
 
+<style id="privateFinanceAI10">
+#aiPageV10 .aiMessagesV10{display:flex;flex-direction:column;gap:12px;max-height:48vh;overflow:auto;padding:12px 0}
+.aiBubbleV10{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:18px;line-height:1.55;max-width:94%;background:var(--surface);border:1px solid var(--line)}
+.aiUserV10{align-self:flex-end;background:var(--hero);color:var(--heroText)}
+.aiAssistantV10{align-self:flex-start}
+.aiActionsV10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.aiActionsV10 button{padding:12px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px}
+.aiComposerV10{display:flex;gap:8px;align-items:center}
+.aiComposerV10 input{flex:1;min-width:0;margin:0}
+.aiComposerV10 button{width:auto;margin:0}
+.aiFooterV10{font-size:12px;color:var(--muted);line-height:1.5}
+#home.premiumPrivate #aiHomeCardV10{display:none}
+</style>
+<script>
+(function(){
+if($('aiPageV10'))return;
+const page=document.createElement('section');
+page.id='aiPageV10';
+page.className='page';
+page.innerHTML=`
+<div class="card">
+<button type="button" id="aiBackV10">‹ Übersicht</button>
+<h2>✦ Private Finanz AI</h2>
+<p class="muted">Lokal · Ohne externe KI-Verbindung</p>
+<p id="aiGreetingV10">Wie kann ich dir helfen?</p>
+<div id="aiActionsV10" class="aiActionsV10"></div>
+<div id="aiMessagesV10" class="aiMessagesV10" role="log" aria-live="polite"></div>
+<form id="aiChatFormV10" class="aiComposerV10">
+<input id="aiInputV10" maxlength="500" autocomplete="off" placeholder="Stelle eine Frage …" aria-label="Deine Frage" required>
+<button class="primary" type="submit">Senden</button>
+</form>
+<p class="aiFooterV10">Lokale, regelbasierte Finanzanalyse.</p>
+</div>`;
+$('settings').before(page);
+['Finanzen analysieren','Geld sparen','Kauf prüfen','Vermögen planen','Kassenbon','Monatsbericht'].forEach(label=>{
+const b=document.createElement('button');b.type='button';b.textContent=label;$('aiActionsV10').append(b);
+});
+window.financeAIMessageV10=function(role,message){
+if(!key)return;
+const b=document.createElement('div');
+b.className='aiBubbleV10 '+(role==='user'?'aiUserV10':'aiAssistantV10');
+b.textContent=String(message);
+const list=$('aiMessagesV10');list.append(b);list.scrollTop=list.scrollHeight;
+};
+$('aiBackV10').onclick=()=>openPage('home');
+const card=document.createElement('div');card.id='aiHomeCardV10';card.className='card';
+card.innerHTML='<h2>✦ Private Finanz AI</h2><p class="muted">Dein persönlicher Finanzassistent. Lokal und ohne externe KI-Server.</p><button type="button" class="primary" id="aiHomeButtonV10">Chat öffnen</button>';
+const quick=$('premiumQuickActions');if(quick)quick.after(card);else $('home').append(card);
+$('aiHomeButtonV10').onclick=()=>openPage('aiPageV10');
+})();
+</script>
+
 <script>
 (function(){
 
@@ -14756,7 +14808,7 @@ document.querySelectorAll(
   '#settings p'
 ).forEach(element=>{
 
-  if(/^Version\s+0\.[6789]\b/.test(
+  if(/Version\s+0\.[6789]\b/.test(
     element.textContent.trim()
   )){
 
@@ -14768,67 +14820,6 @@ document.querySelectorAll(
 });
 
 render();
-
-})();
-</script>
-
-<script>
-(function(){
-
-  const checks = [
-
-    ['KI-Seite', 'aiPageV10'],
-
-    ['KI-Startkarte', 'aiHomeCardV10'],
-
-    ['Chatfenster', 'aiMessagesV10'],
-
-    ['Eingabefeld', 'aiInputV10'],
-
-    ['Datenschutz', 'aiPrivacyV10'],
-
-    ['Schnellzugriffe', 'premiumQuickActions']
-
-  ];
-
-  const result = checks.map(item =>
-
-    item[0] + ': ' +
-
-    (document.getElementById(item[1])
-      ? 'OK'
-      : 'FEHLT')
-
-  );
-
-  result.push(
-
-    'Finanzintelligenz: ' +
-
-    (typeof window.financeAIAnswerV10
-      === 'function'
-      ? 'OK'
-      : 'FEHLT')
-
-  );
-
-  const button =
-    document.createElement('button');
-
-  button.type = 'button';
-
-  button.className = 'primary';
-
-  button.textContent = 'Finanz AI Diagnose';
-
-  button.onclick = () => {
-
-    alert(result.join('\n'));
-
-  };
-
-  document.getElementById('settings')
-    .append(button);
 
 })();
 </script>
