@@ -13425,3 +13425,33 @@ render();
 
 })();
 </script>
+
+<script>
+(function(){
+
+  const icons = [
+    'icon',
+    'apple-touch-icon'
+  ];
+
+  icons.forEach(rel=>{
+
+    document.head.querySelectorAll(
+      'link[rel="'+rel+'"]'
+    ).forEach(link=>link.remove());
+
+    const link =
+      document.createElement('link');
+
+    link.rel = rel;
+
+    link.href = './icon.png';
+
+    link.type = 'image/png';
+
+    document.head.append(link);
+
+  });
+
+})();
+</script>
