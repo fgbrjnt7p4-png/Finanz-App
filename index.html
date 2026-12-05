@@ -14168,3 +14168,607 @@ if(messages&&key){
 
 })();
 </script>
+
+<style id="aiPrivacyStyleV10">
+
+.aiPrivacyV10{
+  padding:16px;
+  margin-top:18px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:var(--surface);
+}
+
+.aiPrivacyV10 summary{
+  cursor:pointer;
+  font-weight:600;
+}
+
+.aiPrivacyV10 p{
+  font-size:13px;
+  line-height:1.6;
+  color:var(--muted);
+}
+
+.aiPrivacyRowV10{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:16px 0;
+}
+
+.aiPrivacyRowV10 input{
+  width:22px;
+  height:22px;
+  margin:0;
+  accent-color:var(--accent);
+}
+
+#aiClearV10{
+  width:100%;
+  color:var(--negative);
+  border:1px solid var(--line);
+  background:transparent;
+  padding:12px;
+  border-radius:14px;
+}
+
+#aiStorageStatusV10{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:10px;
+}
+
+.aiExtraActionsV10{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+
+.aiExtraActionsV10 button{
+  background:var(--surface);
+  color:var(--fg);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:10px 13px;
+  font-size:12px;
+}
+
+</style>
+
+<script>
+(function(){
+
+'use strict';
+
+const page=$('aiPageV10');
+
+if(!page||$('aiPrivacyV10')) return;
+
+const messages=$('aiMessagesV10');
+
+const originalAdd=
+  window.financeAIMessageV10;
+
+const previousRender=render;
+
+const MAX_MESSAGES=100;
+
+let session=[];
+
+let activeKey=null;
+
+let activeData=null;
+
+function initialize(){
+
+  if(!key) return;
+
+  if(!Array.isArray(data.aiHistory)){
+
+    data.aiHistory=[];
+
+  }
+
+  if(typeof data.aiRemember!=='boolean'){
+
+    data.aiRemember=true;
+
+  }
+
+}
+
+function welcome(){
+
+  return {
+
+    role:'assistant',
+
+    text:
+      'Hallo! Ich bin dein privater '+
+      'Finanzassistent. Ich analysiere '+
+      'deine Finanzen direkt auf deinem '+
+      'Gerät. Wie kann ich dir helfen?'
+
+  };
+
+}
+
+function cleanHistory(list){
+
+  if(!Array.isArray(list)) return [];
+
+  return list.filter(item=>
+
+    item&&
+
+    (item.role==='user'||
+     item.role==='assistant')&&
+
+    typeof item.text==='string'
+
+  ).slice(-MAX_MESSAGES).map(item=>({
+
+    role:item.role,
+
+    text:item.text.slice(0,12000)
+
+  }));
+
+}
+
+function display(){
+
+  messages.replaceChildren();
+
+  if(!key) return;
+
+  if(!session.length){
+
+    session=[welcome()];
+
+  }
+
+  session.forEach(item=>{
+
+    originalAdd(item.role,item.text);
+
+  });
+
+}
+
+function status(text){
+
+  $('aiStorageStatusV10').textContent=
+    text;
+
+}
+
+async function persist(){
+
+  if(!key||busy) return;
+
+  const currentKey=key;
+
+  const currentData=data;
+
+  data.aiHistory=data.aiRemember
+
+    ?cleanHistory(session)
+
+    :[];
+
+  status('Speicherung läuft ...');
+
+  try{
+
+    await save();
+
+    await pending;
+
+    if(key!==currentKey||
+       data!==currentData) return;
+
+    if(failed){
+
+      status(
+        'Speicherung fehlgeschlagen. '+
+        'Bitte prüfe deine Datensicherung.'
+      );
+
+    }else{
+
+      status(data.aiRemember
+
+        ?'Chat verschlüsselt gespeichert.'
+
+        :'Dauerhafte Speicherung deaktiviert.'
+
+      );
+
+    }
+
+  }catch(error){
+
+    if(key===currentKey){
+
+      status(
+        'Der Chat konnte nicht '+
+        'gespeichert werden.'
+      );
+
+    }
+
+  }
+
+}
+
+const privacy=document.createElement(
+  'details'
+);
+
+privacy.id='aiPrivacyV10';
+
+privacy.className='aiPrivacyV10';
+
+privacy.innerHTML=`
+
+<summary>
+  Datenschutz & Chatverlauf
+</summary>
+
+<p>
+  Deine Fragen und Finanzanalysen werden
+  lokal verarbeitet. Es gibt keine
+  Verbindung zu externen KI-Servern.
+</p>
+
+<p>
+  Gespeicherte Nachrichten verwenden
+  dieselbe Verschlüsselung wie deine
+  übrigen Finanzdaten.
+</p>
+
+<div class="aiPrivacyRowV10">
+
+  <label for="aiRememberV10">
+    Chatverlauf speichern
+  </label>
+
+  <input type="checkbox"
+         id="aiRememberV10">
+
+</div>
+
+<p>
+  Bei deaktivierter Speicherung werden
+  Unterhaltungen nur bis zum Sperren
+  oder Schließen der App gehalten.
+</p>
+
+<button type="button"
+        id="aiClearV10">
+
+  Chatverlauf löschen
+
+</button>
+
+<div id="aiStorageStatusV10"
+     role="status">
+</div>
+
+<p>
+  Der gespeicherte Verlauf ist auf
+  100 Nachrichten begrenzt.
+</p>
+
+<p>
+  Bereits exportierte Datensicherungen
+  können ältere Nachrichten enthalten.
+</p>
+
+<p>
+  Finanz AI arbeitet aktuell regelbasiert
+  und ist noch kein Sprachmodell.
+  Empfehlungen sind Orientierungshilfen
+  und keine professionelle Finanzberatung.
+</p>
+
+`;
+
+$('aiChatFormV10').after(privacy);
+
+const extra=document.createElement('div');
+
+extra.className='aiExtraActionsV10';
+
+const shortcuts=[
+
+  ['Meine Sparziele',
+   'Zeige meine Sparziele.'],
+
+  ['Notgroschen',
+   'Berechne meinen Notgroschen.'],
+
+  ['Ausgaben prüfen',
+   'Gibt es ungewöhnliche Ausgaben?'],
+
+  ['Datenschutz',
+   'Wie funktioniert dein Datenschutz?']
+
+];
+
+shortcuts.forEach(item=>{
+
+  const button=
+    document.createElement('button');
+
+  button.type='button';
+
+  button.textContent=item[0];
+
+  button.onclick=()=>{
+
+    window.financeAISendV10(item[1]);
+
+  };
+
+  extra.append(button);
+
+});
+
+$('aiActionsV10').after(extra);
+
+window.financeAISendV10=function(message){
+
+  if(!key||busy) return;
+
+  initialize();
+
+  const text=String(message)
+    .trim().slice(0,500);
+
+  if(!text) return;
+
+  let answer;
+
+  try{
+
+    answer=String(
+      window.financeAIAnswerV10(text)
+    ).slice(0,12000);
+
+  }catch(error){
+
+    answer=
+      'Diese Analyse konnte nicht '+
+      'durchgeführt werden.';
+
+  }
+
+  session.push({
+
+    role:'user',
+
+    text:text
+
+  });
+
+  session.push({
+
+    role:'assistant',
+
+    text:answer
+
+  });
+
+  session=session.slice(-MAX_MESSAGES);
+
+  display();
+
+  if(data.aiRemember){
+
+    persist();
+
+  }else{
+
+    status(
+      'Chat wird nicht dauerhaft gespeichert.'
+    );
+
+  }
+
+};
+
+$('aiChatFormV10').onsubmit=event=>{
+
+  event.preventDefault();
+
+  if(!key||busy) return;
+
+  const text=$('aiInputV10').value;
+
+  $('aiInputV10').value='';
+
+  window.financeAISendV10(text);
+
+};
+
+const actions=$('aiActionsV10')
+  .querySelectorAll('button');
+
+const prompts=[
+
+  'Analysiere meine Finanzen.',
+
+  'Wo kann ich Geld sparen?',
+
+  'Kann ich mir einen Kauf leisten?',
+
+  'Wie entwickelt sich mein Vermögen?',
+
+  'Hilf mir mit einem Kassenbon.',
+
+  'Erstelle meinen Monatsbericht.'
+
+];
+
+actions.forEach((button,index)=>{
+
+  button.onclick=()=>{
+
+    window.financeAISendV10(
+      prompts[index]
+    );
+
+  };
+
+});
+
+$('aiRememberV10').onchange=()=>{
+
+  if(!key||busy) return;
+
+  initialize();
+
+  const enabled=$('aiRememberV10').checked;
+
+  if(!enabled){
+
+    const confirmed=confirm(
+
+      'Gespeicherten Chatverlauf löschen '+
+      'und dauerhafte Speicherung '+
+      'deaktivieren?'
+
+    );
+
+    if(!confirmed){
+
+      $('aiRememberV10').checked=true;
+
+      return;
+
+    }
+
+  }
+
+  data.aiRemember=enabled;
+
+  if(!enabled){
+
+    data.aiHistory=[];
+
+  }
+
+  persist();
+
+};
+
+$('aiClearV10').onclick=()=>{
+
+  if(!key||busy) return;
+
+  const confirmed=confirm(
+
+    'Möchtest du deinen gesamten '+
+    'Finanz-AI-Chatverlauf löschen?'
+
+  );
+
+  if(!confirmed) return;
+
+  initialize();
+
+  session=[];
+
+  data.aiHistory=[];
+
+  $('aiInputV10').value='';
+
+  display();
+
+  persist();
+
+};
+
+render=function(){
+
+  previousRender();
+
+  if(!key){
+
+    session=[];
+
+    activeKey=null;
+
+    activeData=null;
+
+    messages.replaceChildren();
+
+    $('aiInputV10').value='';
+
+    $('aiRememberV10').checked=false;
+
+    privacy.open=false;
+
+    status('');
+
+    return;
+
+  }
+
+  initialize();
+
+  if(activeKey!==key||activeData!==data){
+
+    activeKey=key;
+
+    activeData=data;
+
+    session=data.aiRemember
+
+      ?cleanHistory(data.aiHistory)
+
+      :[];
+
+    display();
+
+  }
+
+  $('aiRememberV10').checked=
+    data.aiRemember;
+
+};
+
+const version=$('premiumVersionV8');
+
+if(version){
+
+  version.textContent=
+    'Version 1.0 · Private Finanz AI';
+
+}
+
+document.querySelectorAll(
+  '#settings p'
+).forEach(element=>{
+
+  if(/^Version\s+0\.[6789]\b/.test(
+    element.textContent.trim()
+  )){
+
+    element.textContent=
+      'Version 1.0 · Private Finanz AI';
+
+  }
+
+});
+
+render();
+
+})();
+</script>
+
