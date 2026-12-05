@@ -13455,3 +13455,716 @@ render();
 
 })();
 </script>
+
+<script>
+(function(){
+
+'use strict';
+
+function money(value){
+
+  return euro(Number(value)||0);
+
+}
+
+function percent(value){
+
+  return Math.round(value*10)/10+' %';
+
+}
+
+function snapshot(){
+
+  const c=calculate();
+
+  const month=Array.isArray(c.month)
+    ?c.month:[];
+
+  const income=month.filter(t=>
+    t.category==='income'
+  ).reduce((s,t)=>s+t.amount,0);
+
+  const spending=month.filter(t=>
+    t.category!=='income'&&
+    t.category!=='saving'
+  ).reduce((s,t)=>s+t.amount,0);
+
+  const savings=month.filter(t=>
+    t.category==='saving'
+  ).reduce((s,t)=>s+t.amount,0);
+
+  return {
+
+    c,month,income,spending,savings,
+
+    balance:Number(c.balance)||0,
+
+    salary:Number(data.salary)||0,
+
+    fixed:Number(data.fixed)||0,
+
+    essential:Number(data.essential)||0,
+
+    remaining:Number(c.remaining)||0,
+
+    leisure:Number(c.leisure)||0,
+
+    budget:Number(c.budget)||0
+
+  };
+
+}
+
+function groups(transactions){
+
+  const names={
+
+    fixed:'Fixkosten',
+
+    essential:'Lebenshaltung',
+
+    leisure:'Freizeit'
+
+  };
+
+  const result=new Map();
+
+  transactions.forEach(t=>{
+
+    if(t.category==='income'||
+       t.category==='saving') return;
+
+    const name=t.customName||
+      names[t.category]||'Sonstiges';
+
+    result.set(
+      name,
+      (result.get(name)||0)+t.amount
+    );
+
+  });
+
+  return [...result.entries()]
+    .sort((a,b)=>b[1]-a[1]);
+
+}
+
+function analysis(){
+
+  const s=snapshot();
+
+  if(!s.month.length){
+
+    return 'Für diesen Monat sind noch '+
+    'keine Buchungen vorhanden.\n\n'+
+    'Sobald du Einnahmen und Ausgaben '+
+    'erfasst, kann ich deine Finanzen '+
+    'genauer analysieren.';
+
+  }
+
+  let answer=
+    'DEINE FINANZANALYSE\n\n'+
+    'Einnahmen: '+money(s.income)+'\n'+
+    'Ausgaben: '+money(s.spending)+'\n'+
+    'Sparbuchungen: '+money(s.savings)+'\n'+
+    'Gesamtvermögen: '+money(s.balance)+
+    '\n\n';
+
+  const difference=s.income-s.spending;
+
+  if(difference>0){
+
+    answer+='Deine gebuchten Einnahmen '+
+    'übersteigen deine Ausgaben um '+
+    money(difference)+'.\n\n';
+
+  }else if(difference<0){
+
+    answer+='Deine bisherigen Ausgaben '+
+    'übersteigen deine Einnahmen um '+
+    money(-difference)+'. Prüfe, welche '+
+    'Einnahmen noch ausstehen.\n\n';
+
+  }
+
+  const list=groups(s.month);
+
+  if(list.length){
+
+    answer+='Größte Ausgabenkategorie: '+
+    list[0][0]+' mit '+
+    money(list[0][1])+'.\n\n';
+
+  }
+
+  answer+='Verbleibendes Freizeitbudget: '+
+    money(s.remaining)+'.';
+
+  return answer;
+
+}
+
+function savingTips(){
+
+  const s=snapshot();
+
+  let answer='DEINE SPARPOTENZIALE\n\n';
+
+  if(s.leisure>0){
+
+    const ten=Math.round(s.leisure*.10);
+
+    const twenty=Math.round(s.leisure*.20);
+
+    answer+='Wenn du deine bisherigen '+
+    'Freizeitausgaben um 10 % senkst, '+
+    'könntest du '+money(ten)+
+    ' einsparen.\n\n'+
+
+    'Bei 20 % wären es '+
+    money(twenty)+'.\n\n';
+
+  }else{
+
+    answer+='Du hast diesen Monat noch '+
+    'keine Freizeitausgaben gebucht.\n\n';
+
+  }
+
+  const contracts=Array.isArray(
+    data.subscriptions
+  )?data.subscriptions:[];
+
+  if(contracts.length){
+
+    const annual=contracts.reduce(
+      (sum,item)=>sum+
+      item.amount*12/
+      (Number(item.interval)||1),0
+    );
+
+    answer+='Deine erfassten Verträge '+
+    'kosten jährlich ungefähr '+
+    money(Math.round(annual))+'.\n'+
+
+    'Prüfe, welche Abos du wirklich '+
+    'regelmäßig nutzt.\n\n';
+
+  }
+
+  const surplus=s.salary-s.fixed-s.essential;
+
+  if(s.salary>0&&surplus>0){
+
+    answer+='Nach deinen geplanten '+
+    'Fixkosten und Lebenshaltungskosten '+
+    'bleiben monatlich '+money(surplus)+
+    ' vor Freizeit und Sparen übrig.';
+
+  }else{
+
+    answer+='Überprüfe dein Finanzprofil, '+
+    'damit ich deine monatlichen '+
+    'Möglichkeiten besser einschätzen kann.';
+
+  }
+
+  return answer;
+
+}
+
+function purchaseCheck(amount){
+
+  const s=snapshot();
+
+  if(!Number.isSafeInteger(amount)||
+     amount<=0){
+
+    return 'Wie viel kostet dein Wunsch?\n\n'+
+    'Schreibe beispielsweise:\n'+
+    'Kann ich mir etwas für 500 € leisten?';
+
+  }
+
+  let answer='DEIN KAUFCHECK\n\n'+
+
+    'Kaufpreis: '+money(amount)+'\n'+
+
+    'Freies Freizeitbudget: '+
+    money(s.remaining)+'\n\n';
+
+  if(amount>s.remaining){
+
+    answer+='Der Kauf überschreitet '+
+    'dein aktuelles Freizeitbudget um '+
+    money(amount-s.remaining)+'.\n\n'+
+
+    'Du könntest dafür ein Sparziel '+
+    'oder einen Wunsch anlegen.';
+
+  }else{
+
+    answer+='Der Kauf liegt innerhalb '+
+    'deines berechneten Freizeitbudgets.'+
+    '\n\nDanach würden dir noch '+
+    money(s.remaining-amount)+
+    ' Freizeitbudget bleiben.';
+
+  }
+
+  answer+='\n\nPrüfe zusätzlich dein '+
+    'verfügbares Kontoguthaben und '+
+    'anstehende Zahlungen. Ein Budget '+
+    'allein garantiert keine Liquidität.';
+
+  return answer;
+
+}
+
+function forecast(){
+
+  const s=snapshot();
+
+  if(s.salary<=0){
+
+    return 'Bitte hinterlege zuerst '+
+    'dein monatliches Einkommen und '+
+    'deine geplanten Kosten im Finanzprofil.';
+
+  }
+
+  const leisure=Number.isSafeInteger(
+    data.forecastLeisure
+  )?Math.max(0,data.forecastLeisure)
+    :Math.max(0,s.budget);
+
+  const monthly=s.salary-s.fixed-
+    s.essential-leisure;
+
+  let answer='DEINE FINANZIELLE ZUKUNFT\n\n'+
+
+    'Aktuelles Gesamtvermögen: '+
+    money(s.balance)+'\n'+
+
+    'Geschätzte monatliche Veränderung: '+
+    money(monthly)+'\n\n';
+
+  [3,6,12,24,60].forEach(m=>{
+
+    answer+='In '+m+' Monaten: '+
+      money(s.balance+monthly*m)+'\n';
+
+  });
+
+  answer+='\nDiese Modellrechnung setzt '+
+    'gleichbleibende Einnahmen und '+
+    'Ausgaben voraus. Zinsen, Inflation '+
+    'und ungeplante Kosten sind nicht '+
+    'berücksichtigt.';
+
+  return answer;
+
+}
+
+function unusualExpenses(){
+
+  const s=snapshot();
+
+  const now=new Date();
+
+  const previous=new Date(
+    now.getFullYear(),
+    now.getMonth()-1,1
+  );
+
+  const prefix=previous.getFullYear()+
+    '-'+String(previous.getMonth()+1)
+    .padStart(2,'0');
+
+  const older=data.transactions.filter(t=>
+    String(t.date).startsWith(prefix)
+  );
+
+  if(!older.length||!s.month.length){
+
+    return 'Für einen sinnvollen Vergleich '+
+    'benötige ich Buchungen aus diesem '+
+    'und dem vergangenen Monat.';
+
+  }
+
+  const oldGroups=new Map(groups(older));
+
+  const current=groups(s.month);
+
+  const warnings=[];
+
+  current.forEach(([name,amount])=>{
+
+    const before=oldGroups.get(name)||0;
+
+    if(before>0&&
+       amount>=before*1.25&&
+       amount-before>=2000){
+
+      warnings.push(
+
+        name+': '+money(amount)+
+        ' statt '+money(before)+
+        ' im gesamten Vormonat.'
+
+      );
+
+    }
+
+  });
+
+  if(!warnings.length){
+
+    return 'Nach meiner aktuellen '+
+    'Vergleichsregel sind keine '+
+    'auffälligen Ausgabensteigerungen '+
+    'erkennbar.\n\n'+
+    'Das schließt andere Auffälligkeiten '+
+    'nicht aus.';
+
+  }
+
+  return 'AUFFÄLLIGE AUSGABEN\n\n'+
+
+    warnings.join('\n\n')+
+
+    '\n\nIch vergleiche den laufenden '+
+    'Monat mit dem gesamten Vormonat. '+
+    'Prüfe, ob die Veränderungen geplant '+
+    'oder unerwartet waren.';
+
+}
+
+function goals(){
+
+  const list=Array.isArray(data.goals)
+    ?data.goals:[];
+
+  if(!list.length){
+
+    return 'Du hast noch keine Sparziele '+
+    'angelegt.\n\n'+
+
+    'Erstelle beispielsweise ein Ziel '+
+    'für Urlaub, Notgroschen oder '+
+    'eine größere Anschaffung.';
+
+  }
+
+  let answer='DEINE SPARZIELE\n\n';
+
+  list.slice(0,8).forEach(g=>{
+
+    const target=Number(g.target)||0;
+
+    const saved=Number(g.saved)||0;
+
+    const missing=Math.max(0,target-saved);
+
+    answer+=g.name+'\n'+
+
+      'Gespart: '+money(saved)+'\n'+
+
+      'Ziel: '+money(target)+'\n'+
+
+      'Noch offen: '+money(missing)+'\n';
+
+    if(missing>0){
+
+      answer+='Für 12 Monate: '+
+        money(Math.ceil(missing/12))+
+        ' monatlich\n';
+
+    }else{
+
+      answer+='Ziel erreicht!\n';
+
+    }
+
+    answer+='\n';
+
+  });
+
+  return answer;
+
+}
+
+function emergency(){
+
+  const s=snapshot();
+
+  const costs=s.fixed+s.essential;
+
+  if(costs<=0){
+
+    return 'Hinterlege deine Fixkosten '+
+    'und Lebenshaltungskosten, damit '+
+    'ich einen Notgroschen berechnen kann.';
+
+  }
+
+  return 'DEIN NOTGROSCHEN\n\n'+
+
+    'Monatliche Grundkosten: '+
+    money(costs)+'\n\n'+
+
+    'Reserve für 3 Monate: '+
+    money(costs*3)+'\n'+
+
+    'Reserve für 6 Monate: '+
+    money(costs*6)+'\n\n'+
+
+    'Das sind Orientierungswerte. '+
+    'Entscheidend sind deine tatsächlich '+
+    'verfügbaren liquiden Rücklagen.';
+
+}
+
+function report(){
+
+  const s=snapshot();
+
+  const month=new Date()
+    .toLocaleDateString('de-DE',{
+
+      month:'long',
+
+      year:'numeric'
+
+    });
+
+  let answer='MONATSBERICHT\n'+
+    month+'\n\n'+
+
+    'Einnahmen: '+money(s.income)+'\n'+
+
+    'Ausgaben: '+money(s.spending)+'\n'+
+
+    'Sparbuchungen: '+money(s.savings)+'\n'+
+
+    'Differenz vor Sparbuchungen: '+
+    money(s.income-s.spending)+'\n\n';
+
+  if(s.income>0){
+
+    answer+='Gebuchte Sparquote: '+
+      percent(s.savings/s.income*100)+
+      '\n\n';
+
+  }
+
+  answer+='AUSGABEN NACH KATEGORIE\n\n';
+
+  const list=groups(s.month);
+
+  if(!list.length){
+
+    answer+='Keine Ausgaben erfasst.\n';
+
+  }
+
+  list.slice(0,10).forEach(([name,value])=>{
+
+    answer+=name+': '+money(value)+'\n';
+
+  });
+
+  answer+='\nBuchungen: '+s.month.length+
+    '\n\nInterne Kontoüberträge sind '+
+    'nicht als Einnahmen oder Ausgaben '+
+    'enthalten. Der Bericht basiert '+
+    'auf deinen erfassten Buchungen.';
+
+  return answer;
+
+}
+
+function readAmount(message){
+
+  const match=message.match(
+
+    /(\d+(?:\.\d{3})*(?:,\d{1,2})?)\s*(?:€|euro)/i
+
+  );
+
+  if(!match) return 0;
+
+  const value=Number(
+    match[1].replace(/\./g,'')
+      .replace(',','.')
+  );
+
+  return Math.round(value*100);
+
+}
+
+window.financeAIAnswerV10=function(message){
+
+  if(!key){
+
+    return 'Bitte entsperre deine App.';
+
+  }
+
+  const text=String(message)
+    .toLowerCase().trim();
+
+  const amount=readAmount(text);
+
+  if(/kassenbon|beleg|quittung/.test(text)){
+
+    return 'Du kannst bereits Fotos '+
+    'von Kassenbons an deine Buchungen '+
+    'anhängen.\n\n'+
+
+    'Öffne dazu Buchungen und wähle '+
+    'die Belegfunktion.\n\n'+
+
+    'Die automatische Bilderkennung '+
+    'ist noch nicht integriert.';
+
+  }
+
+  if(/datenschutz|privat|server|sicher/.test(text)){
+
+    return 'Meine Finanzanalysen werden '+
+    'direkt auf deinem Gerät berechnet. '+
+    'Ich verwende keine externe KI-API '+
+    'und sende deine Fragen nicht an '+
+    'einen KI-Server.\n\n'+
+
+    'Aktuell arbeite ich regelbasiert.';
+
+  }
+
+  if(/leisten|kauf|kostenpunkt/.test(text)||
+     amount>0){
+
+    return purchaseCheck(amount);
+
+  }
+
+  if(/notgroschen|notfall|reserve/.test(text)){
+
+    return emergency();
+
+  }
+
+  if(/sparziel|sparplan|wunsch/.test(text)){
+
+    return goals();
+
+  }
+
+  if(/ungewöhnlich|auffällig|warnung|vergleich/
+     .test(text)){
+
+    return unusualExpenses();
+
+  }
+
+  if(/zukunft|prognose|entwickel|vermögen/
+     .test(text)){
+
+    return forecast();
+
+  }
+
+  if(/monatsbericht|bericht|zusammenfassung/
+     .test(text)){
+
+    return report();
+
+  }
+
+  if(/sparen|spartipp|sparpotenzial|abo/
+     .test(text)){
+
+    return savingTips();
+
+  }
+
+  if(/analys|finanz|ausgaben|einnahmen|budget/
+     .test(text)){
+
+    return analysis();
+
+  }
+
+  if(/^(hallo|hi|hey|guten tag)[!. ]*$/
+     .test(text)){
+
+    return 'Hallo! Schön, dass du da bist. '+
+    'Wie kann ich dir bei deinen '+
+    'Finanzen helfen?';
+
+  }
+
+  return 'Diese Frage kann ich mit meinen '+
+    'aktuellen lokalen Regeln noch nicht '+
+    'zuverlässig beantworten.\n\n'+
+
+    'Versuche beispielsweise:\n\n'+
+
+    '• Analysiere meine Finanzen.\n'+
+    '• Wo kann ich Geld sparen?\n'+
+    '• Kann ich mir 500 € leisten?\n'+
+    '• Zeige meine Sparziele.\n'+
+    '• Berechne meinen Notgroschen.\n'+
+    '• Erstelle meinen Monatsbericht.\n'+
+    '• Gibt es ungewöhnliche Ausgaben?\n'+
+    '• Wie entwickelt sich mein Vermögen?';
+
+};
+
+const version=$('premiumVersionV8');
+
+if(version){
+
+  version.textContent=
+    'Version 1.0 · Finanz AI 2/3';
+
+}
+
+const footer=document.querySelector(
+  '.aiFooterV10'
+);
+
+if(footer){
+
+  footer.textContent=
+    'Deine Finanzen bleiben deine Finanzen. '+
+    'Lokale, regelbasierte Finanzanalyse. '+
+    'Keine externe KI-Verbindung.';
+
+}
+
+const messages=$('aiMessagesV10');
+
+if(messages&&key){
+
+  messages.replaceChildren();
+
+  window.financeAIMessageV10(
+
+    'assistant',
+
+    'Hallo! Ich kann jetzt deine '+
+    'Finanzen analysieren, Sparpotenziale '+
+    'berechnen und dich bei deinen '+
+    'finanziellen Zielen unterstützen. '+
+    'Was möchtest du wissen?'
+
+  );
+
+}
+
+})();
+</script>
