@@ -1,9 +1,10 @@
 
-const CACHE = 'finanz-app-v09-1';
+const CACHE = 'finanz-app-v09-final';
 
 const FILES = [
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './icon.png'
 ];
 
 self.addEventListener('install', event => {
@@ -12,6 +13,7 @@ self.addEventListener('install', event => {
 
     caches.open(CACHE)
       .then(cache => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
 
   );
 
@@ -59,7 +61,23 @@ self.addEventListener('fetch', event => {
 
     event.respondWith(
 
-      fetch(request).catch(() =>
+      fetch(request).then(async response => {
+
+        if(response.ok){
+
+          const cache =
+            await caches.open(CACHE);
+
+          await cache.put(
+            './index.html',
+            response.clone()
+          );
+
+        }
+
+        return response;
+
+      }).catch(() =>
 
         caches.open(CACHE).then(cache =>
 
@@ -82,7 +100,6 @@ self.addEventListener('fetch', event => {
       caches.open(CACHE).then(async cache =>
 
         await cache.match(request)
-
         || Response.error()
 
       )
