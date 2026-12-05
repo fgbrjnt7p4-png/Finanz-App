@@ -688,6 +688,7 @@ $('unlockForm').onsubmit=e=>{
       s=random(16);
       k=await derive(p,s);
       d=defaults();
+      d.onboardingDoneV303=false;
       localStorage.setItem(vault,await write(k,s,JSON.stringify(d)));
       localStorage.removeItem(faceVault)}
     key=k;
@@ -15466,6 +15467,67 @@ const info=node('p','Je nach Gerät verwendet das Betriebssystem Face ID, Touch 
 const status=node('p','','muted');info.after(status);
 if(nativeSecurity()){nativeSecurity().status().then(r=>{status.textContent=r.available?r.type+' verfügbar · nativer Schlüsselbund':'Biometrie nicht verfügbar. Passwort verwenden.';}).catch(()=>{status.textContent='Native Biometrie konnte nicht geprüft werden.';});}else if(!window.PublicKeyCredential||!navigator.credentials?.get){status.textContent='Passkeys sind in diesem Browser nicht verfügbar.';}else if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable==='function'){PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{status.textContent=ok?'Geräteauthentifizierung verfügbar. PRF-Unterstützung wird bei der Einrichtung geprüft.':'Keine lokale Geräteauthentifizierung erkannt. Passwort verwenden.';}).catch(()=>{status.textContent='Geräteunterstützung konnte nicht geprüft werden.';});}
 const v=$('premiumVersionV8');if(v)v.textContent='Version 3.0.2 · Native Security';
+})();
+</script>
+
+<style id="experienceV303">
+#lock{max-width:460px;padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(28px + env(safe-area-inset-bottom,0px));min-height:100dvh}
+#lock>div:first-child{margin:18px 0 24px!important}
+#lock .card{border-radius:26px;padding:24px}
+#lock input{font-size:16px;min-height:48px}
+#onboardV303{margin-bottom:18px}
+#onboardV303 h2{font-size:26px;letter-spacing:-.7px}
+#onboardV303 p{line-height:1.55}
+#onboardProgressV303{display:flex;gap:6px;margin:12px 0 24px}
+#onboardProgressV303 span{height:4px;flex:1;background:var(--line,#777);border-radius:8px}
+#onboardProgressV303 span.active{background:var(--accent,#6688ff)}
+#onboardV303 button,#setupPanelV303 button{min-height:44px}
+#onboardV303 .secondaryV303{background:transparent;color:var(--fg,white);border:1px solid var(--line,#777)}
+#setupPanelV303{margin-bottom:16px}
+html[data-native-build="ios"] #app{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+html[data-native-build="ios"] #nav{bottom:0!important;height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)!important}
+html[data-native-build="ios"] #nav button{min-width:44px;min-height:44px}
+@media(min-width:768px){html[data-native-build="ios"] #app{max-width:900px;margin-inline:auto}html[data-native-build="ios"] #nav{justify-content:center;gap:clamp(12px,4vw,48px)}html[data-native-build="ios"] #nav button{flex:0 1 120px}}
+@media(prefers-reduced-motion:no-preference){#onboardV303 .stepV303{animation:appearV303 .18s ease-out}@keyframes appearV303{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){#onboardV303 *,#setupPanelV303 *{animation:none!important;transition:none!important}}
+</style>
+<script id="experienceLogicV303">
+(function(){
+const form=$('unlockForm'),lock=$('lock'),panel=node('div','','card');panel.id='onboardV303';form.before(panel);
+const steps=[
+['Willkommen bei Meine Finanzen','Dein Geld. Deine Daten. Deine Privatsphäre. Starte ohne Registrierung, E-Mail-Adresse oder Benutzerkonto.'],
+['Dein persönlicher Tresor','Deine Finanzdaten werden lokal verschlüsselt. Wähle gleich ein Passwort mit mindestens 12 Zeichen. Face ID oder Touch ID kannst du anschließend freiwillig einrichten.'],
+['Deine Daten bleiben bei dir','Es gibt keine Wiederherstellung per E-Mail. Bewahre dein Passwort sicher auf und erstelle regelmäßig eine verschlüsselte Sicherung. Ohne Passwort oder funktionierende Biometrie können deine Daten unzugänglich werden.']
+];
+let step=0;
+function fresh(){return !localStorage.getItem(vault);}
+function draw(){
+ const isNew=fresh();panel.hidden=!isNew||step>=steps.length;form.hidden=isNew&&step<steps.length;
+ $('lockTitle').hidden=isNew&&step<steps.length;
+ $('password').autocomplete=isNew?'new-password':'current-password';
+ $('password').minLength=isNew?12:0;
+ if(panel.hidden)return;
+ panel.replaceChildren();
+ const progress=node('div');progress.id='onboardProgressV303';progress.setAttribute('aria-label','Schritt '+(step+1)+' von '+steps.length);
+ steps.forEach((_,i)=>progress.append(node('span','',i<=step?'active':'')));
+ const body=node('div','','stepV303');body.append(node('p','SCHRITT '+(step+1)+' VON '+steps.length,'muted'),node('h2',steps[step][0]),node('p',steps[step][1]));
+ const next=node('button',step===steps.length-1?'Passwort festlegen':'Weiter','primary');next.type='button';next.onclick=()=>{step++;draw();if(step===steps.length)$('password').focus();};
+ panel.append(progress,body,next);
+ if(step>0){const back=node('button','Zurück','secondaryV303');back.type='button';back.onclick=()=>{step--;draw();};panel.append(back);}
+}
+const setup=node('div','','card');setup.id='setupPanelV303';setup.innerHTML='<h2>Dein persönlicher Start</h2><p class="muted">Alles freiwillig. Dein Profil bleibt verschlüsselt auf diesem Gerät.</p><label for="localNameV303">Vorname oder Spitzname (optional)</label><input id="localNameV303" maxlength="60" autocomplete="off"><button type="button" class="primary" id="setupBioV303">Face ID / Touch ID einrichten</button><button type="button" class="primary" id="setupBackupV303">Verschlüsselte Sicherung erstellen</button><button type="button" class="primary" id="setupDoneV303">Einrichtung abschließen / überspringen</button>';
+$('home').prepend(setup);
+const profile=node('details','','setting card');profile.id='localProfileV303';profile.innerHTML='<summary>Persönliches Profil (freiwillig)</summary><div class="settingbody"><label for="profileNameV303">Vorname oder Spitzname</label><input id="profileNameV303" maxlength="60" autocomplete="off"><button type="button" class="primary" id="profileSaveV303">Profil speichern</button></div>';$('settings').append(profile);
+function persistName(value){data.localNameV303=value.trim().slice(0,60);}
+$('profileSaveV303').onclick=()=>{if(!key||busy)return;persistName($('profileNameV303').value);save();};
+function remember(){persistName($('localNameV303').value);save();}
+$('setupBioV303').onclick=()=>{if(!key||busy)return;remember();openPage('settings');$('facePanel').open=true;$('facePanel').scrollIntoView({block:'start'});};
+$('setupBackupV303').onclick=async()=>{if(!key||busy)return;const active=key;remember();await pending;if(key===active&&!busy&&!failed)$('backup').click();};
+$('setupDoneV303').onclick=()=>{if(!key||busy)return;persistName($('localNameV303').value);data.onboardingDoneV303=true;save();};
+const previous=render;render=function(){previous();setup.hidden=!key||data.onboardingDoneV303!==false;if(!key){$('localNameV303').value='';$('profileNameV303').value='';}else{if(document.activeElement!==$('localNameV303'))$('localNameV303').value=data.localNameV303||'';if(document.activeElement!==$('profileNameV303'))$('profileNameV303').value=data.localNameV303||'';}};
+const oldLock=showLock;showLock=function(){oldLock();step=0;draw();};
+const oldApp=showApp;showApp=function(){oldApp();panel.hidden=true;form.hidden=false;};
+draw();render();const v=$('premiumVersionV8');if(v)v.textContent='Version 3.0.3 · Native Experience';
 })();
 </script>
 </body>
