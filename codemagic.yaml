@@ -1,0 +1,24 @@
+workflows:
+  ios-unsigned:
+    name: iOS 3.0 unsigned validation
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install dependencies
+        script: npm install --no-audit --no-fund
+      - name: Build and test local assets
+        script: |
+          npm run build
+          npm test
+      - name: Generate native iOS project
+        script: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Compile unsigned iOS application
+        script: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath build build
+    artifacts:
+      - build/Build/Products/**/*.app
