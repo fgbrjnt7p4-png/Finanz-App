@@ -272,7 +272,7 @@ color:#fff}
 <div class="card">
 <h2 id="lockTitle">
 </h2>
-<button id="faceUnlock" class="primary" hidden>Mit Face ID entsperren</button>
+<button id="faceUnlock" class="primary" hidden>Biometrisch entsperren</button>
 <form id="unlockForm">
 <label>Dein Passwort</label>
 <input id="password" type="password" required autocomplete="current-password">
@@ -506,16 +506,16 @@ color:#fff}
 </details>
 <p class="muted">SICHERHEIT & DATEN</p>
 <details class="setting card" id="facePanel">
-<summary>◎ Face ID</summary>
+<summary>◎ Biometrie & Passkey</summary>
 <div class="settingbody">
 <p id="faceStatus">
 </p>
 <form id="faceForm">
 <label>App-Passwort zur Aktivierung</label>
 <input autocomplete="current-password" id="facePassword" required="" type="password"/>
-<button class="primary">Face ID aktivieren</button>
+<button class="primary">Biometrie aktivieren</button>
 </form>
-<button class="primary" hidden="" id="faceDisable">Face ID deaktivieren</button>
+<button class="primary" hidden="" id="faceDisable">Biometrie deaktivieren</button>
 </div>
 </details>
 <details class="setting card" id="lockPanel">
@@ -733,6 +733,7 @@ $('faceForm').onsubmit=e=>{
 un64(r.salt));
     await read(verified,r);
     $('facePassword').value='';
+    if(!window.PublicKeyCredential||!navigator.credentials?.create||!navigator.credentials?.get)throw Error('Dieses Gerät oder dieser Browser unterstützt keine Passkeys. Bitte Passwort verwenden.');
     const prfSalt=b64(random(32));
     const c=await navigator.credentials.create({
       publicKey:{
@@ -769,7 +770,7 @@ verified));
     alert('Passkey eingerichtet. Bitte Entsperren testen.');
     }
   ,e=>{
-    alert('Face ID nicht aktiviert: '+e.message)}
+    alert('Biometrie nicht aktiviert: '+e.message)}
   ).finally(()=>{
     $('facePassword').value=''}
   )}
@@ -787,17 +788,17 @@ f),k=await crypto.subtle.importKey('raw',raw,{
   data=d;
   failed=false}
 ,e=>{
-  $('message').textContent='Face ID fehlgeschlagen. Bitte Passwort verwenden. '+e.message}
+  $('message').textContent='Biometrische Entsperrung fehlgeschlagen. Bitte Passwort verwenden. '+e.message}
 ).then(()=>{
   if(key&&!busy)showApp()}
 );
 function renderFace(){
   const enabled=!!localStorage.getItem(faceVault);
-  $('faceStatus').textContent=enabled?'Passkey aktiviert (Face ID oder Gerätecode).':'Face ID noch nicht aktiviert.';
+  $('faceStatus').textContent=enabled?'Passkey aktiviert (Face ID, Touch ID, Fingerabdruck oder Gerätecode).':'Biometrie noch nicht aktiviert.';
   $('faceDisable').hidden=!enabled;
   $('faceForm').hidden=enabled}
 $('faceDisable').onclick=()=>{
-  if(!busy&&key&&confirm('Face ID deaktivieren?')){
+  if(!busy&&key&&confirm('Biometrie deaktivieren?')){
     localStorage.removeItem(faceVault);
     renderFace()}
   }
@@ -832,7 +833,7 @@ r);
     e.target.reset();
     loadProfile();
     render();
-    alert('Sicherung wiederhergestellt. Face ID erneut aktivieren.')}
+    alert('Sicherung wiederhergestellt. Biometrie erneut aktivieren.')}
   ,e=>alert('Wiederherstellung fehlgeschlagen: '+e.message))}
 ;
 $('reset').onclick=()=>{
@@ -15447,5 +15448,14 @@ const prev=render;render=function(){prev();if(!key){manual=false;$('privacyResul
 })();
 </script>
 
+
+<script id="biometryV251">
+(function(){
+const info=node('p','Je nach Gerät verwendet das Betriebssystem Face ID, Touch ID, Fingerabdruck oder den Gerätecode. Die App erhält keine biometrischen Rohdaten. Für die verschlüsselte Entsperrung muss der Passkey die PRF-Erweiterung unterstützen. Das Passwort bleibt immer verfügbar.','muted');$('faceStatus').after(info);
+const status=node('p','','muted');info.after(status);
+if(!window.PublicKeyCredential||!navigator.credentials?.get){status.textContent='Passkeys sind in diesem Browser nicht verfügbar.';}else if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable==='function'){PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{status.textContent=ok?'Geräteauthentifizierung verfügbar. PRF-Unterstützung wird bei der Einrichtung geprüft.':'Keine lokale Geräteauthentifizierung erkannt. Passwort verwenden.';}).catch(()=>{status.textContent='Geräteunterstützung konnte nicht geprüft werden.';});}
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.5.1 · Privacy & Biometrie';
+})();
+</script>
 </body>
 </html>
