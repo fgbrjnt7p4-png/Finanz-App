@@ -15377,25 +15377,13 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.2 · Hybrid Premiu
 })();
 </script>
 
-<style id="bottomNavigationV203">
-#nav{bottom:0;left:0;right:0;transform:none;width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;border-left:0;border-right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:none}
-#nav button{min-height:48px}
-@media(min-width:850px){#nav{padding-inline:max(12px,calc((100vw - 850px)/2))}}
-</style>
-<script>
-(function(){const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.3 · Hybrid Premium';})();
-</script>
 
-<style id="viewportNavigationV204">
-#nav{position:fixed!important;bottom:0!important;top:auto;left:0!important;right:0!important;margin:0!important;transform:none!important;padding:6px 8px max(6px,env(safe-area-inset-bottom,0px))!important;border-radius:18px 18px 0 0;min-height:0;height:auto}
-#nav button{min-height:48px;padding:4px 0!important;margin:0!important}
+<style id="bottomNavigationV205">
+#nav{position:fixed!important;inset:auto 0 0!important;transform:none!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;display:flex;align-items:center;justify-content:space-around;gap:0;min-height:0;height:calc(54px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px)!important;border-radius:16px 16px 0 0;border:0;border-top:1px solid var(--line);background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+#nav button{height:48px;min-height:48px;max-height:48px;margin:0!important;padding:0!important;gap:3px}
+#nav[hidden]{display:none!important}
+#app{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 </style>
-<script id="viewportNavigationLogicV204">
-(function(){
-const nav=$('nav');if(!nav)return;
-document.body.append(nav);
-function fit(){const v=window.visualViewport;if(!v||Math.abs(v.scale-1)>.02)return;const gap=Math.max(0,document.documentElement.clientHeight-v.height-v.offsetTop);nav.style.setProperty('bottom',gap+'px','important');}
-window.addEventListener('resize',fit);window.addEventListener('pageshow',fit);window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);fit();
-const version=$('premiumVersionV8');if(version)version.textContent='Version 2.0.4 · Hybrid Premium';
-})();
+<script id="bottomNavigationLogicV205">
+(function(){const nav=$('nav');document.body.append(nav);const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.5 · Hybrid Premium';})();
 </script>
