@@ -15028,3 +15028,23 @@ const previous=render;render=function(){previous();if(!key){['proHelloV13','proD
 const version=$('premiumVersionV8');if(version)version.textContent='Version 1.3 · Premium Experience';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Premium Experience · 2/3'))p.textContent=p.textContent.replace('Premium Experience · 2/3','Premium Experience');});render();
 })();
 </script>
+
+<style id="securityStabilityV14">
+#status:not([hidden]){position:sticky;top:0;z-index:20;padding:14px;border:2px solid var(--negative);border-radius:14px;background:var(--surface);color:var(--fg)}
+#securityStatusV14{overflow-wrap:anywhere}
+</style>
+<script>
+(function(){
+'use strict';
+if($('securityPanelV14'))return;
+const panel=node('details','','setting card');panel.id='securityPanelV14';panel.innerHTML='<summary>Sicherheit & Speicherstatus</summary><div class="settingbody"><p id="securityStatusV14" role="status"></p><button type="button" class="primary" id="securityRetryV14">Änderungen erneut verschlüsselt speichern</button><button type="button" id="securityVerifyV14">Gespeicherten Datentresor prüfen</button><p id="securityResultV14" role="status"></p><p class="muted">Die Prüfung erfolgt lokal. Sie ersetzt kein externes Backup und keinen unabhängigen Sicherheitsaudit.</p></div>';$('backupPanel').after(panel);
+const status=$('status');status.setAttribute('role','alert');
+function refresh(){ $('securityStatusV14').textContent=!key?'Gesperrt':failed?'Speicherfehler – bitte erneut speichern.':'Datentresor entsperrt. Kein bekannter Speicherfehler.';$('securityRetryV14').disabled=!key||busy;}
+const previousSave=save;
+save=function(){if(!key||busy)return;let result;try{result=previousSave();}catch(e){failed=true;status.hidden=false;status.textContent='Ein Fehler ist aufgetreten. Bitte Speicherstatus prüfen und erneut speichern.';result=pending;}Promise.resolve(result).then(refresh,refresh);return result;};
+$('securityRetryV14').onclick=async()=>{if(!key||busy)return;const active=key;await save();if(key!==active)return;$('securityResultV14').textContent=failed?'Speichern fehlgeschlagen. Bitte freien Gerätespeicher prüfen.':'Speichervorgang abgeschlossen.';refresh();};
+$('securityVerifyV14').onclick=async()=>{if(!key||busy)return;const active=key;const result=$('securityResultV14');result.textContent='Prüfung läuft …';try{await pending;if(key!==active)return;const raw=localStorage.getItem(vault);if(!raw)throw Error('missing');const record=JSON.parse(raw);const decoded=await read(active,record);if(key!==active)return;result.textContent='Datentresor erfolgreich entschlüsselt und Grundstruktur geprüft. '+decoded.transactions.length+' gespeicherte Buchungen.'+(failed?' Achtung: Es gibt einen bekannten Speicherfehler.':'');}catch(e){if(key===active)result.textContent='Datentresor konnte nicht geprüft werden. Bitte vorhandene Sicherung aufbewahren.';}};
+const previous=render;render=function(){previous();refresh();if(!key)$('securityResultV14').textContent='';};
+const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 · Professional Edition · 1/4';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Version 1.3 · Premium Experience'))p.textContent=p.textContent.replace('Version 1.3 · Premium Experience','Version 1.4 · Professional Edition · 1/4');});refresh();
+})();
+</script>
