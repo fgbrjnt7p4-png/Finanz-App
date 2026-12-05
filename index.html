@@ -15387,3 +15387,16 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.2 · Hybrid Premiu
 <script id="bottomNavigationLogicV205">
 (function(){const nav=$('nav');document.body.append(nav);const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.5 · Hybrid Premium';})();
 </script>
+
+<style id="navigationPositionV206">
+#nav{bottom:calc(-1 * var(--nav-offset-v206, 34px))!important}
+</style>
+<script>
+(function(){
+const nav=$('nav');const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.6 · Hybrid Premium';
+const panel=node('details','','setting card');panel.innerHTML='<summary>Position der Navigationsleiste</summary><div class="settingbody"><label for="navOffsetV206">Nach unten verschieben</label><input id="navOffsetV206" type="range" min="0" max="60" step="2" value="34"><p id="navOffsetStatusV206"></p><p class="muted">Nur die Position wird verändert. Bei verdeckten Symbolen den Wert reduzieren.</p></div>';$('settings').append(panel);
+const slider=$('navOffsetV206');try{const n=localStorage.getItem('finanzNavOffsetV206');if(n!==null)slider.value=n;}catch(e){}
+function apply(){const n=Number(slider.value);nav.style.setProperty('--nav-offset-v206',n+'px');$('navOffsetStatusV206').textContent=n+' px nach unten';}
+slider.oninput=()=>{apply();try{localStorage.setItem('finanzNavOffsetV206',slider.value);}catch(e){}};apply();
+})();
+</script>
