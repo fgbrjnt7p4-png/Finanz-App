@@ -9,3 +9,15 @@ test('encrypted vault',()=>assert.ok(html.includes("name:'AES-GCM',length:256"))
 test('local PDF assets',()=>assert.ok(html.includes("import('./vendor/pdf.min.mjs')")));
 test('all classic scripts parse',()=>{for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new Function(m[1]);});
 test('native build assets',async()=>{for(const f of ['www/index.html','www/vendor/pdf.min.mjs','www/vendor/pdf.worker.min.mjs','www/icon.png'])assert.ok((await readFile(f)).length>0);});
+
+const swift=await readFile('native-security/ios/FinanceNativeSecurityPlugin.swift','utf8');
+test('device only keychain',()=>assert.ok(swift.includes('kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly')));
+test('biometric enrollment binding',()=>assert.ok(swift.includes('.biometryCurrentSet')));
+test('no keychain sync',()=>assert.ok(swift.includes('kSecAttrSynchronizable as String: false')));
+test('biometric policy',()=>assert.ok(swift.includes('.deviceOwnerAuthenticationWithBiometrics')));
+test('vault salt binding',()=>assert.ok(swift.includes('Data(bytes.prefix(16)) == expected')));
+test('key length validation',()=>assert.ok(swift.includes('key.count == 32')));
+test('no native network API',()=>assert.ok(!/URLSession|https?:|NWConnection/.test(swift)));
+test('password verification before enrollment',()=>assert.ok(html.indexOf('await read(verified,r);')<html.indexOf('await native.enroll(')));
+test('reset removes native key',()=>assert.ok(html.includes('await removeNativeKey();\n    localStorage.removeItem(faceVault);\n    localStorage.removeItem(vault);')));
+test('restore removes native key',()=>assert.ok(html.includes('await removeNativeKey();\n    localStorage.setItem(vault,raw);')));
