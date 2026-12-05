@@ -1,0 +1,18 @@
+{
+  "name": "finance-native-security",
+  "version": "1.0.0",
+  "main": "index.js",
+  "files": [
+    "ios",
+    "FinanceNativeSecurity.podspec",
+    "index.js"
+  ],
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  },
+  "peerDependencies": {
+    "@capacitor/core": "^7.0.0"
+  }
+}
