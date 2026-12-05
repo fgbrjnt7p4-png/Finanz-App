@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; media-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101914">
@@ -839,6 +841,7 @@ $('reset').onclick=()=>{
     localStorage.removeItem(faceVault);
     localStorage.removeItem(vault);
     localStorage.removeItem('finanzAppV1');
+    for(const name of ['finanzAppAppearanceV6','finanzAppReducedMotionV14','finanzNavOffsetV206'])localStorage.removeItem(name);
     failed=false;
     showLock()}
   ,e=>alert(e.message))}
@@ -15420,5 +15423,29 @@ $('qualityRunV24').onclick=()=>{if(!key||busy)return;const out=$('qualityResultV
 const prev=render;render=function(){prev();if(!key)$('qualityResultV24').replaceChildren();};const v=$('premiumVersionV8');if(v)v.textContent='Version 2.4 · Final Quality';
 })();
 </script>
+
+<style id="privacyStyleV25">
+html.privacyCoverV25 #app,html.privacyCoverV25 #nav{visibility:hidden!important}
+#privacyOverlayV25{position:fixed;inset:0;z-index:2147483647;background:var(--bg,#101914);color:var(--fg,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#privacyOverlayV25[hidden]{display:none!important}
+</style>
+<script id="privacyLogicV25">
+(function(){
+'use strict';
+const panel=node('details','','setting card');panel.id='privacyPanelV25';panel.innerHTML='<summary>Datenschutz & Sicherheit</summary><div class="settingbody"><h2>Deine Daten bleiben lokal</h2><p>Finanzdaten werden auf diesem Gerät verschlüsselt gespeichert. Keine Werbung, keine Analyse-Tracker und kein Finanzdaten-Server. Die Web-App lädt Programmdateien vom Hostinganbieter; dabei können technische Verbindungsdaten anfallen.</p><p>Exporte und Sicherungen können das Gerät verlassen, wenn du sie selbst teilst. Unverschlüsselte Berichte sind für andere lesbar. Das Löschen in der App entfernt keine externen Kopien oder bereits exportierten Dateien.</p><button type="button" class="primary" id="privacyHideV25">Privatsphäre-Modus aktivieren</button><button type="button" class="delete" id="privacyDeleteV25">Lokale Finanzdaten löschen</button><button type="button" class="primary" id="privacyTestV25">Sicherheitstest starten</button><div id="privacyResultV25" role="status"></div><p class="muted">Technische Schutzmaßnahmen ersetzen keine unabhängige Sicherheitsprüfung. Die Datenschutzerklärung für die Veröffentlichung muss noch um die tatsächlichen Betreiberangaben ergänzt werden.</p></div>';$('qualityPanelV24').after(panel);
+const overlay=node('div');overlay.id='privacyOverlayV25';overlay.hidden=true;overlay.append(node('h2','Privatsphäre geschützt'),node('p','Finanzdaten sind ausgeblendet.'));const reveal=node('button','Wieder anzeigen','primary');reveal.type='button';overlay.append(reveal);document.body.append(overlay);
+let manual=false;
+function cover(on){document.documentElement.classList.toggle('privacyCoverV25',on);overlay.hidden=!on;if(on){$('app').inert=true;$('nav').inert=true;}else{$('app').inert=false;$('nav').inert=false;}}
+$('privacyHideV25').onclick=()=>{if(!key||busy)return;manual=true;cover(true);};
+reveal.onclick=()=>{if(document.hidden)return;manual=false;cover(false);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cover(true);}else if(!manual){cover(false);}},true);
+window.addEventListener('pagehide',()=>cover(true));window.addEventListener('pageshow',()=>{if(!manual&&!document.hidden)cover(false);});
+$('privacyDeleteV25').onclick=()=>{if(!key||busy)return;$('reset').click();};
+const more=$('hybridMoreV20')||$('settings');const shortcut=node('button','Datenschutz & Sicherheit','primary');shortcut.type='button';shortcut.onclick=()=>{if(!key||busy)return;openPage('settings');panel.open=true;panel.scrollIntoView({block:'start'});};more.append(shortcut);
+$('privacyTestV25').onclick=async()=>{if(!key||busy)return;const active=key,out=$('privacyResultV25');out.textContent='Prüfung läuft …';const results=[];const check=(n,v)=>results.push([n,!!v]);try{const policy=document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;check('Netzwerkregel',policy.includes("connect-src 'none'"));check('Formularschutz',policy.includes("form-action 'none'"));check('Objektschutz',policy.includes("object-src 'none'"));check('Sicherer Kontext',isSecureContext);const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const sample=new TextEncoder().encode('privacy-test');const a=await seal(k,sample),b=await seal(k,sample);check('Zufällige IVs',a.iv!==b.iv);check('Verschlüsselung und Entschlüsselung',new TextDecoder().decode(await unseal(k,a))==='privacy-test');const wrong=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);let rejected=false;try{await unseal(wrong,a);}catch(e){rejected=true;}check('Falscher Schlüssel abgelehnt',rejected);const bytes=un64(a.content);bytes[0]^=1;rejected=false;try{await unseal(k,{...a,content:b64(bytes)});}catch(e){rejected=true;}check('Manipulation erkannt',rejected);await pending;if(key!==active)return;const raw=localStorage.getItem(vault);check('Tresor lesbar',!!(raw&&await read(active,record(raw))));}catch(e){check('Prüfung ohne Ausnahme',false);}if(key!==active)return;out.replaceChildren(node('strong',results.filter(x=>x[1]).length+'/'+results.length+' bestanden'));for(const [n,ok] of results)out.append(node('p',(ok?'✓ ':'✗ ')+n));};
+const prev=render;render=function(){prev();if(!key){manual=false;$('privacyResultV25').replaceChildren();if(!document.hidden)cover(false);}};const v=$('premiumVersionV8');if(v)v.textContent='Version 2.5 · Privacy & Security';
+})();
+</script>
+
 </body>
 </html>
