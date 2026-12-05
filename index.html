@@ -15077,3 +15077,24 @@ const previous=render;render=function(){previous();if(!key)$('proMeasureResultV1
 const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 · Professional Edition · 2/4';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Professional Edition · 1/4'))p.textContent=p.textContent.replace('Professional Edition · 1/4','Professional Edition · 2/4');});
 })();
 </script>
+
+<style id="intelligentFinanceV14">
+#intelligenceResultV14{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#intelligencePanelV14 button{margin-top:8px}
+</style>
+<script>
+(function(){
+'use strict';
+if($('intelligencePanelV14'))return;
+const panel=node('div','','card');panel.id='intelligencePanelV14';panel.innerHTML='<h2>Intelligent Finance</h2><p class="muted">Lokale Analysen auf Basis deiner erfassten Buchungen.</p><button type="button" class="primary" id="intelTrendV14">Ausgabentrend prüfen</button><button type="button" id="intelBufferV14">Finanziellen Puffer berechnen</button><button type="button" id="intelSavingsV14">Sparpotenzial berechnen</button><p id="intelligenceResultV14" role="status"></p>';$('aiActionsV10').after(panel);
+function spending(t){return t.category!=='income'&&t.category!=='saving';}
+function sum(list){return list.reduce((a,t)=>a+t.amount,0);}
+function trend(){const now=new Date(),day=now.getDate(),y=now.getFullYear(),m=now.getMonth();const previous=new Date(y,m-1,1);const cutoff=Math.min(day,new Date(y,m,0).getDate());const current=data.transactions.filter(t=>{const d=new Date(t.date);return spending(t)&&d.getFullYear()===y&&d.getMonth()===m&&d.getDate()<=cutoff;});const prior=data.transactions.filter(t=>{const d=new Date(t.date);return spending(t)&&d.getFullYear()===previous.getFullYear()&&d.getMonth()===previous.getMonth()&&d.getDate()<=cutoff;});const a=sum(current),b=sum(prior);return 'Ausgabentrend · jeweils Tag 1 bis '+cutoff+'\nAktueller Monat: '+euro(a)+'\nVormonat: '+euro(b)+'\n'+(b>0?'Veränderung: '+((a-b)/b*100).toFixed(1)+' %':'Keine Vergleichsbasis im Vormonat.')+'\nNur erfasste Ausgaben, ohne Sparbuchungen und interne Umbuchungen.';}
+function buffer(){const costs=data.fixed+data.essential;if(costs<=0)return 'Bitte hinterlege zuerst deine notwendigen monatlichen Kosten im Finanzprofil.';const accounts=Array.isArray(data.accounts)?data.accounts:[];const liquid=accounts.filter(a=>['giro','savings','cash'].includes(a.type)).reduce((total,a)=>{const tx=data.transactions.filter(t=>(t.accountId||accounts[0]?.id)===a.id).reduce((n,t)=>n+(t.category==='income'?t.amount:-t.amount),0);const tr=(data.transfers||[]).reduce((n,t)=>n+(t.to===a.id?t.amount:0)-(t.from===a.id?t.amount:0),0);return total+a.opening+tx+tr;},0);if(!accounts.length)return 'Bitte richte zuerst deine Konten ein.';return 'Erfasster liquider Puffer: '+euro(liquid)+'\nNotwendige Monatskosten: '+euro(costs)+'\nRechnerische Reichweite: '+Math.max(0,liquid/costs).toFixed(1)+' Monate\nFehlbetrag zum 3-Monats-Ziel: '+euro(Math.max(0,costs*3-liquid))+'\nOhne zukünftige Einnahmen, unbekannte Verpflichtungen oder Zinsen.';}
+function savings(){const c=calculate();const leisure=sum(c.month.filter(t=>t.category==='leisure'));return 'Erfasste Freizeitausgaben im laufenden Monat: '+euro(leisure)+'\nBei 5 % weniger: '+euro(Math.round(leisure*.05))+'\nBei 10 % weniger: '+euro(Math.round(leisure*.1))+'\nBei 20 % weniger: '+euro(Math.round(leisure*.2))+'\nGeplanter monatlicher Überschuss vor Freizeit und Sparen: '+euro(c.surplus)+'\nDie Beträge sind Szenarien, keine garantierten Einsparungen.';}
+const actions=[['intelTrendV14',trend],['intelBufferV14',buffer],['intelSavingsV14',savings]];actions.forEach(([id,fn])=>$(id).onclick=()=>{if(key&&!busy)$('intelligenceResultV14').textContent=fn();});
+const oldAnswer=window.financeAIAnswerV10;window.financeAIAnswerV10=function(message){if(!key)return oldAnswer(message);const t=String(message).toLowerCase();if(/ausgabentrend|ausgabenentwicklung|monatsvergleich/.test(t))return trend();if(/liquidität|liquiditaet|finanziellen puffer|finanzieller puffer|reichweite/.test(t))return buffer();if(/sparpotenzial|sparpotential|einsparpotenzial/.test(t))return savings();return oldAnswer(message);};
+const previous=render;render=function(){previous();$('intelligenceResultV14').textContent='';};
+const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 · Professional Edition · 3/4';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Professional Edition · 2/4'))p.textContent=p.textContent.replace('Professional Edition · 2/4','Professional Edition · 3/4');});
+})();
+</script>
