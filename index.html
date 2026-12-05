@@ -15385,3 +15385,17 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.2 · Hybrid Premiu
 <script>
 (function(){const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.3 · Hybrid Premium';})();
 </script>
+
+<style id="viewportNavigationV204">
+#nav{position:fixed!important;bottom:0!important;top:auto;left:0!important;right:0!important;margin:0!important;transform:none!important;padding:6px 8px max(6px,env(safe-area-inset-bottom,0px))!important;border-radius:18px 18px 0 0;min-height:0;height:auto}
+#nav button{min-height:48px;padding:4px 0!important;margin:0!important}
+</style>
+<script id="viewportNavigationLogicV204">
+(function(){
+const nav=$('nav');if(!nav)return;
+document.body.append(nav);
+function fit(){const v=window.visualViewport;if(!v||Math.abs(v.scale-1)>.02)return;const gap=Math.max(0,document.documentElement.clientHeight-v.height-v.offsetTop);nav.style.setProperty('bottom',gap+'px','important');}
+window.addEventListener('resize',fit);window.addEventListener('pageshow',fit);window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);fit();
+const version=$('premiumVersionV8');if(version)version.textContent='Version 2.0.4 · Hybrid Premium';
+})();
+</script>
