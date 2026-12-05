@@ -14772,3 +14772,64 @@ render();
 })();
 </script>
 
+<script>
+(function(){
+
+  const checks = [
+
+    ['KI-Seite', 'aiPageV10'],
+
+    ['KI-Startkarte', 'aiHomeCardV10'],
+
+    ['Chatfenster', 'aiMessagesV10'],
+
+    ['Eingabefeld', 'aiInputV10'],
+
+    ['Datenschutz', 'aiPrivacyV10'],
+
+    ['Schnellzugriffe', 'premiumQuickActions']
+
+  ];
+
+  const result = checks.map(item =>
+
+    item[0] + ': ' +
+
+    (document.getElementById(item[1])
+      ? 'OK'
+      : 'FEHLT')
+
+  );
+
+  result.push(
+
+    'Finanzintelligenz: ' +
+
+    (typeof window.financeAIAnswerV10
+      === 'function'
+      ? 'OK'
+      : 'FEHLT')
+
+  );
+
+  const button =
+    document.createElement('button');
+
+  button.type = 'button';
+
+  button.className = 'primary';
+
+  button.textContent = 'Finanz AI Diagnose';
+
+  button.onclick = () => {
+
+    alert(result.join('\n'));
+
+  };
+
+  document.getElementById('settings')
+    .append(button);
+
+})();
+</script>
+
