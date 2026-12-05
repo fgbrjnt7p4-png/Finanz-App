@@ -1,6 +1,6 @@
 {
   "name": "meine-finanzen",
-  "version": "3.0.0",
+  "version": "3.0.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@capacitor/core": "7.4.3",
-    "@capacitor/ios": "7.4.3"
+    "@capacitor/ios": "7.4.3",
+    "finance-native-security": "file:./native-security"
   },
   "devDependencies": {
     "@capacitor/cli": "7.4.3"
