@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const html=await readFile('index.html','utf8');
+const config=JSON.parse(await readFile('capacitor.config.json','utf8'));
+test('no remote runtime URL',()=>assert.equal(config.server.url,undefined));
+test('network CSP',()=>assert.ok(html.includes("connect-src 'none'")));
+test('encrypted vault',()=>assert.ok(html.includes("name:'AES-GCM',length:256")));
+test('local PDF assets',()=>assert.ok(html.includes("import('./vendor/pdf.min.mjs')")));
+test('all classic scripts parse',()=>{for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new Function(m[1]);});
+test('native build assets',async()=>{for(const f of ['www/index.html','www/vendor/pdf.min.mjs','www/vendor/pdf.worker.min.mjs','www/icon.png'])assert.ok((await readFile(f)).length>0);});
