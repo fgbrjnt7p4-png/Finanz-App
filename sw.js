@@ -1,12 +1,14 @@
 
 
-const CACHE = 'finanz-app-v10-private-ai';
+const CACHE = 'finanz-app-v24-quality';
 
 
 const FILES = [
   './index.html',
   './manifest.webmanifest',
-  './icon.png'
+  './icon.png',
+  './vendor/pdf.min.mjs',
+  './vendor/pdf.worker.min.mjs'
 ];
 
 self.addEventListener('install', event => {
