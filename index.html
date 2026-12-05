@@ -15350,3 +15350,29 @@ const prev=render;render=function(){prev();classify();if(!key)expand(false);};
 classify();const version=$('premiumVersionV8');if(version)version.textContent='Version 2.0.1 · Hybrid Premium';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.trim()==='Version 2.0 · Hybrid Premium')p.textContent='Version 2.0.1 · Hybrid Premium';});
 })();
 </script>
+
+<style id="calmDashboardV202">
+#home.active{gap:12px}
+#home:not(.cleanExpandedV201)>#proGreetingV13,#home:not(.cleanExpandedV201)>#premiumActivityCard,#home:not(.cleanExpandedV201)>#cleanActionsV201,#home:not(.cleanExpandedV201)>#accountSummaryV9{display:none!important}
+#home:not(.cleanExpandedV201) #premiumBalanceChart,#home:not(.cleanExpandedV201) .premiumHero .row,#home:not(.cleanExpandedV201) #homeAdvice{display:none!important}
+#home:not(.cleanExpandedV201)>.grid>.card:has(#saving),#home:not(.cleanExpandedV201)>.grid>.card:has(#daily){display:none!important}
+#home:not(.cleanExpandedV201)>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#home:not(.cleanExpandedV201) #premiumBudgetCard .premiumBudgetRow,#home:not(.cleanExpandedV201) #premiumBudgetStatus{display:none!important}
+#home #premiumBudgetCard{margin-top:0!important}
+#home #calmAccountsV202{order:3;background:var(--surface);color:var(--fg);border:1px solid var(--line);text-align:left;padding:14px 16px}
+#home #calmAccountsV202:after{content:'›';float:right}
+#home.cleanExpandedV201 #calmAccountsV202{display:none}
+#home #cleanToggleV201{order:4}
+#home.cleanExpandedV201 #cleanToggleV201{order:6}
+#home:not(.cleanExpandedV201) .premiumHero{padding:24px!important}
+#home:not(.cleanExpandedV201) #balance{margin:12px 0 4px}
+</style>
+<script id="calmDashboardLogicV202">
+(function(){
+'use strict';
+const home=$('home'),toggle=$('cleanToggleV201');if(!home||!toggle||$('calmAccountsV202'))return;
+const b=node('button','Konten ansehen');b.id='calmAccountsV202';b.type='button';b.onclick=()=>{if(key&&!busy)openPage('accountPageV9');};toggle.before(b);
+const prev=render;render=function(){prev();b.classList.remove('cleanExtraV201');};b.classList.remove('cleanExtraV201');
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.2 · Hybrid Premium';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.trim()==='Version 2.0.1 · Hybrid Premium')p.textContent='Version 2.0.2 · Hybrid Premium';});
+})();
+</script>
