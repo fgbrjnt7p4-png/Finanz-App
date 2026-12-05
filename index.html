@@ -15305,3 +15305,48 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0 · Hybrid Premium'
 render();
 })();
 </script>
+
+<style id="cleanDashboardV201">
+#home{display:none}#home.active{display:flex;flex-direction:column;gap:10px}
+#home> *{min-width:0;margin-block:0!important}
+#home>.premiumHero,#home>.balance{order:0}
+#home>.grid{order:1;gap:8px}
+#home>.grid>.card{margin:0;padding:13px!important}
+#home #premiumBudgetCard{order:2}
+#home #accountSummaryV9{order:3}
+#home #premiumActivityCard{order:4}
+#home #cleanActionsV201{order:5;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#home #cleanActionsV201 button{margin:0;padding:10px;font-size:13px}
+#home #cleanToggleV201{order:6;background:var(--surface);color:var(--fg);border:1px solid var(--line);width:100%;text-align:left;padding:14px}
+#home #cleanToggleV201:after{content:'＋';float:right}
+#home #cleanToggleV201[aria-expanded=true]:after{content:'−'}
+#home>.cleanExtraV201{order:7}
+#home:not(.cleanExpandedV201)>.cleanExtraV201{display:none!important}
+#home #premiumQuickActions{margin:8px 0!important}
+#home #proGreetingV13{order:-1}
+#home #proGreetingV13 h2{font-size:20px;margin:0}
+#home #proGreetingV13 small{font-size:12px}
+#home #premiumBudgetRemaining{font-size:27px;margin:6px 0 10px}
+#home .premiumSectionHeader{margin-bottom:10px}
+#home #premiumActivityList>*:nth-child(n+4){display:none}
+#home .premiumHero{min-height:0;padding:20px!important}
+#home .premiumHero #balance{margin:8px 0 12px}
+</style>
+<script id="cleanDashboardLogicV201">
+(function(){
+'use strict';
+const home=$('home');if($('cleanToggleV201'))return;
+const actions=node('div');actions.id='cleanActionsV201';
+function action(label,fn){const b=node('button',label,'primary');b.type='button';b.onclick=()=>{if(key&&!busy)fn();};actions.append(b);}
+action('+ Buchung',()=>openPage('transactions'));
+action('Importieren',()=>{openPage('settings');$('pdfPanelV15').open=true;$('pdfPanelV15').scrollIntoView({block:'start'});});
+const toggle=node('button','Weitere Finanzdetails');toggle.id='cleanToggleV201';toggle.type='button';toggle.setAttribute('aria-expanded','false');
+home.append(actions,toggle);
+const core=new Set(['proGreetingV13','premiumBudgetCard','accountSummaryV9','premiumActivityCard','cleanActionsV201','cleanToggleV201']);
+function classify(){Array.from(home.children).forEach(el=>{const keep=core.has(el.id)||el.classList.contains('premiumHero')||el.classList.contains('balance')||el.classList.contains('grid');el.classList.toggle('cleanExtraV201',!keep);});}
+function expand(on){home.classList.toggle('cleanExpandedV201',on);toggle.setAttribute('aria-expanded',String(on));toggle.textContent=on?'Finanzdetails einklappen':'Weitere Finanzdetails';}
+toggle.onclick=()=>expand(!home.classList.contains('cleanExpandedV201'));
+const prev=render;render=function(){prev();classify();if(!key)expand(false);};
+classify();const version=$('premiumVersionV8');if(version)version.textContent='Version 2.0.1 · Hybrid Premium';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.trim()==='Version 2.0 · Hybrid Premium')p.textContent='Version 2.0.1 · Hybrid Premium';});
+})();
+</script>
