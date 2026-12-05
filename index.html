@@ -15331,3 +15331,41 @@ slider.oninput=()=>{apply();try{localStorage.setItem('finanzNavOffsetV206',slide
 
 
 <script> (function(){const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.9 · Hybrid Premium';})(); </script>
+
+<style id="smartContractsV21">
+#smartContractsV21Panel .scItem{padding:14px;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+#smartContractsV21Panel .scItem button{margin-top:8px}
+</style>
+<script id="smartContractsLogicV21">
+(function(){
+'use strict';
+const normalize=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/\s+/g,' ').trim();
+const day=d=>new Date(d).getTime()/86400000;
+function detect(tx,existing,now){
+const groups=new Map();
+for(const t of tx){if(!Number.isSafeInteger(t.amount)||t.amount>=0||t.category==='saving'||!Number.isFinite(day(t.date)))continue;const name=normalize(t.description);if(!name||/umbuchung|übertrag|wertpapier/.test(name))continue;const k=JSON.stringify([name,t.accountId||'main-account']);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t);}
+const out=[];
+for(const [k,items] of groups){items.sort((a,b)=>day(a.date)-day(b.date));const last=items.at(-1);const name=normalize(last.description);if(existing.some(x=>normalize(x.name)===name))continue;
+for(const interval of [1,3,12]){const target=365.2425/12*interval,tol=interval===1?5:interval===3?10:16;const need=interval===12?2:3;const tail=items.slice(-need);if(tail.length<need||day(now)-day(last.date)>target+tol||day(last.date)>day(now))continue;if(!tail.slice(1).every((t,i)=>Math.abs(day(t.date)-day(tail[i].date)-target)<=tol))continue;const amounts=tail.map(t=>-t.amount);if(Math.max(...amounts)>Math.min(...amounts)*1.3)continue;const d=new Date(last.date);const m=new Date(d.getFullYear(),d.getMonth()+interval,1,12);m.setDate(Math.min(d.getDate(),new Date(m.getFullYear(),m.getMonth()+1,0).getDate()));const date=[m.getFullYear(),String(m.getMonth()+1).padStart(2,'0'),String(m.getDate()).padStart(2,'0')].join('-');out.push({k,name:last.description,amount:-last.amount,interval,date,count:need,increase:amounts.at(-1)-amounts.at(-2)});break;}
+}
+return out;
+}
+function tests(){const t=(date,amount=-1000,description='Netflix',accountId='a')=>({date:date+'T12:00:00',amount,description,accountId,category:'fixed'});const monthly=[t('2026-09-01'),t('2026-10-01'),t('2026-11-01',-1100)];const now='2026-11-05';return [
+['Monatlich',detect(monthly,[],now)[0]?.interval===1],
+['Preiserhöhung',detect(monthly,[],now)[0]?.increase===100],
+['Vorhandener Vertrag',detect(monthly,[{name:'Netflix'}],now).length===0],
+['Einzelzahlung',detect(monthly.slice(0,1),[],now).length===0],
+['Unregelmäßig',detect([t('2026-09-01'),t('2026-09-03'),t('2026-11-01')],[],now).length===0],
+['Quartal',detect([t('2026-05-01'),t('2026-08-01'),t('2026-11-01')],[],now)[0]?.interval===3],
+['Jährlich',detect([t('2025-11-01'),t('2026-11-01')],[],now)[0]?.interval===12],
+['Getrennte Konten',detect([monthly[0],monthly[1],{...monthly[2],accountId:'b'}],[],now).length===0],
+['Veraltet',detect(monthly,[],'2027-03-01').length===0],
+['Einnahmen',detect(monthly.map(x=>({...x,amount:1000})),[],now).length===0]
+];}
+const panel=node('details','','setting card');panel.id='smartContractsV21Panel';panel.innerHTML='<summary>Smart Contracts · Vertragserkennung</summary><div class="settingbody"><p class="muted">Lokale Vorschläge aus wiederkehrenden Buchungen. Bitte prüfe jeden Vorschlag.</p><div id="scTotalsV21"></div><div id="scListV21"></div><button type="button" class="primary" id="scTestV21">Selbsttest starten</button><div id="scResultV21"></div></div>';$('fixedPanel').after(panel);
+function refresh(){const list=$('scListV21');list.replaceChildren();$('scTotalsV21').textContent='';if(!key){$('scResultV21').textContent='';return;}const existing=data.subscriptions||[];const annual=existing.reduce((n,x)=>n+(x.interval>0?x.amount*12/x.interval:0),0);$('scTotalsV21').textContent='Bestätigte Verträge: '+euro(Math.round(annual/12))+' / Monat · '+euro(Math.round(annual))+' / Jahr';const candidates=detect(data.transactions,existing,new Date());if(!candidates.length)list.append(node('p','Keine neuen eindeutigen Vorschläge.','muted'));for(const c of candidates){const card=node('div','','scItem');card.append(node('h2',c.name),node('p',euro(c.amount)+' · '+({1:'monatlich',3:'vierteljährlich',12:'jährlich'}[c.interval])),node('p','Voraussichtlich nächste Zahlung: '+c.date+' · '+c.count+' passende Buchungen','muted'));if(c.increase>0)card.append(node('p','Mögliche Preiserhöhung: '+euro(c.increase),'red'));if(candidates.some(x=>x!==c&&normalize(x.name)===normalize(c.name)))card.append(node('p','Möglicher Doppelvertrag auf mehreren Konten.','muted'));const b=node('button','Vertrag prüfen und übernehmen','primary');b.type='button';b.onclick=()=>{if(!key||busy)return;if((data.subscriptions||[]).some(x=>normalize(x.name)===normalize(c.name)))return;if(!confirm(c.name+' als geplanten Vertrag übernehmen?'))return;(data.subscriptions??=[]).push({id:crypto.randomUUID(),name:c.name,amount:c.amount,interval:c.interval,date:c.date,cancel:'',type:'contract'});save();};card.append(b);list.append(card);}}
+$('scTestV21').onclick=()=>{if(!key||busy)return;const results=tests();$('scResultV21').textContent=results.filter(x=>x[1]).length+'/'+results.length+' bestanden · '+results.map(x=>(x[1]?'✓ ':'✗ ')+x[0]).join(' · ');};
+const prev=render;render=function(){prev();refresh();};const more=$('hybridMoreV20');if(more){const b=node('button','Verträge & Abos · Smart Contracts','primary');b.type='button';b.onclick=()=>{if(!key||busy)return;openPage('settings');panel.open=true;panel.scrollIntoView({block:'start'});};more.append(b);}
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.1 · Smart Contracts';refresh();
+})();
+</script>
