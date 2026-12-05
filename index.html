@@ -707,6 +707,8 @@ async function prfKey(result){
   return crypto.subtle.importKey('raw',result,{
     name:'AES-GCM'}
   ,false,['encrypt','decrypt'])}
+function nativeSecurity(){return window.Capacitor?.isNativePlatform?.()&&window.Capacitor.getPlatform()==='ios'?window.Capacitor.Plugins.FinanceNativeSecurity:null;}
+async function removeNativeKey(){const p=nativeSecurity();if(p)await p.remove();}
 async function assertion(id,prfSalt){
   const a=await navigator.credentials.get({
     publicKey:{
@@ -733,6 +735,12 @@ $('faceForm').onsubmit=e=>{
 un64(r.salt));
     await read(verified,r);
     $('facePassword').value='';
+    const native=nativeSecurity();
+    if(native){
+      await native.enroll({key:b64(await crypto.subtle.exportKey('raw',verified)),salt:r.salt});
+      localStorage.setItem(faceVault,JSON.stringify({native:true,vaultSalt:r.salt}));
+      renderFace();alert('Native Biometrie eingerichtet. Bitte Entsperren testen.');return;
+    }
     if(!window.PublicKeyCredential||!navigator.credentials?.create||!navigator.credentials?.get)throw Error('Dieses Gerät oder dieser Browser unterstützt keine Passkeys. Bitte Passwort verwenden.');
     const prfSalt=b64(random(32));
     const c=await navigator.credentials.create({
@@ -778,8 +786,11 @@ verified));
 $('faceUnlock').onclick=()=>operation(async()=>{
   const f=JSON.parse(localStorage.getItem(faceVault)),r=record(localStorage.getItem(vault));
   if(f.vaultSalt!==r.salt)throw Error('Passkey passt nicht zur Sicherung.');
-  const wrapping=await assertion(f.id,f.prfSalt),raw=await unseal(wrapping,
-f),k=await crypto.subtle.importKey('raw',raw,{
+  const native=nativeSecurity();
+  let raw;
+  if(f.native){if(!native)throw Error('Native Biometrie nicht verfügbar');raw=un64((await native.unlock({salt:r.salt})).key);}
+  else{const wrapping=await assertion(f.id,f.prfSalt);raw=await unseal(wrapping,f);}
+  const k=await crypto.subtle.importKey('raw',raw,{
     name:'AES-GCM'}
   ,false,['encrypt','decrypt']);
   const d=await read(k,r);
@@ -798,9 +809,7 @@ function renderFace(){
   $('faceDisable').hidden=!enabled;
   $('faceForm').hidden=enabled}
 $('faceDisable').onclick=()=>{
-  if(!busy&&key&&confirm('Biometrie deaktivieren?')){
-    localStorage.removeItem(faceVault);
-    renderFace()}
+  if(!busy&&key&&confirm('Biometrie deaktivieren?')){operation(async()=>{await removeNativeKey();localStorage.removeItem(faceVault);renderFace();},e=>alert(e.message));}
   }
 ;
 $('manualLock').onclick=lockApp;
@@ -824,6 +833,7 @@ $('restoreForm').onsubmit=e=>{
     const raw=await $('backupFile').files[0].text(),r=record(raw),
 s=un64(r.salt),k=await derive($('backupPassword').value,s),d=await read(k,
 r);
+    await removeNativeKey();
     localStorage.setItem(vault,raw);
     localStorage.removeItem(faceVault);
     key=k;
@@ -839,6 +849,7 @@ r);
 $('reset').onclick=()=>{
   if(confirm('Alle Finanzdaten und Passwort löschen?'))operation(async()=>{
     await pending;
+    await removeNativeKey();
     localStorage.removeItem(faceVault);
     localStorage.removeItem(vault);
     localStorage.removeItem('finanzAppV1');
@@ -15451,10 +15462,10 @@ const prev=render;render=function(){prev();if(!key){manual=false;$('privacyResul
 
 <script id="biometryV251">
 (function(){
-const info=node('p','Je nach Gerät verwendet das Betriebssystem Face ID, Touch ID, Fingerabdruck oder den Gerätecode. Die App erhält keine biometrischen Rohdaten. Für die verschlüsselte Entsperrung muss der Passkey die PRF-Erweiterung unterstützen. Das Passwort bleibt immer verfügbar.','muted');$('faceStatus').after(info);
+const info=node('p','Je nach Gerät verwendet das Betriebssystem Face ID, Touch ID, Fingerabdruck oder den Gerätecode. Die App erhält keine biometrischen Rohdaten. Im Browser ist die PRF-Erweiterung erforderlich; unter iOS schützt der native Schlüsselbund den Tresorschlüssel. Das Passwort bleibt immer verfügbar.','muted');$('faceStatus').after(info);
 const status=node('p','','muted');info.after(status);
-if(!window.PublicKeyCredential||!navigator.credentials?.get){status.textContent='Passkeys sind in diesem Browser nicht verfügbar.';}else if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable==='function'){PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{status.textContent=ok?'Geräteauthentifizierung verfügbar. PRF-Unterstützung wird bei der Einrichtung geprüft.':'Keine lokale Geräteauthentifizierung erkannt. Passwort verwenden.';}).catch(()=>{status.textContent='Geräteunterstützung konnte nicht geprüft werden.';});}
-const v=$('premiumVersionV8');if(v)v.textContent='Version 2.5.1 · Privacy & Biometrie';
+if(nativeSecurity()){nativeSecurity().status().then(r=>{status.textContent=r.available?r.type+' verfügbar · nativer Schlüsselbund':'Biometrie nicht verfügbar. Passwort verwenden.';}).catch(()=>{status.textContent='Native Biometrie konnte nicht geprüft werden.';});}else if(!window.PublicKeyCredential||!navigator.credentials?.get){status.textContent='Passkeys sind in diesem Browser nicht verfügbar.';}else if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable==='function'){PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{status.textContent=ok?'Geräteauthentifizierung verfügbar. PRF-Unterstützung wird bei der Einrichtung geprüft.':'Keine lokale Geräteauthentifizierung erkannt. Passwort verwenden.';}).catch(()=>{status.textContent='Geräteunterstützung konnte nicht geprüft werden.';});}
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.0.2 · Native Security';
 })();
 </script>
 </body>
