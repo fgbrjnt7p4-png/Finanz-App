@@ -14979,3 +14979,30 @@ const version=$('premiumVersionV8');if(version)version.textContent='Version 1.3 
 document.querySelectorAll('#settings p').forEach(p=>{if(/Version 1\.2/.test(p.textContent))p.textContent=p.textContent.replace(/Version 1\.2(?: · Smart Banking)?/,'Version 1.3 · Premium Experience · 1/3');});
 })();
 </script>
+
+<style id="premiumInteractionV13">
+#proWidgetListV13 .row button{min-width:44px;padding:8px;margin-left:4px}
+#proTimeChartV13{width:100%;height:auto;display:block;margin:16px 0}
+#proTimeResultV13{white-space:pre-wrap;line-height:1.6}
+#proTimeChartV13 rect{cursor:pointer;transition:opacity .15s}
+#proTimeChartV13 rect[aria-pressed=true]{stroke:var(--fg);stroke-width:2}
+@media(prefers-reduced-motion:reduce){#proTimeChartV13 rect{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+if($('proWidgetsV13'))return;
+const home=$('home'),widgets=[['aiHomeCardV10','Finanz AI'],['smartFinanceCardV11','Finanzcheck'],['bankHomeV12','Smart Banking'],['accountSummaryV9','Konten'],['premiumBudgetCard','Budget'],['premiumActivityCard','Aktivitäten'],['achievementHomeV9','Meilensteine']];
+const panel=node('details','','card setting');panel.id='proWidgetsV13';panel.innerHTML='<summary>Dashboard-Reihenfolge</summary><div class="settingbody"><p class="muted">Ordne deine zusätzlichen Dashboard-Karten mit den Pfeilen an.</p><div id="proWidgetListV13"></div></div>';$('dashboardPanel').after(panel);
+const anchor=node('div','','');home.append(anchor);
+function arrange(){const ids=widgets.map(w=>w[0]).filter(id=>$(id)&&$(id).parentNode===home);const saved=Array.isArray(data.proWidgetOrder)?data.proWidgetOrder:[];const order=[...new Set([...saved.filter(id=>ids.includes(id)),...ids])];const list=$('proWidgetListV13');list.replaceChildren();if(saved.length)order.forEach(id=>anchor.before($(id)));order.forEach((id,i)=>{const r=node('div','','row');r.append(node('span',widgets.find(w=>w[0]===id)[1]));const controls=node('div','','');[-1,1].forEach(delta=>{const b=node('button',delta<0?'↑':'↓');b.type='button';b.disabled=i+delta<0||i+delta>=order.length;b.setAttribute('aria-label',delta<0?'Nach oben':'Nach unten');b.onclick=()=>{if(!key||busy)return;const next=order.slice();[next[i],next[i+delta]]=[next[i+delta],next[i]];data.proWidgetOrder=next;save();};controls.append(b);});r.append(controls);list.append(r);});}
+const reset=node('button','Standardreihenfolge der Zusatzkarten','primary');reset.type='button';reset.onclick=()=>{if(!key||busy)return;data.proWidgetOrder=widgets.map(w=>w[0]);save();};panel.querySelector('.settingbody').append(reset);
+const time=node('div','','card');time.innerHTML='<h2>Finanz-Zeitmaschine</h2><p class="muted">Nettozuflüsse der letzten 12 Monate. Tippe auf einen Balken oder wähle einen Monat.</p><svg id="proTimeChartV13" viewBox="0 0 320 144" role="group" aria-label="Monatliche Nettozuflüsse"></svg><label for="proTimeMonthV13">Monat erkunden</label><select id="proTimeMonthV13"></select><p id="proTimeResultV13"></p>';$('analysis').append(time);
+let current=[];
+function detail(){if(!key)return;const i=Number($('proTimeMonthV13').value),m=current[i];if(!m)return;$('proTimeResultV13').textContent=m.label+'\nBuchungen: '+m.count+'\nEinnahmen: '+euro(m.income)+'\nAbflüsse inkl. Sparbuchungen: '+euro(m.out)+'\nNettozufluss: '+euro(m.net)+'\nInterne Umbuchungen sind nicht enthalten.';$('proTimeChartV13').querySelectorAll('rect').forEach((r,j)=>r.setAttribute('aria-pressed',String(i===j)));}
+$('proTimeMonthV13').onchange=detail;
+function chart(){const now=new Date();current=Array.from({length:12},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-11+i,1);const tx=data.transactions.filter(t=>{const x=new Date(t.date);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth();});const income=tx.filter(t=>t.category==='income').reduce((a,t)=>a+t.amount,0),out=tx.filter(t=>t.category!=='income').reduce((a,t)=>a+t.amount,0);return {label:d.toLocaleDateString('de-DE',{month:'short',year:'numeric'}),month:d.getMonth()+1,count:tx.length,income,out,net:income-out};});const sel=$('proTimeMonthV13'),old=sel.value,svg=$('proTimeChartV13');sel.replaceChildren();svg.replaceChildren();const ns='http://www.w3.org/2000/svg',max=Math.max(1,...current.map(m=>Math.abs(m.net)));const line=document.createElementNS(ns,'line');Object.entries({x1:0,x2:320,y1:65,y2:65,stroke:'var(--line)'}).forEach(([k,v])=>line.setAttribute(k,v));svg.append(line);current.forEach((m,i)=>{const opt=node('option',m.label);opt.value=i;sel.append(opt);const rect=document.createElementNS(ns,'rect'),h=Math.max(2,Math.abs(m.net)/max*52);Object.entries({x:8+i*26,y:m.net>=0?65-h:65,width:18,height:h,rx:4,fill:m.net===0?'var(--muted)':m.net>0?'var(--positive)':'var(--negative)',tabindex:0,role:'button','aria-label':m.label+' '+euro(m.net)}).forEach(([k,v])=>rect.setAttribute(k,v));const choose=()=>{sel.value=i;detail();};rect.addEventListener('click',choose);rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});svg.append(rect);const label=document.createElementNS(ns,'text');label.setAttribute('x',17+i*26);label.setAttribute('y',140);label.setAttribute('text-anchor','middle');label.setAttribute('font-size','9');label.setAttribute('fill','var(--muted)');label.textContent=m.month;svg.append(label);});sel.value=old!==''?old:'11';detail();}
+const previous=render;render=function(){previous();if(!key){current=[];['proWidgetListV13','proTimeChartV13','proTimeMonthV13','proTimeResultV13'].forEach(id=>$(id).replaceChildren());return;}arrange();chart();};
+const version=$('premiumVersionV8');if(version)version.textContent='Version 1.3 · Premium Experience · 2/3';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Premium Experience · 1/3'))p.textContent=p.textContent.replace('Premium Experience · 1/3','Premium Experience · 2/3');});render();
+})();
+</script>
