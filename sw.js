@@ -1,5 +1,7 @@
 
-const CACHE = 'finanz-app-v09-final';
+
+const CACHE = 'finanz-app-v10-private-ai';
+
 
 const FILES = [
   './index.html',
