@@ -15048,3 +15048,32 @@ const previous=render;render=function(){previous();refresh();if(!key)$('security
 const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 · Professional Edition · 1/4';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Version 1.3 · Premium Experience'))p.textContent=p.textContent.replace('Version 1.3 · Premium Experience','Version 1.4 · Professional Edition · 1/4');});refresh();
 })();
 </script>
+
+<style id="performanceExperienceV14">
+@supports(content-visibility:auto){
+#home>.card:not(.balance),#analysis>.card,#savings>.card,#settings>details{content-visibility:auto;contain-intrinsic-size:auto 180px}
+#history>.row{content-visibility:auto;contain-intrinsic-size:auto 76px}
+}
+#app input,#app select,#app textarea{font-size:16px;max-width:100%;min-width:0}
+#app .row>span{min-width:0;overflow-wrap:anywhere}
+#app .row>strong{flex-shrink:0;font-variant-numeric:tabular-nums}
+#app button{touch-action:manipulation}
+#app svg{max-width:100%}
+@media(min-width:768px){#app{width:100%;max-width:900px;margin-inline:auto}#app>header{gap:20px}}
+@media(max-width:390px){#app .card{padding:14px}#app #premiumQuickActions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#app *,#nav *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+html[data-pro-motion="off"] #app *,html[data-pro-motion="off"] #nav *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+</style>
+<script>
+(function(){
+'use strict';
+if($('performancePanelV14'))return;
+const panel=node('details','','setting card');panel.id='performancePanelV14';panel.innerHTML='<summary>Darstellung & Leistung</summary><div class="settingbody"><label><input type="checkbox" id="proMotionV14"> Animationen reduzieren</label><p class="muted">Die Einstellung gilt zusätzlich zur Bewegungseinstellung deines Geräts.</p><button type="button" id="proMeasureV14">Darstellungszeit messen</button><p id="proMeasureResultV14" role="status"></p><p class="muted">Misst die synchrone Aktualisierung der Oberfläche, nicht die gesamte Ladezeit oder Verschlüsselung.</p></div>';$('securityPanelV14').after(panel);
+const motion=$('proMotionV14');try{motion.checked=localStorage.getItem('finanzAppReducedMotionV14')==='1';}catch(e){}
+function apply(){document.documentElement.dataset.proMotion=motion.checked?'off':'system';}
+motion.onchange=()=>{apply();try{localStorage.setItem('finanzAppReducedMotionV14',motion.checked?'1':'0');}catch(e){$('proMeasureResultV14').textContent='Darstellungseinstellung konnte nicht dauerhaft gespeichert werden.';}};apply();
+$('proMeasureV14').onclick=()=>{if(!key||busy)return;try{const start=performance.now();render();const elapsed=performance.now()-start;$('proMeasureResultV14').textContent='Oberflächen-Aktualisierung: '+elapsed.toFixed(1)+' ms. Einzelmessung; abhängig von Gerät und Datenmenge.';}catch(e){$('proMeasureResultV14').textContent='Messung nicht möglich.';}};
+const previous=render;render=function(){previous();if(!key)$('proMeasureResultV14').textContent='';};
+const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 · Professional Edition · 2/4';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.includes('Professional Edition · 1/4'))p.textContent=p.textContent.replace('Professional Edition · 1/4','Professional Edition · 2/4');});
+})();
+</script>
