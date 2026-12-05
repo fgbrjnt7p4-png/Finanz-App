@@ -1,0 +1,13 @@
+{
+  "appId": "app.meinefinanzen.local",
+  "appName": "Meine Finanzen",
+  "webDir": "www",
+  "server": {
+    "hostname": "localhost",
+    "iosScheme": "capacitor"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false
+  }
+}
