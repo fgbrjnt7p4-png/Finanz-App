@@ -1,6 +1,6 @@
 
 
-const CACHE = 'finanz-app-v24-quality';
+const CACHE = 'finanz-app-v25-privacy';
 
 
 const FILES = [
