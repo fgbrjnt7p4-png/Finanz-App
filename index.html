@@ -15306,78 +15306,6 @@ render();
 })();
 </script>
 
-<style id="cleanDashboardV201">
-#home{display:none}#home.active{display:flex;flex-direction:column;gap:10px}
-#home> *{min-width:0;margin-block:0!important}
-#home>.premiumHero,#home>.balance{order:0}
-#home>.grid{order:1;gap:8px}
-#home>.grid>.card{margin:0;padding:13px!important}
-#home #premiumBudgetCard{order:2}
-#home #accountSummaryV9{order:3}
-#home #premiumActivityCard{order:4}
-#home #cleanActionsV201{order:5;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#home #cleanActionsV201 button{margin:0;padding:10px;font-size:13px}
-#home #cleanToggleV201{order:6;background:var(--surface);color:var(--fg);border:1px solid var(--line);width:100%;text-align:left;padding:14px}
-#home #cleanToggleV201:after{content:'＋';float:right}
-#home #cleanToggleV201[aria-expanded=true]:after{content:'−'}
-#home>.cleanExtraV201{order:7}
-#home:not(.cleanExpandedV201)>.cleanExtraV201{display:none!important}
-#home #premiumQuickActions{margin:8px 0!important}
-#home #proGreetingV13{order:-1}
-#home #proGreetingV13 h2{font-size:20px;margin:0}
-#home #proGreetingV13 small{font-size:12px}
-#home #premiumBudgetRemaining{font-size:27px;margin:6px 0 10px}
-#home .premiumSectionHeader{margin-bottom:10px}
-#home #premiumActivityList>*:nth-child(n+4){display:none}
-#home .premiumHero{min-height:0;padding:20px!important}
-#home .premiumHero #balance{margin:8px 0 12px}
-</style>
-<script id="cleanDashboardLogicV201">
-(function(){
-'use strict';
-const home=$('home');if($('cleanToggleV201'))return;
-const actions=node('div');actions.id='cleanActionsV201';
-function action(label,fn){const b=node('button',label,'primary');b.type='button';b.onclick=()=>{if(key&&!busy)fn();};actions.append(b);}
-action('+ Buchung',()=>openPage('transactions'));
-action('Importieren',()=>{openPage('settings');$('pdfPanelV15').open=true;$('pdfPanelV15').scrollIntoView({block:'start'});});
-const toggle=node('button','Weitere Finanzdetails');toggle.id='cleanToggleV201';toggle.type='button';toggle.setAttribute('aria-expanded','false');
-home.append(actions,toggle);
-const core=new Set(['proGreetingV13','premiumBudgetCard','accountSummaryV9','premiumActivityCard','cleanActionsV201','cleanToggleV201']);
-function classify(){Array.from(home.children).forEach(el=>{const keep=core.has(el.id)||el.classList.contains('premiumHero')||el.classList.contains('balance')||el.classList.contains('grid');el.classList.toggle('cleanExtraV201',!keep);});}
-function expand(on){home.classList.toggle('cleanExpandedV201',on);toggle.setAttribute('aria-expanded',String(on));toggle.textContent=on?'Finanzdetails einklappen':'Weitere Finanzdetails';}
-toggle.onclick=()=>expand(!home.classList.contains('cleanExpandedV201'));
-const prev=render;render=function(){prev();classify();if(!key)expand(false);};
-classify();const version=$('premiumVersionV8');if(version)version.textContent='Version 2.0.1 · Hybrid Premium';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.trim()==='Version 2.0 · Hybrid Premium')p.textContent='Version 2.0.1 · Hybrid Premium';});
-})();
-</script>
-
-<style id="calmDashboardV202">
-#home.active{gap:12px}
-#home:not(.cleanExpandedV201)>#proGreetingV13,#home:not(.cleanExpandedV201)>#premiumActivityCard,#home:not(.cleanExpandedV201)>#cleanActionsV201,#home:not(.cleanExpandedV201)>#accountSummaryV9{display:none!important}
-#home:not(.cleanExpandedV201) #premiumBalanceChart,#home:not(.cleanExpandedV201) .premiumHero .row,#home:not(.cleanExpandedV201) #homeAdvice{display:none!important}
-#home:not(.cleanExpandedV201)>.grid>.card:has(#saving),#home:not(.cleanExpandedV201)>.grid>.card:has(#daily){display:none!important}
-#home:not(.cleanExpandedV201)>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#home:not(.cleanExpandedV201) #premiumBudgetCard .premiumBudgetRow,#home:not(.cleanExpandedV201) #premiumBudgetStatus{display:none!important}
-#home #premiumBudgetCard{margin-top:0!important}
-#home #calmAccountsV202{order:3;background:var(--surface);color:var(--fg);border:1px solid var(--line);text-align:left;padding:14px 16px}
-#home #calmAccountsV202:after{content:'›';float:right}
-#home.cleanExpandedV201 #calmAccountsV202{display:none}
-#home #cleanToggleV201{order:4}
-#home.cleanExpandedV201 #cleanToggleV201{order:6}
-#home:not(.cleanExpandedV201) .premiumHero{padding:24px!important}
-#home:not(.cleanExpandedV201) #balance{margin:12px 0 4px}
-</style>
-<script id="calmDashboardLogicV202">
-(function(){
-'use strict';
-const home=$('home'),toggle=$('cleanToggleV201');if(!home||!toggle||$('calmAccountsV202'))return;
-const b=node('button','Konten ansehen');b.id='calmAccountsV202';b.type='button';b.onclick=()=>{if(key&&!busy)openPage('accountPageV9');};toggle.before(b);
-const prev=render;render=function(){prev();b.classList.remove('cleanExtraV201');};b.classList.remove('cleanExtraV201');
-const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.2 · Hybrid Premium';document.querySelectorAll('#settings p').forEach(p=>{if(p.textContent.trim()==='Version 2.0.1 · Hybrid Premium')p.textContent='Version 2.0.2 · Hybrid Premium';});
-})();
-</script>
-
-
 <style id="bottomNavigationV205">
 #nav{position:fixed!important;inset:auto 0 0!important;transform:none!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;display:flex;align-items:center;justify-content:space-around;gap:0;min-height:0;height:calc(54px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px)!important;border-radius:16px 16px 0 0;border:0;border-top:1px solid var(--line);background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
 #nav button{height:48px;min-height:48px;max-height:48px;margin:0!important;padding:0!important;gap:3px}
@@ -15402,4 +15330,4 @@ slider.oninput=()=>{apply();try{localStorage.setItem('finanzNavOffsetV206',slide
 </script>
 
 
-<script> (function(){const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.8 · Hybrid Premium';})(); </script>
+<script> (function(){const v=$('premiumVersionV8');if(v)v.textContent='Version 2.0.9 · Hybrid Premium';})(); </script>
