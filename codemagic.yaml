@@ -17,8 +17,9 @@ workflows:
         script: |
           npx cap add ios
           npx cap sync ios
+          /usr/libexec/PlistBuddy -c 'Add :NSFaceIDUsageDescription string Finanztresor sicher entsperren' ios/App/App/Info.plist
       - name: Compile unsigned iOS application
         script: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath build build
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath build build
     artifacts:
       - build/Build/Products/**/*.app
