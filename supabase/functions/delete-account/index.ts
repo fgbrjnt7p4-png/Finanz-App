@@ -46,9 +46,16 @@ Deno.serve(async (req) => {
         const assurance=await fresh.auth.mfa.getAuthenticatorAssuranceLevel();
         if(assurance.error||assurance.data.currentLevel!=="aal2")return reply(403,{error:"mfa_failed"});
       }
-      // Additional release gate: cascade checks and integration tests
-      // must be implemented before destructive operations are enabled.
-      return reply(503,{error:"deletion_safety_gate_pending"});
+      const cascade=await admin.rpc("deletion_cascade_ready");
+      if(cascade.error||cascade.data!==true)return reply(503,{error:"cascade_not_verified"});
+      // Independent destructive-operation gate. Keep unset until staging acceptance.
+      if(Deno.env.get("ENABLE_DESTRUCTIVE_ACCOUNT_DELETE")!=="true")return reply(503,{error:"deletion_safety_gate_pending"});
+      const id=data.user.id;
+      const deleted=await admin.auth.admin.deleteUser(id,false);
+      if(deleted.error)return reply(503,{error:"deletion_not_confirmed"});
+      const remaining=await admin.from("finance_backups").select("user_id",{count:"exact",head:true}).eq("user_id",id);
+      if(remaining.error||remaining.count!==0)return reply(503,{error:"deletion_verification_pending"});
+      return reply(200,{deleted:true});
     } finally {await fresh.auth.signOut({scope:"local"}).catch(()=>{});}
   } catch {return reply(400,{error:"request_failed"});}
 });
