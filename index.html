@@ -15625,7 +15625,7 @@ for(const input of [email,password])if(input&&input.previousElementSibling?.tagN
 const panels=Array.from(settings.children).filter(x=>x.tagName==='DETAILS'&&!x.hidden);const search=node('input','');search.id='settingsSearchV30';search.type='search';search.placeholder='Einstellungen suchen';search.setAttribute('aria-label','Einstellungen suchen');settings.querySelector('h2').after(search);
 for(const p of Array.from(settings.children))if(p.tagName==='P'&&/^(PERSONALISIERUNG|FINANZEN|SICHERHEIT & DATEN)$/.test(p.textContent.trim()))p.hidden=true;
 const sections=[];for(const [name,rx] of groups){const matching=panels.filter(p=>!p.dataset.settingsGrouped&&rx.test(p.querySelector('summary')?.textContent||''));if(!matching.length)continue;const heading=node('h3',name,'settingsGroupV30');settings.append(heading);for(const p of matching){p.dataset.settingsGrouped='1';settings.append(p);}sections.push({heading,matching});}
-search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('de');for(const {heading,matching} of sections){for(const p of matching)p.hidden=!!q&&!p.textContent.toLocaleLowerCase('de').includes(q);heading.hidden=matching.every(p=>p.hidden);}};
+search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('de');for(const {heading,matching} of sections){for(const p of matching)p.hidden=!!q&&!p.textContent.toLocaleLowerCase('de').includes(q);heading.hidden=matching.every(p=>p.hidden);}const premium=$('premiumOfferV32');if(premium)premium.hidden=!!q&&!premium.textContent.toLocaleLowerCase('de').includes(q);};const previousOpen=openPage;openPage=function(page,...args){if(page==='settings'){search.value='';search.oninput();}return previousOpen.call(this,page,...args);};
 })();
 </script>
 <script id="premiumPreviewV32">
@@ -15641,7 +15641,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.1-dev · Premium-Vorschau';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.2-dev · Release-Vorbereitung';
 })();
 </script>
 </body>
