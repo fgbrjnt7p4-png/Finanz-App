@@ -15630,5 +15630,13 @@ const sections=[];for(const [name,rx] of groups){const matching=panels.filter(p=
 search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('de');for(const {heading,matching} of sections){for(const p of matching)p.hidden=!!q&&!p.textContent.toLocaleLowerCase('de').includes(q);heading.hidden=matching.every(p=>p.hidden);}};
 })();
 </script>
+<script id="premiumPreviewV32">
+(function(){
+const panel=node('details','','setting card');panel.id='premiumOfferV32';
+panel.innerHTML='<summary>Premium · Vorschau</summary><div class="settingbody"><h2>Meine Finanzen Premium</h2><p class="muted">Geplantes Angebot – noch nicht buchbar.</p><div class="amount">4,99 € <small>/ Monat</small></div><p>Geplant: erweiterte Finanzsimulationen, detaillierte Analysen und intelligente Import- und Automatisierungsfunktionen.</p><p>Grundfunktionen, individuelle Farben, Verschlüsselung, Face ID und Datenschutz bleiben kostenlos.</p><button type="button" class="primary" disabled>Noch nicht verfügbar</button><p class="muted">Es wird kein Kauf ausgelöst. Bestehende Funktionen bleiben in dieser Entwicklungsversion verfügbar.</p></div>';
+const settings=$('settings');const headings=Array.from(settings.querySelectorAll('.settingsGroupV30'));const last=headings.find(h=>h.textContent==='App & Hilfe');if(last)last.after(panel);else settings.append(panel);
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vorbereitung';
+})();
+</script>
 </body>
 </html>
