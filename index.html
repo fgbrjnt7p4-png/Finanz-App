@@ -15468,7 +15468,7 @@ let selected=false,account=null,working=false,signupMode=false;
 const rememberedKey='finanzRememberedAccountV261';
 const lock=$('lock'),card=node('div','','card');
 card.id='accountAuthV26Panel';
-card.innerHTML='<h2>Meine Finanzen · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten werden nicht hochgeladen. Bei einem neuen Online-Tresor wird dein Kontopasswort auch zur lokalen Verschlüsselung verwendet.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required maxlength="128"><label><input id="authRememberV261" type="checkbox" checked> Konto auf diesem Gerät merken</label><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
+card.innerHTML='<h2>Meine Finanzen · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten bleiben lokal, außer du aktivierst eine verschlüsselte Cloud-Sicherung. Bei einem neuen Online-Tresor wird dein Kontopasswort auch zur lokalen Verschlüsselung verwendet.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required maxlength="128"><label><input id="authRememberV261" type="checkbox" checked> Konto auf diesem Gerät merken</label><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
 lock.insertBefore(card,lock.children[1]);
 const localCard=$('unlockForm').closest('.card'),status=$('authStatusV26'),form=$('authFormV26');
 const pw=$('authPasswordV26'),signupButton=$('authSignupV26'),submitButton=form.querySelector('button[type=submit]');
@@ -15562,6 +15562,36 @@ const privacy=$('privacyPanelV25');if(privacy)privacy.append(node('p','Bei Onlin
 const v=$('premiumVersionV8');if(v)v.textContent='Version 2.9-dev · Release-Vorbereitung';
 display();
 if(!recovery&&!fragment.has('access_token')&&!fragment.has('error')&&!fragment.has('error_code')){try{const remembered=JSON.parse(localStorage.getItem(rememberedKey)||'null');if(remembered&&typeof remembered.email==='string'&&localStorage.getItem(names(remembered.id)[0]))choose({id:remembered.id,email:remembered.email,token:null}).then(()=>{if(!document.hidden)offerBiometry();}).catch(()=>{});}catch(e){}}
+})();
+</script>
+<style id="releaseDesignV30">
+#app,#lock{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#lock{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:32px}
+#app :is(.amount,.metric,strong),#balance{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app :is(input,select,textarea),#lock :is(input,select,textarea),dialog input{font-size:16px}
+:where(button,input,select,textarea,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#accountAuthV26Panel button,#lock button,#app .setting summary{min-height:44px}
+#accountAuthV26Panel input[type=checkbox]{width:auto;accent-color:var(--accent)}
+#accountAuthV26Panel button[type=button]{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+#cloudConnectV28,#cloudBackupV28,#cloudRestoreV28,#securityCheckV29,#revokeOthersV29,#exportReadableV29,#forgetOnlineV29,#deleteAccountV29{min-height:44px;width:100%;margin:6px 0}
+#securitySummaryV29,#securityOnlineV29,#cloudStatusV28,#dataStatusV29{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#deleteAccountV29{background:#713737;color:white}
+dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog button{min-height:44px;width:100%;margin-top:8px}
+#nav{bottom:0!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+#nav button{min-height:44px}
+#app{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+@media(min-width:768px){#app{max-width:980px;padding-inline:32px}#nav{max-width:980px;margin-inline:auto;border-radius:20px 20px 0 0}#app>header h1{font-size:34px}}
+@media(max-width:360px){#app .grid{gap:8px}#app .grid .card{padding:12px}#app .metric{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script id="releaseDesignSetupV30">
+(function(){
+const slider=document.getElementById('navOffsetV206');if(slider){const panel=slider.closest('details');if(panel)panel.hidden=true;}
+const version=document.getElementById('premiumVersionV8');if(version)version.textContent='Version 3.0-dev · Release-Vorbereitung';
+const email=document.getElementById('authEmailV26'),password=document.getElementById('authPasswordV26');
+for(const input of [email,password])if(input&&input.previousElementSibling?.tagName==='LABEL')input.previousElementSibling.htmlFor=input.id;
 })();
 </script>
 </body>
