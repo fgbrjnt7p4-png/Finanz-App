@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src https://kpkepjctfhwcwaadpbom.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; media-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -557,8 +557,8 @@ color:#fff}
 </nav>
 <script>
 'use strict';
-const $=id=>document.getElementById(id),vault='finanzAppEncryptedV4',
-faceVault='finanzAppFaceIDV5',enc=new TextEncoder(),dec=new TextDecoder(),
+let vault='finanzAppEncryptedV4',faceVault='finanzAppFaceIDV5';
+const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder(),
 random=n=>crypto.getRandomValues(new Uint8Array(n)),b64=b=>btoa(Array.from(new Uint8Array(b),
 x=>String.fromCharCode(x)).join('')),un64=s=>Uint8Array.from(atob(s),
 x=>x.charCodeAt(0)),euro=n=>(n/100).toLocaleString('de-DE',{
@@ -607,9 +607,9 @@ function restart(){
   if(key&&!busy)timer=setTimeout(lockApp,300000)}
 function save(){
   if(!key||busy)return;
-  const k=key,s=salt,snapshot=JSON.stringify(data);
+  const k=key,s=salt,snapshot=JSON.stringify(data),targetVault=vault;
   pending=pending.then(async()=>{
-    localStorage.setItem(vault,await write(k,s,snapshot));
+    localStorage.setItem(targetVault,await write(k,s,snapshot));
     failed=false;
     $('status').hidden=true}
   ).catch(()=>{
@@ -841,7 +841,7 @@ $('reset').onclick=()=>{
     await pending;
     localStorage.removeItem(faceVault);
     localStorage.removeItem(vault);
-    localStorage.removeItem('finanzAppV1');
+    if(vault==='finanzAppEncryptedV4')localStorage.removeItem('finanzAppV1');
     for(const name of ['finanzAppAppearanceV6','finanzAppReducedMotionV14','finanzNavOffsetV206'])localStorage.removeItem(name);
     failed=false;
     showLock()}
@@ -15443,7 +15443,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cover(true
 window.addEventListener('pagehide',()=>cover(true));window.addEventListener('pageshow',()=>{if(!manual&&!document.hidden)cover(false);});
 $('privacyDeleteV25').onclick=()=>{if(!key||busy)return;$('reset').click();};
 const more=$('hybridMoreV20')||$('settings');const shortcut=node('button','Datenschutz & Sicherheit','primary');shortcut.type='button';shortcut.onclick=()=>{if(!key||busy)return;openPage('settings');panel.open=true;panel.scrollIntoView({block:'start'});};more.append(shortcut);
-$('privacyTestV25').onclick=async()=>{if(!key||busy)return;const active=key,out=$('privacyResultV25');out.textContent='Prüfung läuft …';const results=[];const check=(n,v)=>results.push([n,!!v]);try{const policy=document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;check('Netzwerkregel',policy.includes("connect-src 'none'"));check('Formularschutz',policy.includes("form-action 'none'"));check('Objektschutz',policy.includes("object-src 'none'"));check('Sicherer Kontext',isSecureContext);const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const sample=new TextEncoder().encode('privacy-test');const a=await seal(k,sample),b=await seal(k,sample);check('Zufällige IVs',a.iv!==b.iv);check('Verschlüsselung und Entschlüsselung',new TextDecoder().decode(await unseal(k,a))==='privacy-test');const wrong=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);let rejected=false;try{await unseal(wrong,a);}catch(e){rejected=true;}check('Falscher Schlüssel abgelehnt',rejected);const bytes=un64(a.content);bytes[0]^=1;rejected=false;try{await unseal(k,{...a,content:b64(bytes)});}catch(e){rejected=true;}check('Manipulation erkannt',rejected);await pending;if(key!==active)return;const raw=localStorage.getItem(vault);check('Tresor lesbar',!!(raw&&await read(active,record(raw))));}catch(e){check('Prüfung ohne Ausnahme',false);}if(key!==active)return;out.replaceChildren(node('strong',results.filter(x=>x[1]).length+'/'+results.length+' bestanden'));for(const [n,ok] of results)out.append(node('p',(ok?'✓ ':'✗ ')+n));};
+$('privacyTestV25').onclick=async()=>{if(!key||busy)return;const active=key,out=$('privacyResultV25');out.textContent='Prüfung läuft …';const results=[];const check=(n,v)=>results.push([n,!!v]);try{const policy=document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;check('Netzwerkregel',policy.includes("connect-src https://kpkepjctfhwcwaadpbom.supabase.co;"));check('Formularschutz',policy.includes("form-action 'none'"));check('Objektschutz',policy.includes("object-src 'none'"));check('Sicherer Kontext',isSecureContext);const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const sample=new TextEncoder().encode('privacy-test');const a=await seal(k,sample),b=await seal(k,sample);check('Zufällige IVs',a.iv!==b.iv);check('Verschlüsselung und Entschlüsselung',new TextDecoder().decode(await unseal(k,a))==='privacy-test');const wrong=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);let rejected=false;try{await unseal(wrong,a);}catch(e){rejected=true;}check('Falscher Schlüssel abgelehnt',rejected);const bytes=un64(a.content);bytes[0]^=1;rejected=false;try{await unseal(k,{...a,content:b64(bytes)});}catch(e){rejected=true;}check('Manipulation erkannt',rejected);await pending;if(key!==active)return;const raw=localStorage.getItem(vault);check('Tresor lesbar',!!(raw&&await read(active,record(raw))));}catch(e){check('Prüfung ohne Ausnahme',false);}if(key!==active)return;out.replaceChildren(node('strong',results.filter(x=>x[1]).length+'/'+results.length+' bestanden'));for(const [n,ok] of results)out.append(node('p',(ok?'✓ ':'✗ ')+n));};
 const prev=render;render=function(){prev();if(!key){manual=false;$('privacyResultV25').replaceChildren();if(!document.hidden)cover(false);}};const v=$('premiumVersionV8');if(v)v.textContent='Version 2.5 · Privacy & Security';
 })();
 </script>
@@ -15455,6 +15455,34 @@ const info=node('p','Je nach Gerät verwendet das Betriebssystem Face ID, Touch 
 const status=node('p','','muted');info.after(status);
 if(!window.PublicKeyCredential||!navigator.credentials?.get){status.textContent='Passkeys sind in diesem Browser nicht verfügbar.';}else if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable==='function'){PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{status.textContent=ok?'Geräteauthentifizierung verfügbar. PRF-Unterstützung wird bei der Einrichtung geprüft.':'Keine lokale Geräteauthentifizierung erkannt. Passwort verwenden.';}).catch(()=>{status.textContent='Geräteunterstützung konnte nicht geprüft werden.';});}
 const v=$('premiumVersionV8');if(v)v.textContent='Version 2.5.1 · Privacy & Biometrie';
+})();
+</script>
+<script id="accountAuthV26">
+(function(){
+'use strict';
+const base="https://kpkepjctfhwcwaadpbom.supabase.co",pub='sb_publishable_Z7wPI0WVEw1TE5g23uzXRg_U2mlQo8L';
+let selected=false,account=null,working=false;
+const lock=$('lock'),card=node('div','','card');
+card.id='accountAuthV26Panel';
+card.innerHTML='<h2>Meine Finanzen · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten werden nicht hochgeladen.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required minlength="12" maxlength="128"><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
+lock.insertBefore(card,lock.children[1]);
+const localCard=$('unlockForm').closest('.card'),status=$('authStatusV26'),form=$('authFormV26');
+const back=node('button','Konto wechseln','primary');back.type='button';localCard.append(back);
+const info=node('p','','muted');localCard.prepend(info);
+function names(id){if(id===null)return ['finanzAppEncryptedV4','finanzAppFaceIDV5'];if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw Error('Ungültiges Konto');return ['finanzAppEncryptedV4:'+id,'finanzAppFaceIDV5:'+id];}
+function display(){card.hidden=selected;localCard.hidden=!selected;info.textContent=account?'Online-Konto: '+account.email+' · separates lokales Tresorpasswort':'Lokaler Tresor · ohne Online-Konto';}
+async function request(path,body,token){const res=await fetch(base+'/auth/v1/'+path,{method:'POST',headers:{apikey:pub,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});let result={};try{result=await res.json()}catch(e){}if(!res.ok)throw Error('Anmeldung oder Registrierung fehlgeschlagen. Prüfe deine Angaben, E-Mail-Bestätigung und Verbindung.');return result;}
+async function choose(user){if(busy||key)throw Error('Bitte zuerst sperren.');await pending;if(busy||key)throw Error('Bitte zuerst sperren.');const n=names(user?user.id:null);vault=n[0];faceVault=n[1];account=user;selected=true;showLock();display();}
+async function auth(signup){if(working||selected||busy||!form.reportValidity())return;working=true;form.querySelectorAll('button,input').forEach(e=>e.disabled=true);$('authLocalV26').disabled=true;status.textContent='Bitte warten …';try{const email=$('authEmailV26').value.trim(),password=$('authPasswordV26').value;const result=await request(signup?'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'token?grant_type=password',{email,password});if(signup){status.textContent='Wenn die Registrierung möglich ist, erhältst du eine Bestätigungs-E-Mail. Danach bitte anmelden.';}else{if(!result.access_token||!result.user?.id||!result.user.email_confirmed_at)throw Error('Bitte bestätige zuerst deine E-Mail.');await choose({id:result.user.id,email:result.user.email,token:result.access_token});status.textContent='';}}catch(e){status.textContent=e.message;}finally{$('authPasswordV26').value='';working=false;form.querySelectorAll('button,input').forEach(e=>e.disabled=false);$('authLocalV26').disabled=false;}}
+form.onsubmit=e=>{e.preventDefault();auth(false);};$('authSignupV26').onclick=()=>auth(true);
+$('authLocalV26').onclick=async()=>{if(working)return;working=true;try{await choose(null);}catch(e){status.textContent=e.message;}finally{working=false;}};
+back.onclick=async()=>{if(working||busy||key)return;working=true;try{await pending;if(busy||key)return;const old=account;account=null;selected=false;showLock();display();form.reset();status.textContent='';if(old)try{await request('logout?scope=local',{},old.token);}catch(e){status.textContent='Lokal abgemeldet. Server-Abmeldung konnte nicht bestätigt werden.';}}finally{working=false;}};
+const oldLock=showLock;showLock=function(){oldLock();display();};
+const oldApp=showApp;showApp=function(){if(!selected){showLock();return;}oldApp();};
+const fragment=new URLSearchParams(location.hash.slice(1));if(fragment.has('access_token')||fragment.has('error')||fragment.has('error_code')){history.replaceState(null,'',location.pathname+location.search);status.textContent=fragment.has('error')||fragment.has('error_code')?'Bestätigungslink fehlgeschlagen oder abgelaufen.':'E-Mail-Link geöffnet. Bitte melde dich mit deinem Kontopasswort an.';}
+const privacy=$('privacyPanelV25');if(privacy)privacy.append(node('p','Bei Online-Anmeldung verarbeitet Supabase E-Mail-Adresse, Anmeldedaten und technische Verbindungsdaten; Brevo versendet E-Mails. Finanzdaten bleiben im separaten lokalen Tresor. Lokales Löschen löscht kein Online-Konto.','muted'));
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.6 · Konto-Anmeldung (Beta)';
+display();
 })();
 </script>
 </body>
