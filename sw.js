@@ -1,4 +1,4 @@
-const CACHE='finanz-app-v310-release';
+const CACHE='finanz-app-v341-release';
 const FILES=['./index.html','./manifest.webmanifest','./icon.png','./vendor/pdf.min.mjs','./vendor/pdf.worker.min.mjs'];
 const shell=new URL('./index.html',self.registration.scope);
 const root=new URL('./',self.registration.scope);
