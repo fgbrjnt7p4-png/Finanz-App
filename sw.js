@@ -1,6 +1,6 @@
 
 
-const CACHE = 'finanz-app-v262-auth';
+const CACHE = 'finanz-app-v262-preview-safe';
 
 
 const FILES = [
@@ -61,7 +61,10 @@ self.addEventListener('fetch', event => {
     self.registration.scope
   )) return;
 
+  if(url.pathname.endsWith('/preview.html')) return;
   if(request.mode === 'navigate'){
+    const root=new URL(self.registration.scope).pathname;
+    if(url.pathname!==root && url.pathname!==root+'index.html')return;
 
     event.respondWith(
 
