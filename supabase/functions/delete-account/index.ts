@@ -26,6 +26,9 @@ Deno.serve(async (req) => {
     const publicKey=Deno.env.get("SUPABASE_ANON_KEY");
     if(!publicKey)return reply(503,{error:"service_unavailable"});
     if(typeof body.password!=="string"||body.password.length<1||body.password.length>1024||!data.user.email)return reply(400,{error:"reauthentication_required"});
+    const limit=await admin.rpc("consume_deletion_attempt",{p_user_id:data.user.id});
+    if(limit.error)return reply(503,{error:"rate_limit_unavailable"});
+    if(limit.data!==true)return reply(429,{error:"too_many_attempts"});
     const fresh=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     const signed=await fresh.auth.signInWithPassword({email:data.user.email,password:body.password});
     if(signed.error||signed.data.user?.id!==data.user.id||!signed.data.session)return reply(403,{error:"reauthentication_failed"});
@@ -43,7 +46,7 @@ Deno.serve(async (req) => {
         const assurance=await fresh.auth.mfa.getAuthenticatorAssuranceLevel();
         if(assurance.error||assurance.data.currentLevel!=="aal2")return reply(403,{error:"mfa_failed"});
       }
-      // Additional release gate: distributed rate limiting and cascade checks
+      // Additional release gate: cascade checks and integration tests
       // must be implemented before destructive operations are enabled.
       return reply(503,{error:"deletion_safety_gate_pending"});
     } finally {await fresh.auth.signOut({scope:"local"}).catch(()=>{});}
