@@ -21,8 +21,31 @@ Deno.serve(async (req) => {
     const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data,error}=await admin.auth.getUser(token);
     if(error||!data.user)return reply(401,{error:"authentication"});
-    // This endpoint is deliberately disabled until a server-verified recent
-    // reauthentication and MFA policy has been implemented and tested.
-    return reply(503,{error:"account_deletion_not_enabled"});
+    // Deployment remains disabled by default; do not enable before staging tests.
+    if(Deno.env.get("ENABLE_ACCOUNT_DELETION")!=="true")return reply(503,{error:"account_deletion_not_enabled"});
+    const publicKey=Deno.env.get("SUPABASE_ANON_KEY");
+    if(!publicKey)return reply(503,{error:"service_unavailable"});
+    if(typeof body.password!=="string"||body.password.length<1||body.password.length>1024||!data.user.email)return reply(400,{error:"reauthentication_required"});
+    const fresh=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const signed=await fresh.auth.signInWithPassword({email:data.user.email,password:body.password});
+    if(signed.error||signed.data.user?.id!==data.user.id||!signed.data.session)return reply(403,{error:"reauthentication_failed"});
+    try {
+      const factors=await fresh.auth.mfa.listFactors();
+      if(factors.error)return reply(503,{error:"factor_check_failed"});
+      const verified=factors.data.all.filter(f=>f.status==="verified");
+      if(verified.length){
+        const factor=verified.find(f=>f.id===body.factorId&&f.factor_type==="totp");
+        if(!factor||typeof body.code!=="string"||!/^\d{6}$/.test(body.code))return reply(403,{error:"mfa_required"});
+        const challenge=await fresh.auth.mfa.challenge({factorId:factor.id});
+        if(challenge.error)return reply(403,{error:"mfa_failed"});
+        const check=await fresh.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:body.code});
+        if(check.error)return reply(403,{error:"mfa_failed"});
+        const assurance=await fresh.auth.mfa.getAuthenticatorAssuranceLevel();
+        if(assurance.error||assurance.data.currentLevel!=="aal2")return reply(403,{error:"mfa_failed"});
+      }
+      // Additional release gate: distributed rate limiting and cascade checks
+      // must be implemented before destructive operations are enabled.
+      return reply(503,{error:"deletion_safety_gate_pending"});
+    } finally {await fresh.auth.signOut({scope:"local"}).catch(()=>{});}
   } catch {return reply(400,{error:"request_failed"});}
 });
