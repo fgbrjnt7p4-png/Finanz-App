@@ -1,16 +1,15 @@
-
 {
   "id": "./",
-  "name": "Meine Finanzen",
-  "short_name": "Finanzen",
-  "description": "Deine persönlichen Finanzen",
+  "name": "Finoveya",
+  "short_name": "Finoveya",
+  "description": "Deine Finanzen. Deine Zukunft.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#101914",
-  "theme_color": "#101914",
+  "background_color": "#151518",
+  "theme_color": "#151518",
   "categories": [
     "finance",
     "productivity"
