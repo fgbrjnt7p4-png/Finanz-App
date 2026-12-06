@@ -15457,32 +15457,46 @@ if(!window.PublicKeyCredential||!navigator.credentials?.get){status.textContent=
 const v=$('premiumVersionV8');if(v)v.textContent='Version 2.5.1 · Privacy & Biometrie';
 })();
 </script>
+<style>#accountAuthV26Panel button{display:block;width:100%;margin-top:10px}#authRememberV261{width:auto;margin-right:8px}</style>
 <script id="accountAuthV26">
 (function(){
 'use strict';
 const base="https://kpkepjctfhwcwaadpbom.supabase.co",pub='sb_publishable_Z7wPI0WVEw1TE5g23uzXRg_U2mlQo8L';
 let selected=false,account=null,working=false;
+const rememberedKey='finanzRememberedAccountV261';
 const lock=$('lock'),card=node('div','','card');
 card.id='accountAuthV26Panel';
-card.innerHTML='<h2>Meine Finanzen · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten werden nicht hochgeladen.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required minlength="12" maxlength="128"><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
+card.innerHTML='<h2>Meine Finanzen · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten werden nicht hochgeladen. Bei einem neuen Online-Tresor wird dein Kontopasswort auch zur lokalen Verschlüsselung verwendet.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required minlength="12" maxlength="128"><label><input id="authRememberV261" type="checkbox" checked> Konto auf diesem Gerät merken</label><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
 lock.insertBefore(card,lock.children[1]);
 const localCard=$('unlockForm').closest('.card'),status=$('authStatusV26'),form=$('authFormV26');
 const back=node('button','Konto wechseln','primary');back.type='button';localCard.append(back);
 const info=node('p','','muted');localCard.prepend(info);
 function names(id){if(id===null)return ['finanzAppEncryptedV4','finanzAppFaceIDV5'];if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw Error('Ungültiges Konto');return ['finanzAppEncryptedV4:'+id,'finanzAppFaceIDV5:'+id];}
-function display(){card.hidden=selected;localCard.hidden=!selected;info.textContent=account?'Online-Konto: '+account.email+' · separates lokales Tresorpasswort':'Lokaler Tresor · ohne Online-Konto';}
+function display(){card.hidden=selected;localCard.hidden=!selected;info.textContent=account?'Konto: '+account.email+' · '+(account.token?'online angemeldet':'lokal gemerkt')+' · Tresor entsperren':'Lokaler Tresor · ohne Online-Konto';}
 async function request(path,body,token){const res=await fetch(base+'/auth/v1/'+path,{method:'POST',headers:{apikey:pub,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});let result={};try{result=await res.json()}catch(e){}if(!res.ok)throw Error('Anmeldung oder Registrierung fehlgeschlagen. Prüfe deine Angaben, E-Mail-Bestätigung und Verbindung.');return result;}
 async function choose(user){if(busy||key)throw Error('Bitte zuerst sperren.');await pending;if(busy||key)throw Error('Bitte zuerst sperren.');const n=names(user?user.id:null);vault=n[0];faceVault=n[1];account=user;selected=true;showLock();display();}
-async function auth(signup){if(working||selected||busy||!form.reportValidity())return;working=true;form.querySelectorAll('button,input').forEach(e=>e.disabled=true);$('authLocalV26').disabled=true;status.textContent='Bitte warten …';try{const email=$('authEmailV26').value.trim(),password=$('authPasswordV26').value;const result=await request(signup?'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'token?grant_type=password',{email,password});if(signup){status.textContent='Wenn die Registrierung möglich ist, erhältst du eine Bestätigungs-E-Mail. Danach bitte anmelden.';}else{if(!result.access_token||!result.user?.id||!result.user.email_confirmed_at)throw Error('Bitte bestätige zuerst deine E-Mail.');await choose({id:result.user.id,email:result.user.email,token:result.access_token});status.textContent='';}}catch(e){status.textContent=e.message;}finally{$('authPasswordV26').value='';working=false;form.querySelectorAll('button,input').forEach(e=>e.disabled=false);$('authLocalV26').disabled=false;}}
+async function smartUnlock(password){
+if(!selected||!account||busy||key||document.hidden)return;
+await operation(async()=>{
+const raw=localStorage.getItem(vault);let k,s,d;
+if(raw){const r=record(raw);s=un64(r.salt);k=await derive(password,s);d=await read(k,r);}
+else{if(password.length<12)throw Error('Passwort zu kurz');s=random(16);k=await derive(password,s);d=defaults();if(document.hidden||hiddenDuring)return;localStorage.setItem(vault,await write(k,s,JSON.stringify(d)));}
+if(document.hidden||hiddenDuring)return;
+key=k;salt=s;data=d;failed=false;
+},()=>{$('message').textContent='Online angemeldet. Bitte entsperre deinen bestehenden Tresor mit Face ID oder Tresorpasswort.';});
+if(key&&!busy&&!document.hidden)showApp();
+}
+async function auth(signup){if(working||selected||busy||!form.reportValidity())return;working=true;form.querySelectorAll('button,input').forEach(e=>e.disabled=true);$('authLocalV26').disabled=true;status.textContent='Bitte warten …';try{const email=$('authEmailV26').value.trim(),password=$('authPasswordV26').value;const result=await request(signup?'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'token?grant_type=password',{email,password});if(signup){status.textContent='Wenn die Registrierung möglich ist, erhältst du eine Bestätigungs-E-Mail. Danach bitte anmelden.';}else{if(!result.access_token||!result.user?.id||!result.user.email_confirmed_at)throw Error('Bitte bestätige zuerst deine E-Mail.');await choose({id:result.user.id,email:result.user.email,token:result.access_token});status.textContent='';try{if($('authRememberV261').checked)localStorage.setItem(rememberedKey,JSON.stringify({id:account.id,email:account.email}));else localStorage.removeItem(rememberedKey);}catch(e){}await smartUnlock(password);}}catch(e){status.textContent=e.message;}finally{$('authPasswordV26').value='';working=false;form.querySelectorAll('button,input').forEach(e=>e.disabled=false);$('authLocalV26').disabled=false;}}
 form.onsubmit=e=>{e.preventDefault();auth(false);};$('authSignupV26').onclick=()=>auth(true);
 $('authLocalV26').onclick=async()=>{if(working)return;working=true;try{await choose(null);}catch(e){status.textContent=e.message;}finally{working=false;}};
-back.onclick=async()=>{if(working||busy||key)return;working=true;try{await pending;if(busy||key)return;const old=account;account=null;selected=false;showLock();display();form.reset();status.textContent='';if(old)try{await request('logout?scope=local',{},old.token);}catch(e){status.textContent='Lokal abgemeldet. Server-Abmeldung konnte nicht bestätigt werden.';}}finally{working=false;}};
+back.onclick=async()=>{if(working||busy||key)return;working=true;try{await pending;if(busy||key)return;const old=account;localStorage.removeItem(rememberedKey);account=null;selected=false;showLock();display();form.reset();status.textContent='';if(old?.token)try{await request('logout?scope=local',{},old.token);}catch(e){status.textContent='Lokal abgemeldet. Server-Abmeldung konnte nicht bestätigt werden.';}}finally{working=false;}};
 const oldLock=showLock;showLock=function(){oldLock();display();};
 const oldApp=showApp;showApp=function(){if(!selected){showLock();return;}oldApp();};
 const fragment=new URLSearchParams(location.hash.slice(1));if(fragment.has('access_token')||fragment.has('error')||fragment.has('error_code')){history.replaceState(null,'',location.pathname+location.search);status.textContent=fragment.has('error')||fragment.has('error_code')?'Bestätigungslink fehlgeschlagen oder abgelaufen.':'E-Mail-Link geöffnet. Bitte melde dich mit deinem Kontopasswort an.';}
 const privacy=$('privacyPanelV25');if(privacy)privacy.append(node('p','Bei Online-Anmeldung verarbeitet Supabase E-Mail-Adresse, Anmeldedaten und technische Verbindungsdaten; Brevo versendet E-Mails. Finanzdaten bleiben im separaten lokalen Tresor. Lokales Löschen löscht kein Online-Konto.','muted'));
-const v=$('premiumVersionV8');if(v)v.textContent='Version 2.6 · Konto-Anmeldung (Beta)';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.6.1 · Smart Login';
 display();
+if(!fragment.has('access_token')&&!fragment.has('error')&&!fragment.has('error_code')){try{const remembered=JSON.parse(localStorage.getItem(rememberedKey)||'null');if(remembered&&typeof remembered.email==='string'&&localStorage.getItem(names(remembered.id)[0]))choose({id:remembered.id,email:remembered.email,token:null}).catch(()=>{});}catch(e){}}
 })();
 </script>
 </body>
