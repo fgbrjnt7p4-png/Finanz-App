@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101914">
-<title>Meine Finanzen</title>
+<title>Finoveya</title>
 <style>
 *{
 box-sizing:border-box}
@@ -261,13 +261,11 @@ margin:2px}
 background:#713737;
 color:#fff}
 </style>
-</head>
+<style id="finoveyaBrandStyleV34">.finoveyaBrandV34{background:#151518;color:#e5b49e;border:1px solid #b9877355;border-radius:24px;padding:38px 12px 30px;text-align:center}.finoveyaWordV34{display:block;font-size:clamp(23px,6vw,34px);font-weight:650;letter-spacing:.18em}.finoveyaBrandV34 p{color:#e5b49e;font-size:14px;margin:12px 0 0}.finoveyaBrandV34:after{content:"";display:block;width:60px;height:1px;background:#b98773;margin:22px auto 0}</style></head>
 <body>
 <div id="lock">
 <div style="text-align:center;margin:30px 0">
-<div style="font-size:52px">🔒</div>
-<h1>Meine Finanzen</h1>
-<p class="muted">Dein Geld. Deine Privatsphäre.</p>
+<div class="finoveyaBrandV34"><span class="finoveyaWordV34">FINOVEYA</span><p>Deine Finanzen. Deine Zukunft.</p></div>
 </div>
 <div class="card">
 <h2 id="lockTitle">
@@ -292,7 +290,7 @@ color:#fff}
 <header>
 <div>
 <small>Dein Geld. Deine Zukunft.</small>
-<h1>Meine Finanzen</h1>
+<h1>Finoveya</h1>
 </div>
 <button class="iconbutton" onclick="openPage('settings')">⚙</button>
 </header>
@@ -540,7 +538,7 @@ color:#fff}
 </div>
 </details>
 <button class="primary" onclick="location.reload()">App aktualisieren</button>
-<p class="muted">Meine Finanzen · Version 0.6</p>
+<p class="muted">Finoveya · Version 0.6</p>
 </section>
 </main>
 <nav id="nav" hidden>
@@ -741,9 +739,9 @@ un64(r.salt));
     const c=await navigator.credentials.create({
       publicKey:{
         challenge:random(32),rp:{
-          name:'Meine Finanzen'}
+          name:'Finoveya'}
         ,user:{
-          id:random(32),name:'Meine Finanzen',displayName:'Meine Finanzen'}
+          id:random(32),name:'Finoveya',displayName:'Finoveya'}
         ,pubKeyCredParams:[{
           type:'public-key',alg:-7}
         ,{
@@ -4654,7 +4652,7 @@ apply();
 
       p.textContent =
 
-        'Meine Finanzen · Version 0.7';
+        'Finoveya · Version 0.7';
 
     }
 
@@ -11427,7 +11425,7 @@ $('reportPDFV9').onclick = ()=>{
 
   };
 
-  add('h1','Meine Finanzen');
+  add('h1','Finoveya');
 
   add('h2',r.title);
 
@@ -13154,7 +13152,7 @@ addMeta(
 
   'apple-mobile-web-app-title',
 
-  'Meine Finanzen'
+  'Finoveya'
 
 );
 
@@ -15128,7 +15126,7 @@ const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 
 (function(){
 'use strict';
 if($('releasePanelV14'))return;
-const panel=node('details','','setting card');panel.id='releasePanelV14';panel.innerHTML='<summary>App-Informationen & Systemcheck</summary><div class="settingbody"><h2>Meine Finanzen</h2><p>Version 1.4 · Professional Edition</p><p class="muted">Web-App · Vorbereitung auf eine native iOS-Version</p><button type="button" class="primary" id="releaseRunV14">Systemcheck starten</button><div id="releaseCheckV14" role="status"></div><p class="muted">Dieser Check prüft technische Voraussetzungen, nicht die Sicherheit des gesamten Systems oder die App-Store-Zulassung.</p></div>';$('performancePanelV14').after(panel);
+const panel=node('details','','setting card');panel.id='releasePanelV14';panel.innerHTML='<summary>App-Informationen & Systemcheck</summary><div class="settingbody"><h2>Finoveya</h2><p>Version 1.4 · Professional Edition</p><p class="muted">Web-App · Vorbereitung auf eine native iOS-Version</p><button type="button" class="primary" id="releaseRunV14">Systemcheck starten</button><div id="releaseCheckV14" role="status"></div><p class="muted">Dieser Check prüft technische Voraussetzungen, nicht die Sicherheit des gesamten Systems oder die App-Store-Zulassung.</p></div>';$('performancePanelV14').after(panel);
 const privacy=node('details','','setting card');privacy.id='releasePrivacyV14';privacy.innerHTML='<summary>Datenschutz & Datenverwaltung</summary><div class="settingbody"><h2>Wie deine Daten verarbeitet werden</h2><p>Finanzbuchungen, Konten, Sparziele und gespeicherte Chatverläufe werden im lokalen verschlüsselten Datentresor dieser Web-App gespeichert. Die Finanzanalysen arbeiten regelbasiert auf deinem Gerät. Es gibt keine integrierte Bankverbindung oder externe KI-Schnittstelle.</p><p>Beim Laden und Aktualisieren der Web-App wird der Hostingdienst kontaktiert. Dabei können technische Verbindungsdaten wie die IP-Adresse verarbeitet werden. Die lokale Speicherung ist an Browser und Website gebunden.</p><p>Verschlüsselte Sicherungen kannst du im Bereich Backup erstellen. CSV- und Druckberichte können unverschlüsselte Finanzdaten enthalten. Bewahre exportierte Dateien geschützt auf.</p><p>Das Löschen von Website-Daten oder ein Gerätewechsel kann zum Verlust lokaler Daten führen. Erstelle vorher eine verschlüsselte Sicherung. Verwende die vorhandene Zurücksetzen-Funktion nur, wenn du deine Daten wirklich löschen möchtest.</p><p class="muted">Diese technischen Informationen sind noch keine vollständige rechtlich geprüfte Datenschutzerklärung für eine öffentliche Veröffentlichung.</p></div>';panel.after(privacy);
 $('releaseRunV14').onclick=async()=>{if(!key||busy)return;const active=key,output=$('releaseCheckV14');output.textContent='Systemcheck läuft …';const checks=[['Sicherer Browserkontext',window.isSecureContext],['Web-Verschlüsselung verfügbar',!!window.crypto?.subtle],['Passkey-Schnittstelle verfügbar',!!window.PublicKeyCredential],['Offline-Technik unterstützt','serviceWorker' in navigator],['Verschlüsselter Tresor vorhanden',!!localStorage.getItem(vault)]];try{await pending;if(key!==active)return;const raw=localStorage.getItem(vault);if(!raw)throw Error('missing');await read(active,JSON.parse(raw));checks.push(['Datentresor lesbar',true]);}catch(e){checks.push(['Datentresor lesbar',false]);}if(key!==active)return;checks.push(['Kein bekannter Speicherfehler',!failed]);output.replaceChildren(...checks.map(([name,ok])=>node('p',(ok?'✓ ':'! ')+name+(ok?' – OK':' – prüfen'))));};
 const previous=render;render=function(){previous();if(!key)$('releaseCheckV14').replaceChildren();};
@@ -15483,7 +15481,7 @@ let selected=false,account=null,working=false,signupMode=false;
 const rememberedKey='finanzRememberedAccountV261';
 const lock=$('lock'),card=node('div','','card');
 card.id='accountAuthV26Panel';
-card.innerHTML='<h2>Meine Finanzen · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten bleiben lokal, außer du aktivierst eine verschlüsselte Cloud-Sicherung. Bei einem neuen Online-Tresor wird dein Kontopasswort auch zur lokalen Verschlüsselung verwendet.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required maxlength="128"><label><input id="authRememberV261" type="checkbox" checked> Konto auf diesem Gerät merken</label><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
+card.innerHTML='<h2>Finoveya · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten bleiben lokal, außer du aktivierst eine verschlüsselte Cloud-Sicherung. Bei einem neuen Online-Tresor wird dein Kontopasswort auch zur lokalen Verschlüsselung verwendet.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required maxlength="128"><label><input id="authRememberV261" type="checkbox" checked> Konto auf diesem Gerät merken</label><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
 lock.insertBefore(card,lock.children[1]);
 const localCard=$('unlockForm').closest('.card'),status=$('authStatusV26'),form=$('authFormV26');
 const pw=$('authPasswordV26'),signupButton=$('authSignupV26'),submitButton=form.querySelector('button[type=submit]');
@@ -15530,7 +15528,7 @@ const mfaPanel=node('div');mfaPanel.hidden=true;mfaPanel.innerHTML='<h2>Zwei-Fak
 changePanel.after(mfaPanel);
 const mfaForm=$('mfaFormV27'),mfaStatus=$('mfaStatusV27');
 function setupCode(secret){return new Promise(resolve=>{const panel=node('div');panel.append(node('p','Einrichtungsschlüssel in deiner Authenticator-App als zeitbasierten Code hinterlegen.'));const field=node('input');field.value=secret;field.readOnly=true;field.setAttribute('aria-label','Geheimer Einrichtungsschlüssel');const code=node('input');code.inputMode='numeric';code.autocomplete='one-time-code';code.maxLength=6;code.placeholder='6-stelliger Code';const ok=node('button','Bestätigen','primary'),cancel=node('button','Abbrechen');ok.type=cancel.type='button';panel.append(field,code,ok,cancel);mfaPanel.append(panel);function finish(value){field.value='';code.value='';panel.remove();resolve(value);}ok.onclick=()=>{if(/^\d{6}$/.test(code.value))finish(code.value);};cancel.onclick=()=>finish(null);window.addEventListener('pagehide',()=>finish(null),{once:true});});}
-mfaForm.onsubmit=async e=>{e.preventDefault();if(!key||busy||!account||!mfaForm.reportValidity())return;const active=account,password=mfaForm.querySelector('input').value,action=mfaForm.querySelector('select').value;mfaForm.reset();mfaStatus.textContent='Bitte warten …';await operation(async()=>{let token=null,created=null;try{const session=await request('token?grant_type=password',{email:active.email,password});if(!session.access_token||session.user?.id!==active.id)throw Error('Konto konnte nicht bestätigt werden.');token=session.access_token;const factors=await verifiedFactors(token);if(action==='status'){mfaStatus.textContent=factors.length?'2FA aktiv ('+factors.length+' Faktor(en)).':'2FA nicht aktiviert.';return;}token=await requireMfa(token);if(action==='enable'){if(factors.length)throw Error('2FA ist bereits aktiv.');const f=await request('factors',{factor_type:'totp',friendly_name:'Meine Finanzen',issuer:'Meine Finanzen'},token);created=f.id;if(!created||!f.totp?.secret)throw Error('Einrichtung fehlgeschlagen.');const code=await setupCode(f.totp.secret);if(!code||hiddenDuring)throw Error('Einrichtung abgebrochen.');token=await verifyFactor(token,created,code);created=null;mfaStatus.textContent='2FA erfolgreich aktiviert.';}else{const list=factors.filter(f=>f.factor_type==='totp');if(!list.length)throw Error('Kein Authenticator eingerichtet.');const f=list.length===1?list[0]:list[Number(prompt('Authenticator entfernen: '+list.map((x,i)=>(i+1)+': '+(x.friendly_name||'Authenticator')).join(' · ')))-1];if(!f||!confirm('Diesen Authenticator wirklich entfernen?'))throw Error('Abgebrochen.');await request('factors/'+encodeURIComponent(f.id),null,token,'DELETE');mfaStatus.textContent='Authenticator entfernt. Status erneut prüfen.';}}finally{if(created&&token)try{await request('factors/'+encodeURIComponent(created),null,token,'DELETE');}catch(e){}if(token)try{await request('logout?scope=local',{},token);}catch(e){}}},err=>{mfaStatus.textContent=err.message;});};
+mfaForm.onsubmit=async e=>{e.preventDefault();if(!key||busy||!account||!mfaForm.reportValidity())return;const active=account,password=mfaForm.querySelector('input').value,action=mfaForm.querySelector('select').value;mfaForm.reset();mfaStatus.textContent='Bitte warten …';await operation(async()=>{let token=null,created=null;try{const session=await request('token?grant_type=password',{email:active.email,password});if(!session.access_token||session.user?.id!==active.id)throw Error('Konto konnte nicht bestätigt werden.');token=session.access_token;const factors=await verifiedFactors(token);if(action==='status'){mfaStatus.textContent=factors.length?'2FA aktiv ('+factors.length+' Faktor(en)).':'2FA nicht aktiviert.';return;}token=await requireMfa(token);if(action==='enable'){if(factors.length)throw Error('2FA ist bereits aktiv.');const f=await request('factors',{factor_type:'totp',friendly_name:'Finoveya',issuer:'Finoveya'},token);created=f.id;if(!created||!f.totp?.secret)throw Error('Einrichtung fehlgeschlagen.');const code=await setupCode(f.totp.secret);if(!code||hiddenDuring)throw Error('Einrichtung abgebrochen.');token=await verifyFactor(token,created,code);created=null;mfaStatus.textContent='2FA erfolgreich aktiviert.';}else{const list=factors.filter(f=>f.factor_type==='totp');if(!list.length)throw Error('Kein Authenticator eingerichtet.');const f=list.length===1?list[0]:list[Number(prompt('Authenticator entfernen: '+list.map((x,i)=>(i+1)+': '+(x.friendly_name||'Authenticator')).join(' · ')))-1];if(!f||!confirm('Diesen Authenticator wirklich entfernen?'))throw Error('Abgebrochen.');await request('factors/'+encodeURIComponent(f.id),null,token,'DELETE');mfaStatus.textContent='Authenticator entfernt. Status erneut prüfen.';}}finally{if(created&&token)try{await request('factors/'+encodeURIComponent(created),null,token,'DELETE');}catch(e){}if(token)try{await request('logout?scope=local',{},token);}catch(e){}}},err=>{mfaStatus.textContent=err.message;});};
 const previousRender=render;render=function(){previousRender();changePanel.hidden=!account;mfaPanel.hidden=!account;if(!key){mfaForm.reset();mfaStatus.textContent='';}if(!key){changeForm.reset();changeStatus.textContent='';}};
 
 const oldApp=showApp;showApp=function(){if(!selected){showLock();return;}oldApp();changePanel.hidden=!account;mfaPanel.hidden=!account;};
@@ -15633,7 +15631,7 @@ search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('de');for(cons
 <script id="premiumPreviewV32">
 (function(){
 const panel=node('details','','setting card');panel.id='premiumOfferV32';
-panel.innerHTML='<summary>Premium · Vorschau</summary><div class="settingbody"><h2>Meine Finanzen Premium</h2><p class="muted">Geplantes Angebot – noch nicht buchbar.</p><div class="amount">4,99 € <small>/ Monat</small></div><p>Geplant: erweiterte Finanzsimulationen, detaillierte Analysen und intelligente Import- und Automatisierungsfunktionen.</p><p>Grundfunktionen, individuelle Farben, Verschlüsselung, Face ID und Datenschutz bleiben kostenlos.</p><button type="button" class="primary" disabled>Noch nicht verfügbar</button><p class="muted">Es wird kein Kauf ausgelöst. Bestehende Funktionen bleiben in dieser Entwicklungsversion verfügbar.</p></div>';
+panel.innerHTML='<summary>Premium · Vorschau</summary><div class="settingbody"><h2>Finoveya Premium</h2><p class="muted">Geplantes Angebot – noch nicht buchbar.</p><div class="amount">4,99 € <small>/ Monat</small></div><p>Geplant: erweiterte Finanzsimulationen, detaillierte Analysen und intelligente Import- und Automatisierungsfunktionen.</p><p>Grundfunktionen, individuelle Farben, Verschlüsselung, Face ID und Datenschutz bleiben kostenlos.</p><button type="button" class="primary" disabled>Noch nicht verfügbar</button><p class="muted">Es wird kein Kauf ausgelöst. Bestehende Funktionen bleiben in dieser Entwicklungsversion verfügbar.</p></div>';
 const settings=$('settings');const headings=Array.from(settings.querySelectorAll('.settingsGroupV30'));const last=headings.find(h=>h.textContent==='App & Hilfe');if(last)last.after(panel);else settings.append(panel);
 const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vorbereitung';
 })();
@@ -15643,7 +15641,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.3.3-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4-dev · Release-Vorbereitung';
 })();
 </script>
 </body>
