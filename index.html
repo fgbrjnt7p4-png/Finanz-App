@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101914">
-<title>Meine Finanzen</title>
+<title>Finoveya</title>
 <style>
 *{
 box-sizing:border-box}
@@ -266,7 +266,7 @@ color:#fff}
 <div id="lock">
 <div style="text-align:center;margin:30px 0">
 <div style="font-size:52px">🔒</div>
-<h1>Meine Finanzen</h1>
+<h1>Finoveya</h1>
 <p class="muted">Dein Geld. Deine Privatsphäre.</p>
 </div>
 <div class="card">
@@ -292,7 +292,7 @@ color:#fff}
 <header>
 <div>
 <small>Dein Geld. Deine Zukunft.</small>
-<h1>Meine Finanzen</h1>
+<h1>Finoveya</h1>
 </div>
 <button class="iconbutton" onclick="openPage('settings')">⚙</button>
 </header>
@@ -540,7 +540,7 @@ color:#fff}
 </div>
 </details>
 <button class="primary" onclick="location.reload()">App aktualisieren</button>
-<p class="muted">Meine Finanzen · Version 0.6</p>
+<p class="muted">Finoveya · Version 0.6</p>
 </section>
 </main>
 <nav id="nav" hidden>
@@ -590,7 +590,9 @@ async function unseal(k,r){
     name:'AES-GCM',iv:un64(r.iv)}
   ,k,un64(r.content))}
 function record(raw){
+  if(typeof raw!=='string'||raw.length>32*1024*1024)throw Error('Sicherung fehlt oder überschreitet 32 MB.');
   const r=JSON.parse(raw);
+  if(!r||typeof r.salt!=='string'||typeof r.iv!=='string'||typeof r.content!=='string'||r.content.length<24)throw Error('Ungültiges Sicherungsformat.');
   if(r.version!==4||un64(r.salt).length!==16||un64(r.iv).length!==12)throw Error('Ungültige Sicherung');
   return r}
 async function read(k,r){
@@ -739,9 +741,9 @@ un64(r.salt));
     const c=await navigator.credentials.create({
       publicKey:{
         challenge:random(32),rp:{
-          name:'Meine Finanzen'}
+          name:'Finoveya'}
         ,user:{
-          id:random(32),name:'Meine Finanzen',displayName:'Meine Finanzen'}
+          id:random(32),name:'Finoveya',displayName:'Finoveya'}
         ,pubKeyCredParams:[{
           type:'public-key',alg:-7}
         ,{
@@ -822,11 +824,14 @@ $('restoreForm').onsubmit=e=>{
   if(!confirm('Aktuelle Daten ersetzen?'))return;
   operation(async()=>{
     await pending;
-    const raw=await $('backupFile').files[0].text(),r=record(raw),
+    const file=$('backupFile').files[0];if(!file||file.size>32*1024*1024)throw Error('Bitte eine Sicherungsdatei bis 32 MB auswählen.');const raw=await file.text(),r=record(raw),
 s=un64(r.salt),k=await derive($('backupPassword').value,s),d=await read(k,
 r);
+    if(hiddenDuring||!key)throw Error('Wiederherstellung abgebrochen.');
+    const previous=localStorage.getItem(vault);if(previous)localStorage.setItem(vault+':beforeCloudRestore',previous);
     localStorage.setItem(vault,raw);
     localStorage.removeItem(faceVault);
+    if(vault.startsWith('finanzAppEncryptedV4:'))localStorage.removeItem('financeCloudSessionV281:'+vault.split(':')[1]);
     key=k;
     salt=s;
     data=d;
@@ -842,6 +847,8 @@ $('reset').onclick=()=>{
     await pending;
     localStorage.removeItem(faceVault);
     localStorage.removeItem(vault);
+    localStorage.removeItem(vault+':beforeCloudRestore');
+    if(vault.startsWith('finanzAppEncryptedV4:')){const id=vault.split(':')[1];for(const prefix of ['financeCloudSessionV281:','financeCloudMetaV28:','financeCloudAutoV28:'])localStorage.removeItem(prefix+id);}
     if(vault==='finanzAppEncryptedV4')localStorage.removeItem('finanzAppV1');
     for(const name of ['finanzAppAppearanceV6','finanzAppReducedMotionV14','finanzNavOffsetV206'])localStorage.removeItem(name);
     failed=false;
@@ -1029,20 +1036,26 @@ const themes={
 '#54432a','#f0dfb8','#76551b'],
  colorful:['Colorful','#93aaff','#f5a3bc','#ffd17e','#141620','#252838',
 '#f6f7fc','#414f8b','#dce3ff','#414f8b'],
+ rose:['Rosé','#f5a8c9','#f7c5d8','#c9a6f0','#261821','#392633','#fff0f6','#8c4265','#f6c6dc','#a52e65'],
+ blush:['Blush Pink','#ffb5c5','#f6d2b8','#d6b7ed','#291c24','#402c36','#fff5f7','#94475e','#ffdae3','#a33358'],
+ lavender:['Lavender','#c6b5ff','#f2b6dc','#a7d8ed','#211b32','#332a48','#f6f1ff','#665099','#e6dbff','#6845a4'],
+ mint:['Mint','#8ce3c8','#b9e8a7','#9cccf5','#142923','#203d35','#effbf5','#286b59','#c5f0df','#176b55'],
+ midnight:['Midnight','#aabfff','#a9b5d0','#82d8e6','#111522','#20283a','#f0f3fa','#263c69','#d5dff5','#3453a0'],
  sunset:['Sunset','#ffae79','#f38aa6','#c0a3ef','#26181d','#38262d',
 '#fff3ed','#984d54','#ffd9c5','#984d54']}
 ;
 const mq=matchMedia('(prefers-color-scheme: dark)');
 let mode='system',theme='hybrid';
+const customDefaults={bg:'#fff0f6',surface:'#ffffff',accent:'#a52e65',hero:'#f6c6dc',c2:'#e8a5c7',c3:'#a994df'};let custom={...customDefaults};const validColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);try{const c=JSON.parse(localStorage.getItem('finanzCustomThemeV30')||'{}');for(const k of Object.keys(custom))if(validColor(c[k]))custom[k]=c[k];}catch(e){}
 try{
 const saved=JSON.parse(localStorage.getItem('finanzAppAppearanceV6')||'{}');
 if(['light','dark','system'].includes(saved.mode))mode=saved.mode;
-if(Object.hasOwn(themes,saved.theme))theme=saved.theme}
+if(saved.theme==='custom'||Object.hasOwn(themes,saved.theme))theme=saved.theme}
 catch(e){
 }
 const select=document.getElementById('appearance'), choices=document.getElementById('themeChoices');
 function apply(){
-const t=themes[theme],dark=mode==='dark'||(mode==='system'&&mq.matches),
+const t=themes[theme]||themes.rose,dark=mode==='dark'||(mode==='system'&&mq.matches),
 root=document.documentElement;
 const vars={
 bg:dark?t[4]:t[6],surface:dark?t[5]:'#ffffff',fg:dark?'#ffffff':'#202638',
@@ -1051,6 +1064,7 @@ line:dark?'#ffffff28':'#cbd1da',c1:t[1],c2:t[2],c3:t[3],positive:dark?'#83d9a1':
 negative:dark?'#ff9e9e':'#a32d40',buttonText:dark?'#15202b':'#ffffff',
 heroText:dark||theme==='hybrid'?'#ffffff':'#202638'}
 ;
+if(theme==='custom'){const lum=h=>{const a=h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2];};const ink=h=>lum(h)>.179?'#000000':'#ffffff';Object.assign(vars,custom,{fg:ink(custom.bg),muted:ink(custom.bg),buttonText:ink(custom.accent),heroText:ink(custom.hero),c1:custom.accent,line:ink(custom.bg)+'55',positive:ink(custom.bg),negative:ink(custom.bg)});root.style.setProperty('--custom-card-ink',ink(custom.surface));root.dataset.customTheme='1';}else{delete root.dataset.customTheme;root.style.removeProperty('--custom-card-ink');}
 for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,
 v);
 root.style.colorScheme=dark?'dark':'light';
@@ -1083,6 +1097,9 @@ theme=id;
 persist()}
 ;
 choices.append(b)}
+const editor=document.createElement('div');editor.className='customThemeEditorV30';const title=document.createElement('h2');title.textContent='Eigenes Farbdesign';editor.append(title);const hint=document.createElement('p');hint.className='muted';hint.textContent='Wähle deine Farben frei. Dein eigenes Design bleibt auf diesem Gerät gespeichert und ist unabhängig vom Hell-/Dunkelmodus.';editor.append(hint);
+const inputs={};for(const [k,label] of Object.entries({bg:'Hintergrund',surface:'Karten',accent:'Akzent & Buttons',hero:'Kontostand-Karte',c2:'Diagrammfarbe 2',c3:'Diagrammfarbe 3'})){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='color';input.value=custom[k];inputs[k]=input;l.append(input);editor.append(l);input.oninput=()=>{custom[k]=input.value;theme='custom';try{localStorage.setItem('finanzCustomThemeV30',JSON.stringify(custom));}catch(e){}persist();};}
+const use=document.createElement('button');use.type='button';use.textContent='Eigenes Design verwenden';use.onclick=()=>{theme='custom';persist();};editor.append(use);const reset=document.createElement('button');reset.type='button';reset.textContent='Eigene Farben zurücksetzen';reset.onclick=()=>{custom={...customDefaults};for(const k of Object.keys(inputs))inputs[k].value=custom[k];try{localStorage.removeItem('finanzCustomThemeV30');}catch(e){}theme='custom';persist();};editor.append(reset);choices.after(editor);
 select.onchange=()=>{
 mode=select.value;
 persist()}
@@ -4637,7 +4654,7 @@ apply();
 
       p.textContent =
 
-        'Meine Finanzen · Version 0.7';
+        'Finoveya · Version 0.7';
 
     }
 
@@ -11410,7 +11427,7 @@ $('reportPDFV9').onclick = ()=>{
 
   };
 
-  add('h1','Meine Finanzen');
+  add('h1','Finoveya');
 
   add('h2',r.title);
 
@@ -13137,7 +13154,7 @@ addMeta(
 
   'apple-mobile-web-app-title',
 
-  'Meine Finanzen'
+  'Finoveya'
 
 );
 
@@ -15111,7 +15128,7 @@ const version=$('premiumVersionV8');if(version)version.textContent='Version 1.4 
 (function(){
 'use strict';
 if($('releasePanelV14'))return;
-const panel=node('details','','setting card');panel.id='releasePanelV14';panel.innerHTML='<summary>App-Informationen & Systemcheck</summary><div class="settingbody"><h2>Meine Finanzen</h2><p>Version 1.4 · Professional Edition</p><p class="muted">Web-App · Vorbereitung auf eine native iOS-Version</p><button type="button" class="primary" id="releaseRunV14">Systemcheck starten</button><div id="releaseCheckV14" role="status"></div><p class="muted">Dieser Check prüft technische Voraussetzungen, nicht die Sicherheit des gesamten Systems oder die App-Store-Zulassung.</p></div>';$('performancePanelV14').after(panel);
+const panel=node('details','','setting card');panel.id='releasePanelV14';panel.innerHTML='<summary>App-Informationen & Systemcheck</summary><div class="settingbody"><h2>Finoveya</h2><p>Version 1.4 · Professional Edition</p><p class="muted">Web-App · Vorbereitung auf eine native iOS-Version</p><button type="button" class="primary" id="releaseRunV14">Systemcheck starten</button><div id="releaseCheckV14" role="status"></div><p class="muted">Dieser Check prüft technische Voraussetzungen, nicht die Sicherheit des gesamten Systems oder die App-Store-Zulassung.</p></div>';$('performancePanelV14').after(panel);
 const privacy=node('details','','setting card');privacy.id='releasePrivacyV14';privacy.innerHTML='<summary>Datenschutz & Datenverwaltung</summary><div class="settingbody"><h2>Wie deine Daten verarbeitet werden</h2><p>Finanzbuchungen, Konten, Sparziele und gespeicherte Chatverläufe werden im lokalen verschlüsselten Datentresor dieser Web-App gespeichert. Die Finanzanalysen arbeiten regelbasiert auf deinem Gerät. Es gibt keine integrierte Bankverbindung oder externe KI-Schnittstelle.</p><p>Beim Laden und Aktualisieren der Web-App wird der Hostingdienst kontaktiert. Dabei können technische Verbindungsdaten wie die IP-Adresse verarbeitet werden. Die lokale Speicherung ist an Browser und Website gebunden.</p><p>Verschlüsselte Sicherungen kannst du im Bereich Backup erstellen. CSV- und Druckberichte können unverschlüsselte Finanzdaten enthalten. Bewahre exportierte Dateien geschützt auf.</p><p>Das Löschen von Website-Daten oder ein Gerätewechsel kann zum Verlust lokaler Daten führen. Erstelle vorher eine verschlüsselte Sicherung. Verwende die vorhandene Zurücksetzen-Funktion nur, wenn du deine Daten wirklich löschen möchtest.</p><p class="muted">Diese technischen Informationen sind noch keine vollständige rechtlich geprüfte Datenschutzerklärung für eine öffentliche Veröffentlichung.</p></div>';panel.after(privacy);
 $('releaseRunV14').onclick=async()=>{if(!key||busy)return;const active=key,output=$('releaseCheckV14');output.textContent='Systemcheck läuft …';const checks=[['Sicherer Browserkontext',window.isSecureContext],['Web-Verschlüsselung verfügbar',!!window.crypto?.subtle],['Passkey-Schnittstelle verfügbar',!!window.PublicKeyCredential],['Offline-Technik unterstützt','serviceWorker' in navigator],['Verschlüsselter Tresor vorhanden',!!localStorage.getItem(vault)]];try{await pending;if(key!==active)return;const raw=localStorage.getItem(vault);if(!raw)throw Error('missing');await read(active,JSON.parse(raw));checks.push(['Datentresor lesbar',true]);}catch(e){checks.push(['Datentresor lesbar',false]);}if(key!==active)return;checks.push(['Kein bekannter Speicherfehler',!failed]);output.replaceChildren(...checks.map(([name,ok])=>node('p',(ok?'✓ ':'! ')+name+(ok?' – OK':' – prüfen'))));};
 const previous=render;render=function(){previous();if(!key)$('releaseCheckV14').replaceChildren();};
@@ -15466,7 +15483,7 @@ let selected=false,account=null,working=false,signupMode=false;
 const rememberedKey='finanzRememberedAccountV261';
 const lock=$('lock'),card=node('div','','card');
 card.id='accountAuthV26Panel';
-card.innerHTML='<h2>Meine Finanzen · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten werden nicht hochgeladen. Bei einem neuen Online-Tresor wird dein Kontopasswort auch zur lokalen Verschlüsselung verwendet.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required maxlength="128"><label><input id="authRememberV261" type="checkbox" checked> Konto auf diesem Gerät merken</label><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
+card.innerHTML='<h2>Finoveya · Konto</h2><p>Online anmelden oder den bisherigen lokalen Tresor verwenden. Finanzdaten bleiben lokal, außer du aktivierst eine verschlüsselte Cloud-Sicherung. Bei einem neuen Online-Tresor wird dein Kontopasswort auch zur lokalen Verschlüsselung verwendet.</p><form id="authFormV26"><label>E-Mail</label><input id="authEmailV26" type="email" autocomplete="email" required maxlength="254"><label>Kontopasswort</label><input id="authPasswordV26" type="password" autocomplete="current-password" required maxlength="128"><label><input id="authRememberV261" type="checkbox" checked> Konto auf diesem Gerät merken</label><button class="primary" type="submit">Anmelden</button><button type="button" id="authSignupV26">Registrieren</button></form><button type="button" id="authLocalV26">Ohne Online-Konto fortfahren</button><p role="status" id="authStatusV26"></p>';
 lock.insertBefore(card,lock.children[1]);
 const localCard=$('unlockForm').closest('.card'),status=$('authStatusV26'),form=$('authFormV26');
 const pw=$('authPasswordV26'),signupButton=$('authSignupV26'),submitButton=form.querySelector('button[type=submit]');
@@ -15513,7 +15530,7 @@ const mfaPanel=node('div');mfaPanel.hidden=true;mfaPanel.innerHTML='<h2>Zwei-Fak
 changePanel.after(mfaPanel);
 const mfaForm=$('mfaFormV27'),mfaStatus=$('mfaStatusV27');
 function setupCode(secret){return new Promise(resolve=>{const panel=node('div');panel.append(node('p','Einrichtungsschlüssel in deiner Authenticator-App als zeitbasierten Code hinterlegen.'));const field=node('input');field.value=secret;field.readOnly=true;field.setAttribute('aria-label','Geheimer Einrichtungsschlüssel');const code=node('input');code.inputMode='numeric';code.autocomplete='one-time-code';code.maxLength=6;code.placeholder='6-stelliger Code';const ok=node('button','Bestätigen','primary'),cancel=node('button','Abbrechen');ok.type=cancel.type='button';panel.append(field,code,ok,cancel);mfaPanel.append(panel);function finish(value){field.value='';code.value='';panel.remove();resolve(value);}ok.onclick=()=>{if(/^\d{6}$/.test(code.value))finish(code.value);};cancel.onclick=()=>finish(null);window.addEventListener('pagehide',()=>finish(null),{once:true});});}
-mfaForm.onsubmit=async e=>{e.preventDefault();if(!key||busy||!account||!mfaForm.reportValidity())return;const active=account,password=mfaForm.querySelector('input').value,action=mfaForm.querySelector('select').value;mfaForm.reset();mfaStatus.textContent='Bitte warten …';await operation(async()=>{let token=null,created=null;try{const session=await request('token?grant_type=password',{email:active.email,password});if(!session.access_token||session.user?.id!==active.id)throw Error('Konto konnte nicht bestätigt werden.');token=session.access_token;const factors=await verifiedFactors(token);if(action==='status'){mfaStatus.textContent=factors.length?'2FA aktiv ('+factors.length+' Faktor(en)).':'2FA nicht aktiviert.';return;}token=await requireMfa(token);if(action==='enable'){if(factors.length)throw Error('2FA ist bereits aktiv.');const f=await request('factors',{factor_type:'totp',friendly_name:'Meine Finanzen',issuer:'Meine Finanzen'},token);created=f.id;if(!created||!f.totp?.secret)throw Error('Einrichtung fehlgeschlagen.');const code=await setupCode(f.totp.secret);if(!code||hiddenDuring)throw Error('Einrichtung abgebrochen.');token=await verifyFactor(token,created,code);created=null;mfaStatus.textContent='2FA erfolgreich aktiviert.';}else{const list=factors.filter(f=>f.factor_type==='totp');if(!list.length)throw Error('Kein Authenticator eingerichtet.');const f=list.length===1?list[0]:list[Number(prompt('Authenticator entfernen: '+list.map((x,i)=>(i+1)+': '+(x.friendly_name||'Authenticator')).join(' · ')))-1];if(!f||!confirm('Diesen Authenticator wirklich entfernen?'))throw Error('Abgebrochen.');await request('factors/'+encodeURIComponent(f.id),null,token,'DELETE');mfaStatus.textContent='Authenticator entfernt. Status erneut prüfen.';}}finally{if(created&&token)try{await request('factors/'+encodeURIComponent(created),null,token,'DELETE');}catch(e){}if(token)try{await request('logout?scope=local',{},token);}catch(e){}}},err=>{mfaStatus.textContent=err.message;});};
+mfaForm.onsubmit=async e=>{e.preventDefault();if(!key||busy||!account||!mfaForm.reportValidity())return;const active=account,password=mfaForm.querySelector('input').value,action=mfaForm.querySelector('select').value;mfaForm.reset();mfaStatus.textContent='Bitte warten …';await operation(async()=>{let token=null,created=null;try{const session=await request('token?grant_type=password',{email:active.email,password});if(!session.access_token||session.user?.id!==active.id)throw Error('Konto konnte nicht bestätigt werden.');token=session.access_token;const factors=await verifiedFactors(token);if(action==='status'){mfaStatus.textContent=factors.length?'2FA aktiv ('+factors.length+' Faktor(en)).':'2FA nicht aktiviert.';return;}token=await requireMfa(token);if(action==='enable'){if(factors.length)throw Error('2FA ist bereits aktiv.');const f=await request('factors',{factor_type:'totp',friendly_name:'Finoveya',issuer:'Finoveya'},token);created=f.id;if(!created||!f.totp?.secret)throw Error('Einrichtung fehlgeschlagen.');const code=await setupCode(f.totp.secret);if(!code||hiddenDuring)throw Error('Einrichtung abgebrochen.');token=await verifyFactor(token,created,code);created=null;mfaStatus.textContent='2FA erfolgreich aktiviert.';}else{const list=factors.filter(f=>f.factor_type==='totp');if(!list.length)throw Error('Kein Authenticator eingerichtet.');const f=list.length===1?list[0]:list[Number(prompt('Authenticator entfernen: '+list.map((x,i)=>(i+1)+': '+(x.friendly_name||'Authenticator')).join(' · ')))-1];if(!f||!confirm('Diesen Authenticator wirklich entfernen?'))throw Error('Abgebrochen.');await request('factors/'+encodeURIComponent(f.id),null,token,'DELETE');mfaStatus.textContent='Authenticator entfernt. Status erneut prüfen.';}}finally{if(created&&token)try{await request('factors/'+encodeURIComponent(created),null,token,'DELETE');}catch(e){}if(token)try{await request('logout?scope=local',{},token);}catch(e){}}},err=>{mfaStatus.textContent=err.message;});};
 const previousRender=render;render=function(){previousRender();changePanel.hidden=!account;mfaPanel.hidden=!account;if(!key){mfaForm.reset();mfaStatus.textContent='';}if(!key){changeForm.reset();changeStatus.textContent='';}};
 
 const oldApp=showApp;showApp=function(){if(!selected){showLock();return;}oldApp();changePanel.hidden=!account;mfaPanel.hidden=!account;};
@@ -15526,27 +15543,107 @@ if(recovery){let token=fragment.get('access_token');fragment.delete('access_toke
 const cloudPanel=node('div','');cloudPanel.hidden=true;
 cloudPanel.innerHTML='<h2>Verschlüsselte Cloud-Sicherung</h2><p class="muted">Nur der verschlüsselte Tresor wird übertragen. Zur Wiederherstellung benötigst du das ursprüngliche Tresorpasswort. Face ID wird nicht übertragen.</p><label><input type="checkbox" id="cloudAutoV28"> Automatische Sicherung und verschlüsselt gemerkte Online-Sitzung</label><button type="button" id="cloudConnectV28">Online verbinden</button><button type="button" id="cloudBackupV28">Jetzt sichern</button><button type="button" id="cloudRestoreV28">Sicherung wiederherstellen</button><p role="status" id="cloudStatusV28"></p>';
 changePanel.after(cloudPanel);cloudPanel.style.cssText='margin:18px 0;padding:16px;border:1px solid #80808055;border-radius:16px';for(const b of cloudPanel.querySelectorAll('button'))b.style.cssText='display:block;width:100%;margin:8px 0';
-const cloudStatus=$('cloudStatusV28'),cloudAuto=$('cloudAutoV28');let cloudRunning=false,sessionRunning=false;
+function securePassword(label){return new Promise(resolve=>{const dialog=document.createElement('dialog');const f=document.createElement('form');const l=node('label',label);const input=node('input','');input.type='password';input.autocomplete='current-password';input.required=true;l.append(input);const ok=node('button','Bestätigen','primary'),cancel=node('button','Abbrechen');ok.type='submit';cancel.type='button';f.append(l,ok,cancel);dialog.append(f);document.body.append(dialog);let done=false;function finish(v){if(done)return;done=true;input.value='';window.removeEventListener('pagehide',abort);dialog.remove();resolve(v);}function abort(){finish(null);}f.onsubmit=e=>{e.preventDefault();finish(input.value);};cancel.onclick=abort;dialog.oncancel=e=>{e.preventDefault();abort();};window.addEventListener('pagehide',abort);try{dialog.showModal();}catch(e){abort();}});}
+const cloudStatus=$('cloudStatusV28'),cloudAuto=$('cloudAutoV28');cloudStatus.setAttribute('aria-live','polite');let cloudRunning=false,sessionRunning=false;
 const sessionName=a=>'financeCloudSessionV281:'+a.id;
-async function rememberSession(a){if(!key||account!==a||!cloudAuto.checked||!a.refresh)return;const k=key;const sealed=await seal(k,enc.encode(JSON.stringify({id:a.id,refresh:a.refresh})));if(key===k&&account===a&&cloudAuto.checked)localStorage.setItem(sessionName(a),JSON.stringify(sealed));}
-async function ensureSession(a){if(!key||account!==a)return false;if(a.token&&a.expires>Date.now()+60000)return true;if(sessionRunning)return false;sessionRunning=true;const k=key;try{const run=async()=>{let refresh=a.refresh;const stored=localStorage.getItem(sessionName(a));if(stored){const v=JSON.parse(dec.decode(await unseal(k,JSON.parse(stored))));if(v.id!==a.id)throw Error('Sitzung gehört zu anderem Konto.');refresh=v.refresh;}if(!refresh)return false;const v=await request('token?grant_type=refresh_token',{refresh_token:refresh});if(v.user?.id!==a.id||!v.access_token||!v.refresh_token)throw Error('Sitzung ungültig.');if(key!==k||account!==a)return false;a.token=v.access_token;a.refresh=v.refresh_token;a.expires=Date.now()+1000*(v.expires_in||3600);await rememberSession(a);return true;};return navigator.locks?await navigator.locks.request(sessionName(a),run):await run();}catch(e){if(account===a)cloudStatus.textContent='Online-Sitzung konnte nicht erneuert werden. Bitte erneut verbinden.';return false;}finally{sessionRunning=false;}}
+async function rememberSession(a){if(!key||account!==a||!cloudAuto.checked||!a.refresh||!navigator.locks)return;const k=key;const sealed=await seal(k,enc.encode(JSON.stringify({id:a.id,refresh:a.refresh})));if(key===k&&account===a&&cloudAuto.checked)localStorage.setItem(sessionName(a),JSON.stringify(sealed));}
+async function ensureSession(a){if(!key||account!==a||document.hidden)return false;if(a.token&&a.expires>Date.now()+60000)return true;if(sessionRunning)return false;sessionRunning=true;const k=key;try{const run=async()=>{if(key!==k||account!==a||document.hidden)return false;let refresh=a.refresh;const stored=cloudAuto.checked?localStorage.getItem(sessionName(a)):null;if(stored){const v=JSON.parse(dec.decode(await unseal(k,JSON.parse(stored))));if(v.id!==a.id)throw Error('Sitzung gehört zu anderem Konto.');refresh=v.refresh;}if(!refresh||key!==k||account!==a||document.hidden)return false;const v=await request('token?grant_type=refresh_token',{refresh_token:refresh});if(v.user?.id!==a.id||!v.access_token||!v.refresh_token)throw Error('Sitzung ungültig.');if(key!==k||account!==a)return false;a.token=v.access_token;a.refresh=v.refresh_token;a.expires=Date.now()+1000*(v.expires_in||3600);await rememberSession(a);return true;};if(!navigator.locks&&localStorage.getItem(sessionName(a)))throw Error('Automatische Sitzungserneuerung benötigt Browser-Unterstützung für sichere Sperren.');return navigator.locks?await navigator.locks.request(sessionName(a),run):await run();}catch(e){if(account===a)cloudStatus.textContent='Online-Sitzung konnte nicht erneuert werden. Bitte erneut verbinden.';return false;}finally{sessionRunning=false;}}
 
 function cloudMeta(id){try{return JSON.parse(localStorage.getItem('financeCloudMetaV28:'+id)||'null');}catch(e){return null;}}
 async function digest(raw){return b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(raw))));}
 async function cloudRequest(a,method,query,body){const res=await fetch(base+'/rest/v1/finance_backups?'+query,{method,headers:{apikey:pub,Authorization:'Bearer '+a.token,'Content-Type':'application/json',Prefer:'return=representation'},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});if(!res.ok){if(res.status===401||res.status===403){a.token=null;throw Error('Bitte erneut online verbinden.');}throw Error('Cloud-Anfrage fehlgeschlagen (HTTP '+res.status+'). Keine lokale Sicherung gelöscht.');}return res.json();}
 function cloudView(){cloudPanel.hidden=!account;cloudAuto.checked=!!account&&localStorage.getItem('financeCloudAutoV28:'+account.id)==='1';const m=account&&cloudMeta(account.id);cloudStatus.textContent=m?'Letzte bestätigte Sicherung: '+new Date(m.time).toLocaleString('de-DE'):'Noch keine bestätigte Cloud-Sicherung auf diesem Gerät.';}
 cloudAuto.onchange=()=>{if(!account||!key)return;localStorage.setItem('financeCloudAutoV28:'+account.id,cloudAuto.checked?'1':'0');if(cloudAuto.checked){rememberSession(account).then(()=>cloudSync(false)).catch(()=>cloudStatus.textContent='Sitzung konnte nicht gespeichert werden.');}else localStorage.removeItem(sessionName(account));};
-$('cloudConnectV28').onclick=async()=>{if(!account||!key||busy||cloudRunning)return;const a=account;const p=prompt('Kontopasswort für Cloud-Verbindung');if(!p)return;await operation(async()=>{const v=await request('token?grant_type=password',{email:a.email,password:p});if(v.user?.id!==a.id||!v.access_token)throw Error('Konto nicht bestätigt.');let session=v;const t=await requireMfa(v.access_token,x=>session=x);if(account!==a||hiddenDuring)throw Error('Verbindung abgebrochen.');a.token=t;a.refresh=session.refresh_token;a.expires=Date.now()+1000*(session.expires_in||3600);await rememberSession(a);cloudStatus.textContent='Online verbunden.';},e=>cloudStatus.textContent=e.message);};
-async function cloudSync(manual){if(!key||busy||!account||cloudRunning||document.hidden)return;const a=account,target=vault;if(!manual&&!cloudAuto.checked)return;cloudRunning=true;try{if(!await ensureSession(a)){cloudStatus.textContent='Bitte zuerst online verbinden.';return;}await pending;if(failed||!key||account!==a||vault!==target)return;const raw=localStorage.getItem(target);if(!raw)throw Error('Kein lokaler Tresor vorhanden.');record(raw);const hash=await digest(raw),meta=cloudMeta(a.id),q='user_id=eq.'+encodeURIComponent(a.id);const rows=await cloudRequest(a,'GET',q+'&select=revision,encrypted_data,updated_at');if(!key||account!==a||vault!==target)return;const remote=rows[0];let result;if(remote){const rh=await digest(remote.encrypted_data);if(rh===hash){result=remote;}else{if(!meta||meta.revision!==remote.revision||meta.hash!==rh)throw Error('Abweichender Cloud-Datenstand. Keine Daten überschrieben. Bitte Sicherung prüfen oder wiederherstellen.');result=(await cloudRequest(a,'PATCH',q+'&revision=eq.'+encodeURIComponent(remote.revision),{encrypted_data:raw,revision:remote.revision+1,updated_at:new Date().toISOString()}))[0];}}else{if(!manual&&!meta)return;if(meta)throw Error('Cloud-Sicherung fehlt unerwartet. Automatische Sicherung gestoppt.');result=(await cloudRequest(a,'POST','select=revision,updated_at',{user_id:a.id,encrypted_data:raw,revision:1,updated_at:new Date().toISOString()}))[0];}if(!result)throw Error('Synchronisierungskonflikt. Keine Daten überschrieben.');localStorage.setItem('financeCloudMetaV28:'+a.id,JSON.stringify({revision:result.revision,hash,time:result.updated_at}));if(account===a)cloudStatus.textContent='Letzte bestätigte Sicherung: '+new Date(result.updated_at).toLocaleString('de-DE')+(localStorage.getItem(target)===raw?' · Lokaler Speicherstand gesichert.':' · Neue Änderungen warten auf Sicherung.');}catch(e){if(account===a)cloudStatus.textContent=e.message;}finally{cloudRunning=false;}}
+$('cloudConnectV28').onclick=async()=>{if(!account||!key||busy||cloudRunning)return;const a=account;const p=await securePassword('Kontopasswort für Cloud-Verbindung');if(!p||!key||account!==a||busy||cloudRunning)return;await operation(async()=>{const v=await request('token?grant_type=password',{email:a.email,password:p});if(v.user?.id!==a.id||!v.access_token)throw Error('Konto nicht bestätigt.');let session=v;const t=await requireMfa(v.access_token,x=>session=x);if(account!==a||hiddenDuring)throw Error('Verbindung abgebrochen.');a.token=t;a.refresh=session.refresh_token;a.expires=Date.now()+1000*(session.expires_in||3600);await rememberSession(a);cloudStatus.textContent='Online verbunden.';},e=>cloudStatus.textContent=e.message);};
+async function cloudSync(manual){if(!key||busy||!account||cloudRunning||document.hidden)return;const a=account,target=vault;if(!manual&&!cloudAuto.checked)return;cloudRunning=true;cloudStatus.textContent='Cloud-Sicherung wird geprüft …';try{if(!await ensureSession(a)){cloudStatus.textContent='Bitte zuerst online verbinden.';return;}await pending;if(failed)throw Error('Lokales Speichern fehlgeschlagen. Cloud-Sicherung gestoppt.');if(!key||account!==a||vault!==target)return;const raw=localStorage.getItem(target);if(!raw)throw Error('Kein lokaler Tresor vorhanden.');record(raw);const hash=await digest(raw),meta=cloudMeta(a.id),q='user_id=eq.'+encodeURIComponent(a.id);const rows=await cloudRequest(a,'GET',q+'&select=revision,encrypted_data,updated_at');if(!key||account!==a||vault!==target||document.hidden)return;const remote=rows[0];let result;if(remote){const rh=await digest(remote.encrypted_data);if(!key||account!==a||vault!==target||document.hidden)return;if(rh===hash){result=remote;}else{if(!meta||meta.revision!==remote.revision||meta.hash!==rh)throw Error('Abweichender Cloud-Datenstand. Keine Daten überschrieben. Bitte Sicherung prüfen oder wiederherstellen.');result=(await cloudRequest(a,'PATCH',q+'&revision=eq.'+encodeURIComponent(remote.revision),{encrypted_data:raw,revision:remote.revision+1,updated_at:new Date().toISOString()}))[0];}}else{if(!manual&&!meta){cloudStatus.textContent='Noch keine Cloud-Sicherung. Bitte einmal Jetzt sichern wählen.';return;}if(meta)throw Error('Cloud-Sicherung fehlt unerwartet. Automatische Sicherung gestoppt.');result=(await cloudRequest(a,'POST','select=revision,updated_at',{user_id:a.id,encrypted_data:raw,revision:1,updated_at:new Date().toISOString()}))[0];}if(!result)throw Error('Synchronisierungskonflikt. Keine Daten überschrieben.');localStorage.setItem('financeCloudMetaV28:'+a.id,JSON.stringify({revision:result.revision,hash,time:result.updated_at}));if(account===a)cloudStatus.textContent='Letzte bestätigte Sicherung: '+new Date(result.updated_at).toLocaleString('de-DE')+(localStorage.getItem(target)===raw?' · Lokaler Speicherstand gesichert.':' · Neue Änderungen warten auf Sicherung.');}catch(e){if(account===a)cloudStatus.textContent=(e instanceof TypeError?'Verbindung unterbrochen. Lokale Daten bleiben erhalten; Sicherung nicht bestätigt.':e.message);}finally{cloudRunning=false;}}
 $('cloudBackupV28').onclick=()=>cloudSync(true);
-$('cloudRestoreV28').onclick=async()=>{if(!key||busy||cloudRunning||!account)return;const a=account,target=vault;if(!a.token){cloudStatus.textContent='Bitte zuerst online verbinden.';return;}await operation(async()=>{await pending;if(failed)throw Error('Lokales Speichern fehlgeschlagen.');const rows=await cloudRequest(a,'GET','user_id=eq.'+encodeURIComponent(a.id)+'&select=revision,encrypted_data,updated_at');const remote=rows[0];if(!remote)throw Error('Keine Cloud-Sicherung vorhanden.');const p=prompt('Ursprüngliches Tresorpasswort der Cloud-Sicherung');if(!p)throw Error('Abgebrochen.');const rec=record(remote.encrypted_data),k=await derive(p,un64(rec.salt));await read(k,rec);const hash=await digest(remote.encrypted_data);if(hiddenDuring||account!==a||vault!==target)throw Error('Abgebrochen.');if(!confirm('Cloud-Sicherung vom '+new Date(remote.updated_at).toLocaleString('de-DE')+' wiederherstellen? Der aktuelle lokale Tresor wird vorher als verschlüsselte Datei zum Download angeboten. Face ID muss neu eingerichtet werden.'))return;const old=localStorage.getItem(target);if(old){const url=URL.createObjectURL(new Blob([old],{type:'application/json'}));const link=node('a','');link.href=url;link.download='finanz-tresor-vor-wiederherstellung.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);if(!confirm('Hast du die lokale Sicherungsdatei sicher gespeichert? Erst dann fortfahren.'))return;localStorage.setItem(target+':beforeCloudRestore',old);}localStorage.setItem(target,remote.encrypted_data);localStorage.removeItem(faceVault);localStorage.setItem('financeCloudMetaV28:'+a.id,JSON.stringify({revision:remote.revision,hash,time:remote.updated_at}));showLock();$('message').textContent='Cloud-Sicherung wiederhergestellt. Bitte mit dem ursprünglichen Tresorpasswort entsperren.';},e=>cloudStatus.textContent=e.name==='OperationError'?'Tresorpasswort falsch oder Sicherung beschädigt.':e.message);};
-const cloudOldApp=showApp;showApp=function(){cloudOldApp();cloudView();if(account&&cloudAuto.checked){rememberSession(account).then(()=>cloudSync(false)).catch(()=>cloudStatus.textContent='Bitte erneut online verbinden.');}};
+$('cloudRestoreV28').onclick=async()=>{if(!key||busy||cloudRunning||!account)return;const a=account,target=vault;if(!await ensureSession(a)){cloudStatus.textContent='Bitte zuerst online verbinden.';return;}if(!key||account!==a||busy||cloudRunning)return;await operation(async()=>{await pending;if(failed)throw Error('Lokales Speichern fehlgeschlagen.');const rows=await cloudRequest(a,'GET','user_id=eq.'+encodeURIComponent(a.id)+'&select=revision,encrypted_data,updated_at');const remote=rows[0];if(!remote)throw Error('Keine Cloud-Sicherung vorhanden.');const p=await securePassword('Ursprüngliches Tresorpasswort der Cloud-Sicherung');if(!p)throw Error('Abgebrochen.');const rec=record(remote.encrypted_data),k=await derive(p,un64(rec.salt));await read(k,rec);const hash=await digest(remote.encrypted_data);if(hiddenDuring||account!==a||vault!==target)throw Error('Abgebrochen.');if(!confirm('Cloud-Sicherung vom '+new Date(remote.updated_at).toLocaleString('de-DE')+' wiederherstellen? Der aktuelle lokale Tresor wird vorher als verschlüsselte Datei zum Download angeboten. Face ID muss neu eingerichtet werden.'))return;const old=localStorage.getItem(target);if(old){const url=URL.createObjectURL(new Blob([old],{type:'application/json'}));const link=node('a','');link.href=url;link.download='finanz-tresor-vor-wiederherstellung.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);if(!confirm('Hast du die lokale Sicherungsdatei sicher gespeichert? Erst dann fortfahren.'))return;localStorage.setItem(target+':beforeCloudRestore',old);}localStorage.setItem(target,remote.encrypted_data);localStorage.removeItem(faceVault);localStorage.removeItem(sessionName(a));a.token=null;a.refresh=null;a.expires=0;localStorage.setItem('financeCloudMetaV28:'+a.id,JSON.stringify({revision:remote.revision,hash,time:remote.updated_at}));showLock();$('message').textContent='Cloud-Sicherung wiederhergestellt. Bitte mit dem ursprünglichen Tresorpasswort entsperren.';},e=>cloudStatus.textContent=e.name==='OperationError'?'Tresorpasswort falsch oder Sicherung beschädigt.':e.message);};
+const securityPanel=node('div','');securityPanel.hidden=true;securityPanel.innerHTML='<h2>Online-Sitzungen</h2><p class="muted">Beendet andere Online-Sitzungen. Bereits lokal gespeicherte Tresore werden nicht gelöscht. Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.</p><button type="button" id="revokeOthersV29">Andere Online-Sitzungen beenden</button><p role="status" id="revokeStatusV29"></p>';cloudPanel.after(securityPanel);const overview=node('div','');overview.innerHTML='<h2>Sicherheitsübersicht</h2><p id="securitySummaryV29" role="status"></p><button type="button" id="securityCheckV29">Online-Sicherheit prüfen</button><p id="securityOnlineV29" role="status"></p>';securityPanel.prepend(overview);
+function securityView(){if(!account||!key)return;$('securitySummaryV29').textContent='Lokaler Tresor: verschlüsselt · Biometrie: '+(localStorage.getItem(faceVault)?'eingerichtet':'nicht eingerichtet')+' · Automatische Cloud-Sicherung: '+(cloudAuto.checked?'aktiv':'aus')+' · Online-Sitzung: '+(account.token&&account.expires>Date.now()?'vorhanden':'nicht bestätigt');}
+$('securityCheckV29').onclick=async()=>{if(!account||!key||busy||cloudRunning)return;const a=account;try{if(!await ensureSession(a))throw Error('Bitte zuerst online verbinden.');const factors=await verifiedFactors(a.token);if(key&&account===a)$('securityOnlineV29').textContent='Zwei-Faktor-Schutz: '+(factors.length?'aktiv':'nicht aktiviert')+'.';}catch(e){if(key&&account===a)$('securityOnlineV29').textContent=e.message;}securityView();};
+const deletion=node('div','');deletion.innerHTML='<h2>Konto und Daten</h2><p class="muted">Eine Kontolöschung entfernt das Online-Konto und seine Cloud-Sicherung. Lokale Kopien auf anderen Geräten bleiben bestehen.</p><button type="button" id="deleteAccountV29" disabled>Konto dauerhaft löschen (noch nicht verfügbar)</button>';securityPanel.append(deletion);
+const exportPanel=node('div','');exportPanel.innerHTML='<h2>Meine Daten exportieren</h2><p class="muted">JSON enthält die lokal gespeicherten Finanzdaten im internen Datenformat (Geldbeträge in Cent). Die Datei ist nicht verschlüsselt. Kontopasswort und Online-Sitzung werden nicht exportiert.</p><button type="button" id="exportReadableV29">Finanzdaten als JSON exportieren</button><button type="button" id="forgetOnlineV29">Online-Verbindung auf diesem Gerät vergessen</button><p role="status" id="dataStatusV29"></p>';deletion.before(exportPanel);
+$('exportReadableV29').onclick=()=>{if(!key||busy)return;if(!confirm('Unverschlüsselte Finanzdaten exportieren? Bewahre die Datei sicher auf.'))return;operation(async()=>{await pending;if(failed||hiddenDuring||!key)throw Error('Export abgebrochen.');const snapshot=JSON.stringify({format:'finanz-app-data',version:1,exportedAt:new Date().toISOString(),data},null,2);const url=URL.createObjectURL(new Blob([snapshot],{type:'application/json'}));const a=node('a','');a.href=url;a.download='meine-finanzdaten.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('dataStatusV29').textContent='Export wurde zum Download angeboten.';},e=>$('dataStatusV29').textContent=e.message);};
+$('forgetOnlineV29').onclick=()=>{if(!key||!account||busy||cloudRunning||sessionRunning)return;if(!confirm('Automatische Cloud-Verbindung auf diesem Gerät deaktivieren? Deine Finanzdaten und Cloud-Sicherung bleiben erhalten.'))return;const a=account;localStorage.removeItem(sessionName(a));localStorage.setItem('financeCloudAutoV28:'+a.id,'0');a.token=null;a.refresh=null;a.expires=0;cloudView();securityView();$('dataStatusV29').textContent='Lokale Online-Verbindung vergessen. Keine serverseitige Abmeldung.';};
+
+
+$('revokeOthersV29').onclick=async()=>{if(!key||busy||!account||cloudRunning)return;const a=account;const p=await securePassword('Kontopasswort bestätigen');if(!p||!key||account!==a||busy)return;if(!confirm('Andere Online-Sitzungen wirklich beenden?'))return;await operation(async()=>{const v=await request('token?grant_type=password',{email:a.email,password:p});if(v.user?.id!==a.id||!v.access_token)throw Error('Konto nicht bestätigt.');let session=v;const t=await requireMfa(v.access_token,x=>session=x);if(hiddenDuring||account!==a)throw Error('Abgebrochen.');await request('logout?scope=others',{},t);a.token=t;a.refresh=session.refresh_token;a.expires=Date.now()+1000*(session.expires_in||3600);localStorage.removeItem(sessionName(a));await rememberSession(a);$('revokeStatusV29').textContent='Andere Online-Sitzungen wurden serverseitig beendet.';},e=>$('revokeStatusV29').textContent=e.message);};
+const resetOld=$('reset').onclick;$('reset').onclick=function(){if(account&&key){if(!confirm('Nur lokale Daten löschen? Die Cloud-Sicherung und das Online-Konto bleiben bestehen.'))return;}return resetOld.call(this);};
+const cloudLock=showLock;showLock=function(){const wasUnlocked=!!key;cloudLock();$('securityOnlineV29').textContent='';$('securitySummaryV29').textContent='';if(wasUnlocked&&account){account.token=null;account.refresh=null;account.expires=0;display();}};
+const cloudOldApp=showApp;showApp=function(){cloudOldApp();cloudView();securityPanel.hidden=!account;securityView();if(account&&cloudAuto.checked){rememberSession(account).then(()=>cloudSync(false)).catch(()=>cloudStatus.textContent='Bitte erneut online verbinden.');}};
 const cloudOldSave=save;save=function(){const result=cloudOldSave();if(result&&typeof result.then==='function')result.then(()=>cloudSync(false));return result;};
 window.addEventListener('online',()=>cloudSync(false));document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync(false);});setInterval(()=>cloudSync(false),60000);
 const privacy=$('privacyPanelV25');if(privacy)privacy.append(node('p','Bei Online-Anmeldung verarbeitet Supabase E-Mail-Adresse, Anmeldedaten und technische Verbindungsdaten; Brevo versendet E-Mails. Finanzdaten bleiben im lokalen Tresor; bei freiwilliger Cloud-Sicherung wird der verschlüsselte Tresor an Supabase übertragen. Lokales Löschen löscht weder Online-Konto noch Cloud-Sicherung.','muted'));
-const v=$('premiumVersionV8');if(v)v.textContent='Version 2.8.1 · Automatische Cloud-Verbindung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.9-dev · Release-Vorbereitung';
 display();
 if(!recovery&&!fragment.has('access_token')&&!fragment.has('error')&&!fragment.has('error_code')){try{const remembered=JSON.parse(localStorage.getItem(rememberedKey)||'null');if(remembered&&typeof remembered.email==='string'&&localStorage.getItem(names(remembered.id)[0]))choose({id:remembered.id,email:remembered.email,token:null}).then(()=>{if(!document.hidden)offerBiometry();}).catch(()=>{});}catch(e){}}
+})();
+</script>
+<style id="releaseDesignV30">
+#app,#lock{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#lock{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:32px}
+#app :is(.amount,.metric,strong),#balance{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app :is(input,select,textarea),#lock :is(input,select,textarea),dialog input{font-size:16px}
+:where(button,input,select,textarea,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#accountAuthV26Panel button,#lock button,#app .setting summary{min-height:44px}
+#accountAuthV26Panel input[type=checkbox]{width:auto;accent-color:var(--accent)}
+#accountAuthV26Panel button[type=button]{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+#cloudConnectV28,#cloudBackupV28,#cloudRestoreV28,#securityCheckV29,#revokeOthersV29,#exportReadableV29,#forgetOnlineV29,#deleteAccountV29{min-height:44px;width:100%;margin:6px 0}
+#securitySummaryV29,#securityOnlineV29,#cloudStatusV28,#dataStatusV29{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#deleteAccountV29{background:#713737;color:white}
+dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog button{min-height:44px;width:100%;margin-top:8px}
+#nav{bottom:0!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+#nav button{min-height:44px}
+#app{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+@media(min-width:768px){#app{max-width:980px;padding-inline:32px}#nav{max-width:980px;margin-inline:auto;border-radius:20px 20px 0 0}#app>header h1{font-size:34px}}
+@media(max-width:360px){#app .grid{gap:8px}#app .grid .card{padding:12px}#app .metric{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script id="releaseDesignSetupV30">
+(function(){
+const slider=document.getElementById('navOffsetV206');if(slider){const panel=slider.closest('details');if(panel)panel.hidden=true;}
+const version=document.getElementById('premiumVersionV8');if(version)version.textContent='Version 3.1-dev · Release-Vorbereitung';
+const email=document.getElementById('authEmailV26'),password=document.getElementById('authPasswordV26');
+for(const input of [email,password])if(input&&input.previousElementSibling?.tagName==='LABEL')input.previousElementSibling.htmlFor=input.id;
+})();
+</script>
+<style id="customSettingsV30">
+.customThemeEditorV30{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.customThemeEditorV30 label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+#app .customThemeEditorV30 input[type=color]{width:64px;height:44px;padding:3px;margin:4px 0}
+.customThemeEditorV30 button{width:100%;margin-top:8px}
+[data-custom-theme] #app .card,[data-custom-theme] #lock .card{color:var(--custom-card-ink)}
+[data-custom-theme] #app .card :is(label,small,.muted,summary){color:inherit}
+[data-custom-theme] #app :is(.premiumHero,.balance,.accountV9Hero){background:var(--hero);color:var(--heroText)}
+[data-custom-theme] #app :is(.premiumHero,.balance,.accountV9Hero) :is(small,.green,.red){color:var(--heroText)}
+[data-custom-theme] #app .card :is(.green,.red){color:inherit}
+.settingsGroupV30{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:24px 0 10px}
+#settingsSearchV30{margin-bottom:12px}
+</style>
+<script id="settingsOrganizeV30">
+(function(){const settings=$('settings');const groups=[['Darstellung & Design',/erscheinungsbild|farbdesign|dashboard-reihenfolge|darstellung & leistung/i],['Finanzen & Budget',/finanzprofil|fixkosten|kategorien|wünsche|buchungsvorlagen|finanzsimulation|abo-optimierung|jahresrückblick|finanzkalender/i],['Import & Automatisierung',/import|smart connect|smart contracts|smart automation|smart-suche|notifications|erinnerungen/i],['Konto & Sicherheit',/biometrie|passwort|sicherheit & speicher/i],['Datenschutz & Sicherungen',/datensicherung|datenschutz/i],['App & Hilfe',/.*/]];
+const panels=Array.from(settings.children).filter(x=>x.tagName==='DETAILS'&&!x.hidden);const search=node('input','');search.id='settingsSearchV30';search.type='search';search.placeholder='Einstellungen suchen';search.setAttribute('aria-label','Einstellungen suchen');settings.querySelector('h2').after(search);
+for(const p of Array.from(settings.children))if(p.tagName==='P'&&/^(PERSONALISIERUNG|FINANZEN|SICHERHEIT & DATEN)$/.test(p.textContent.trim()))p.hidden=true;
+const sections=[];for(const [name,rx] of groups){const matching=panels.filter(p=>!p.dataset.settingsGrouped&&rx.test(p.querySelector('summary')?.textContent||''));if(!matching.length)continue;const heading=node('h3',name,'settingsGroupV30');settings.append(heading);for(const p of matching){p.dataset.settingsGrouped='1';settings.append(p);}sections.push({heading,matching});}
+search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('de');for(const {heading,matching} of sections){for(const p of matching)p.hidden=!!q&&!p.textContent.toLocaleLowerCase('de').includes(q);heading.hidden=matching.every(p=>p.hidden);}};
+})();
+</script>
+<script id="premiumPreviewV32">
+(function(){
+const panel=node('details','','setting card');panel.id='premiumOfferV32';
+panel.innerHTML='<summary>Premium · Vorschau</summary><div class="settingbody"><h2>Finoveya Premium</h2><p class="muted">Geplantes Angebot – noch nicht buchbar.</p><div class="amount">4,99 € <small>/ Monat</small></div><p>Geplant: erweiterte Finanzsimulationen, detaillierte Analysen und intelligente Import- und Automatisierungsfunktionen.</p><p>Grundfunktionen, individuelle Farben, Verschlüsselung, Face ID und Datenschutz bleiben kostenlos.</p><button type="button" class="primary" disabled>Noch nicht verfügbar</button><p class="muted">Es wird kein Kauf ausgelöst. Bestehende Funktionen bleiben in dieser Entwicklungsversion verfügbar.</p></div>';
+const settings=$('settings');const headings=Array.from(settings.querySelectorAll('.settingsGroupV30'));const last=headings.find(h=>h.textContent==='App & Hilfe');if(last)last.after(panel);else settings.append(panel);
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vorbereitung';
+})();
+</script>
+<script id="legalPreviewV33">
+(function(){
+const privacy=$('privacyPanelV25');if(!privacy)return;
+const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
+(privacy.querySelector('.settingbody')||privacy).append(panel);
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.3-dev · Release-Vorbereitung';
 })();
 </script>
 </body>
