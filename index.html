@@ -261,7 +261,7 @@ margin:2px}
 background:#713737;
 color:#fff}
 </style>
-<style id="finoveyaBrandStyleV34">.finoveyaBrandV34{background:#151518;color:#e5b49e;border:1px solid #b9877355;border-radius:24px;padding:38px 12px 30px;text-align:center}.finoveyaWordV34{display:block;font-size:clamp(23px,6vw,34px);font-weight:650;letter-spacing:.18em}.finoveyaBrandV34 p{color:#e5b49e;font-size:14px;margin:12px 0 0}.finoveyaBrandV34:after{content:"";display:block;width:60px;height:1px;background:#b98773;margin:22px auto 0}</style></head>
+<style id="finoveyaBrandStyleV34">.finoveyaBrandV34{background:#151518;color:#e5b49e;border:1px solid #b9877355;border-radius:24px;padding:38px 12px 30px;text-align:center}.finoveyaWordV34{display:block;font-size:clamp(23px,6vw,34px);font-weight:650;letter-spacing:.18em}.finoveyaBrandV34 p{color:#e5b49e;font-size:14px;margin:12px 0 0}.finoveyaBrandV34:after{content:"";display:block;width:60px;height:1px;background:#b98773;margin:22px auto 0}</style><style>.premiumBrandV36{background:#151518;color:#e5b49e;padding:24px;border-radius:20px;text-align:center;margin-bottom:16px}.premiumBrandV36 small,.premiumBrandV36 p{color:#e5b49e}.premiumBrandV36 .amount{color:#fff}</style></head>
 <body>
 <div id="lock">
 <div style="text-align:center;margin:30px 0">
@@ -15631,7 +15631,7 @@ search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('de');for(cons
 <script id="premiumPreviewV32">
 (function(){
 const panel=node('details','','setting card');panel.id='premiumOfferV32';
-panel.innerHTML='<summary>Premium · Vorschau</summary><div class="settingbody"><h2>Finoveya Premium</h2><p class="muted">Geplantes Angebot – noch nicht buchbar.</p><div class="amount">4,99 € <small>/ Monat</small></div><p>Geplant: erweiterte Finanzsimulationen, detaillierte Analysen und intelligente Import- und Automatisierungsfunktionen.</p><p>Grundfunktionen, individuelle Farben, Verschlüsselung, Face ID und Datenschutz bleiben kostenlos.</p><button type="button" class="primary" disabled>Noch nicht verfügbar</button><p class="muted">Es wird kein Kauf ausgelöst. Bestehende Funktionen bleiben in dieser Entwicklungsversion verfügbar.</p></div>';
+panel.innerHTML='<summary>Premium · Vorschau</summary><div class="settingbody"><div class="premiumBrandV36"><h2>Finoveya Premium</h2><p>Mehr Möglichkeiten für deine Finanzplanung.</p><div class="amount">4,99 € <small>/ Monat</small></div><p>Geplanter Preis · noch nicht buchbar</p></div><p>Geplant: erweiterte Finanzsimulationen, detaillierte Analysen und intelligente Import- und Automatisierungsfunktionen.</p><p>Grundfunktionen, individuelle Farben, Verschlüsselung, Face ID und Datenschutz bleiben kostenlos.</p><button type="button" class="primary" disabled>Premium freischalten</button><button type="button" class="primary" disabled>Käufe wiederherstellen</button><p class="muted">Geplant als monatlich verlängerbares Apple-Abonnement. Verwaltung und Kündigung später über die Apple-Abonnementeinstellungen.</p><p class="muted">Es wird kein Kauf ausgelöst. Bestehende Funktionen bleiben in dieser Entwicklungsversion verfügbar.</p></div>';
 const settings=$('settings');const headings=Array.from(settings.querySelectorAll('.settingsGroupV30'));const last=headings.find(h=>h.textContent==='App & Hilfe');if(last)last.after(panel);else settings.append(panel);
 const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vorbereitung';
 })();
@@ -15641,7 +15641,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.1-dev · Premium-Vorschau';
 })();
 </script>
 </body>
