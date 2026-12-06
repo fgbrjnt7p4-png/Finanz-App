@@ -522,7 +522,7 @@ color:#fff}
 <summary>🔒 Passwort & Sicherheit</summary>
 <div class="settingbody">
 <button class="primary" id="manualLock">App jetzt sperren</button>
-<p class="muted">Passwort sicher aufbewahren. Automatische Sperre nach fünf Minuten und beim Verlassen der App.</p>
+<p class="muted">Passwort sicher aufbewahren. Die App bleibt beim App-Wechsel entsperrt. Beim Neuladen oder nach dem Schließen ist eine erneute Entsperrung erforderlich.</p>
 </div>
 </details>
 <details class="setting card" id="backupPanel">
@@ -604,7 +604,7 @@ async function write(k,s,d){
   )}
 function restart(){
   clearTimeout(timer);
-  if(key&&!busy)timer=setTimeout(lockApp,300000)}
+  // No inactivity timeout: keep the key only in this page's memory.}
 function save(){
   if(!key||busy)return;
   const k=key,s=salt,snapshot=JSON.stringify(data),targetVault=vault;
@@ -670,7 +670,7 @@ async function operation(fn,onError){
     onError(e)}
   finally{
     busy=false;
-    if(key&&(hiddenDuring||document.hidden))await lockApp();
+    if(key&&hiddenDuring)await lockApp();
     else restart()}
   }
 $('unlockForm').onsubmit=e=>{
@@ -1009,10 +1009,9 @@ form('purchaseForm',()=>{
 restart,{
   passive:true}
 ));
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&key&&!busy)lockApp();
-  else if(document.hidden&&busy)hiddenDuring=true}
-);
+// Switching apps does not lock the vault. Page navigation does.
+window.addEventListener('pagehide',()=>{if(key)lockApp();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&key)lockApp();});
 showLock();
 </script>
 <script>
@@ -15516,7 +15515,7 @@ const fragment=new URLSearchParams(location.hash.slice(1));
 const recovery=fragment.get('type')==='recovery'&&fragment.get('access_token')&&!fragment.has('error')&&!fragment.has('error_code');if(fragment.has('access_token')||fragment.has('error')||fragment.has('error_code')){history.replaceState(null,'',location.pathname+location.search);status.textContent=fragment.has('error')||fragment.has('error_code')?'Bestätigungslink fehlgeschlagen oder abgelaufen.':'E-Mail-Link geöffnet. Bitte melde dich mit deinem Kontopasswort an.';}
 if(recovery){let token=fragment.get('access_token');fragment.delete('access_token');fragment.delete('refresh_token');const reset=node('form');reset.innerHTML='<h2>Neues Kontopasswort</h2><p>Das bisherige Tresorpasswort bleibt unverändert. Bewahre es auf.</p><label>Neues Passwort<input type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><label>Passwort wiederholen<input type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="primary" type="submit">Passwort speichern</button><button type="button">Abbrechen</button><p role="status"></p>';card.append(reset);form.hidden=true;forgot.hidden=true;$('authLocalV26').hidden=true;status.textContent='';const inputs=reset.querySelectorAll('input'),buttons=reset.querySelectorAll('button'),msg=reset.querySelector('[role=status]');function finish(message){token=null;reset.remove();form.hidden=false;forgot.hidden=false;$('authLocalV26').hidden=false;status.textContent=message;}buttons[1].onclick=()=>{if(!working)finish('Passwortänderung abgebrochen.');};reset.onsubmit=async e=>{e.preventDefault();if(working||!token||!reset.reportValidity())return;if(inputs[0].value!==inputs[1].value){msg.textContent='Passwörter stimmen nicht überein.';return;}working=true;buttons.forEach(b=>b.disabled=true);try{await request('user',{password:inputs[0].value},token,'PUT');try{await request('logout?scope=local',{},token);}catch(e){}finish('Kontopasswort geändert. Bitte anmelden. Für einen bestehenden Tresor gilt weiterhin das bisherige Tresorpasswort.');}catch(e){msg.textContent=e instanceof TypeError?'Verbindung fehlgeschlagen.':e.message;}finally{inputs.forEach(i=>i.value='');buttons.forEach(b=>b.disabled=false);working=false;}};}
 const privacy=$('privacyPanelV25');if(privacy)privacy.append(node('p','Bei Online-Anmeldung verarbeitet Supabase E-Mail-Adresse, Anmeldedaten und technische Verbindungsdaten; Brevo versendet E-Mails. Finanzdaten bleiben im separaten lokalen Tresor. Lokales Löschen löscht kein Online-Konto.','muted'));
-const v=$('premiumVersionV8');if(v)v.textContent='Version 2.6.4 · Komfort & Sicherheit';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 2.6.5 · App-Sperre';
 display();
 if(!fragment.has('access_token')&&!fragment.has('error')&&!fragment.has('error_code')){try{const remembered=JSON.parse(localStorage.getItem(rememberedKey)||'null');if(remembered&&typeof remembered.email==='string'&&localStorage.getItem(names(remembered.id)[0]))choose({id:remembered.id,email:remembered.email,token:null}).then(()=>{if(!document.hidden)offerBiometry();}).catch(()=>{});}catch(e){}}
 })();
