@@ -1031,20 +1031,26 @@ const themes={
 '#54432a','#f0dfb8','#76551b'],
  colorful:['Colorful','#93aaff','#f5a3bc','#ffd17e','#141620','#252838',
 '#f6f7fc','#414f8b','#dce3ff','#414f8b'],
+ rose:['Rosé','#f5a8c9','#f7c5d8','#c9a6f0','#261821','#392633','#fff0f6','#8c4265','#f6c6dc','#a52e65'],
+ blush:['Blush Pink','#ffb5c5','#f6d2b8','#d6b7ed','#291c24','#402c36','#fff5f7','#94475e','#ffdae3','#a33358'],
+ lavender:['Lavender','#c6b5ff','#f2b6dc','#a7d8ed','#211b32','#332a48','#f6f1ff','#665099','#e6dbff','#6845a4'],
+ mint:['Mint','#8ce3c8','#b9e8a7','#9cccf5','#142923','#203d35','#effbf5','#286b59','#c5f0df','#176b55'],
+ midnight:['Midnight','#aabfff','#a9b5d0','#82d8e6','#111522','#20283a','#f0f3fa','#263c69','#d5dff5','#3453a0'],
  sunset:['Sunset','#ffae79','#f38aa6','#c0a3ef','#26181d','#38262d',
 '#fff3ed','#984d54','#ffd9c5','#984d54']}
 ;
 const mq=matchMedia('(prefers-color-scheme: dark)');
 let mode='system',theme='hybrid';
+const customDefaults={bg:'#fff0f6',surface:'#ffffff',accent:'#a52e65',hero:'#f6c6dc',c2:'#e8a5c7',c3:'#a994df'};let custom={...customDefaults};const validColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);try{const c=JSON.parse(localStorage.getItem('finanzCustomThemeV30')||'{}');for(const k of Object.keys(custom))if(validColor(c[k]))custom[k]=c[k];}catch(e){}
 try{
 const saved=JSON.parse(localStorage.getItem('finanzAppAppearanceV6')||'{}');
 if(['light','dark','system'].includes(saved.mode))mode=saved.mode;
-if(Object.hasOwn(themes,saved.theme))theme=saved.theme}
+if(saved.theme==='custom'||Object.hasOwn(themes,saved.theme))theme=saved.theme}
 catch(e){
 }
 const select=document.getElementById('appearance'), choices=document.getElementById('themeChoices');
 function apply(){
-const t=themes[theme],dark=mode==='dark'||(mode==='system'&&mq.matches),
+const t=themes[theme]||themes.rose,dark=mode==='dark'||(mode==='system'&&mq.matches),
 root=document.documentElement;
 const vars={
 bg:dark?t[4]:t[6],surface:dark?t[5]:'#ffffff',fg:dark?'#ffffff':'#202638',
@@ -1053,6 +1059,7 @@ line:dark?'#ffffff28':'#cbd1da',c1:t[1],c2:t[2],c3:t[3],positive:dark?'#83d9a1':
 negative:dark?'#ff9e9e':'#a32d40',buttonText:dark?'#15202b':'#ffffff',
 heroText:dark||theme==='hybrid'?'#ffffff':'#202638'}
 ;
+if(theme==='custom'){const lum=h=>{const a=h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2];};const ink=h=>lum(h)>.179?'#000000':'#ffffff';Object.assign(vars,custom,{fg:ink(custom.bg),muted:ink(custom.bg),buttonText:ink(custom.accent),heroText:ink(custom.hero),c1:custom.accent,line:ink(custom.bg)+'55',positive:ink(custom.bg),negative:ink(custom.bg)});root.style.setProperty('--custom-card-ink',ink(custom.surface));root.dataset.customTheme='1';}else{delete root.dataset.customTheme;root.style.removeProperty('--custom-card-ink');}
 for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,
 v);
 root.style.colorScheme=dark?'dark':'light';
@@ -1085,6 +1092,9 @@ theme=id;
 persist()}
 ;
 choices.append(b)}
+const editor=document.createElement('div');editor.className='customThemeEditorV30';const title=document.createElement('h2');title.textContent='Eigenes Farbdesign';editor.append(title);const hint=document.createElement('p');hint.className='muted';hint.textContent='Wähle deine Farben frei. Dein eigenes Design bleibt auf diesem Gerät gespeichert und ist unabhängig vom Hell-/Dunkelmodus.';editor.append(hint);
+const inputs={};for(const [k,label] of Object.entries({bg:'Hintergrund',surface:'Karten',accent:'Akzent & Buttons',hero:'Kontostand-Karte',c2:'Diagrammfarbe 2',c3:'Diagrammfarbe 3'})){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='color';input.value=custom[k];inputs[k]=input;l.append(input);editor.append(l);input.oninput=()=>{custom[k]=input.value;theme='custom';try{localStorage.setItem('finanzCustomThemeV30',JSON.stringify(custom));}catch(e){}persist();};}
+const use=document.createElement('button');use.type='button';use.textContent='Eigenes Design verwenden';use.onclick=()=>{theme='custom';persist();};editor.append(use);const reset=document.createElement('button');reset.type='button';reset.textContent='Eigene Farben zurücksetzen';reset.onclick=()=>{custom={...customDefaults};for(const k of Object.keys(inputs))inputs[k].value=custom[k];try{localStorage.removeItem('finanzCustomThemeV30');}catch(e){}theme='custom';persist();};editor.append(reset);choices.after(editor);
 select.onchange=()=>{
 mode=select.value;
 persist()}
@@ -15592,6 +15602,27 @@ const slider=document.getElementById('navOffsetV206');if(slider){const panel=sli
 const version=document.getElementById('premiumVersionV8');if(version)version.textContent='Version 3.0-dev · Release-Vorbereitung';
 const email=document.getElementById('authEmailV26'),password=document.getElementById('authPasswordV26');
 for(const input of [email,password])if(input&&input.previousElementSibling?.tagName==='LABEL')input.previousElementSibling.htmlFor=input.id;
+})();
+</script>
+<style id="customSettingsV30">
+.customThemeEditorV30{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.customThemeEditorV30 label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+#app .customThemeEditorV30 input[type=color]{width:64px;height:44px;padding:3px;margin:4px 0}
+.customThemeEditorV30 button{width:100%;margin-top:8px}
+[data-custom-theme] #app .card,[data-custom-theme] #lock .card{color:var(--custom-card-ink)}
+[data-custom-theme] #app .card :is(label,small,.muted,summary){color:inherit}
+[data-custom-theme] #app :is(.premiumHero,.balance,.accountV9Hero){background:var(--hero);color:var(--heroText)}
+[data-custom-theme] #app :is(.premiumHero,.balance,.accountV9Hero) :is(small,.green,.red){color:var(--heroText)}
+[data-custom-theme] #app .card :is(.green,.red){color:inherit}
+.settingsGroupV30{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:24px 0 10px}
+#settingsSearchV30{margin-bottom:12px}
+</style>
+<script id="settingsOrganizeV30">
+(function(){const settings=$('settings');const groups=[['Darstellung & Design',/erscheinungsbild|farbdesign|dashboard-reihenfolge|darstellung & leistung/i],['Finanzen & Budget',/finanzprofil|fixkosten|kategorien|wünsche|buchungsvorlagen|finanzsimulation|abo-optimierung|jahresrückblick|finanzkalender/i],['Import & Automatisierung',/import|smart connect|smart contracts|smart automation|smart-suche|notifications|erinnerungen/i],['Konto & Sicherheit',/biometrie|passwort|sicherheit & speicher/i],['Datenschutz & Sicherungen',/datensicherung|datenschutz/i],['App & Hilfe',/.*/]];
+const panels=Array.from(settings.children).filter(x=>x.tagName==='DETAILS'&&!x.hidden);const search=node('input','');search.id='settingsSearchV30';search.type='search';search.placeholder='Einstellungen suchen';search.setAttribute('aria-label','Einstellungen suchen');settings.querySelector('h2').after(search);
+for(const p of Array.from(settings.children))if(p.tagName==='P'&&/^(PERSONALISIERUNG|FINANZEN|SICHERHEIT & DATEN)$/.test(p.textContent.trim()))p.hidden=true;
+const sections=[];for(const [name,rx] of groups){const matching=panels.filter(p=>!p.dataset.settingsGrouped&&rx.test(p.querySelector('summary')?.textContent||''));if(!matching.length)continue;const heading=node('h3',name,'settingsGroupV30');settings.append(heading);for(const p of matching){p.dataset.settingsGrouped='1';settings.append(p);}sections.push({heading,matching});}
+search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('de');for(const {heading,matching} of sections){for(const p of matching)p.hidden=!!q&&!p.textContent.toLocaleLowerCase('de').includes(q);heading.hidden=matching.every(p=>p.hidden);}};
 })();
 </script>
 </body>
