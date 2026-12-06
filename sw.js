@@ -1,6 +1,6 @@
 
 
-const CACHE = 'finanz-app-v261-smart-login';
+const CACHE = 'finanz-app-v262-auth';
 
 
 const FILES = [
