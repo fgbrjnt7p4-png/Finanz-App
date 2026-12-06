@@ -3,9 +3,10 @@
   "version": "3.4.0",
   "private": true,
   "scripts": {
-    "build": "node scripts/build-web.mjs",
+    "build": "npm run check && node scripts/build-web.mjs",
     "ios:sync": "npm run build && cap sync ios",
-    "ios:add": "npm run build && cap add ios"
+    "ios:add": "npm run build && cap add ios",
+    "check": "node scripts/check-web.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^8.0.0",
