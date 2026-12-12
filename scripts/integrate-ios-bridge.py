@@ -8,7 +8,7 @@ assert delegate.is_file() and storyboard.is_file(), "Unexpected Capacitor templa
 swift = delegate.read_text()
 assert "import Capacitor" in swift and "FinoveyaCapabilitiesPlugin" not in swift
 # Append to an existing compiled source to avoid fragile project-file edits.
-swift += "\n" + source + """
+swift += "\n" + Path("native-prototypes/ios/VaultKeyStore.swift").read_text() + "\n" + source + """
 @objc(FinoveyaBridgeViewController)
 class FinoveyaBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
