@@ -15520,6 +15520,8 @@ const previousRender=render;render=function(){previousRender();changePanel.hidde
 
 const oldApp=showApp;showApp=function(){if(!selected){showLock();return;}oldApp();changePanel.hidden=!account;mfaPanel.hidden=!account;};
 const forgot=node('button','Passwort vergessen');forgot.type='button';form.after(forgot);
+const resend=node('button','Bestätigungs-E-Mail erneut senden');resend.type='button';forgot.after(resend);
+resend.onclick=async()=>{if(working||selected)return;const email=$('authEmailV26');if(!email.reportValidity())return;working=true;resend.disabled=true;status.textContent='Bitte warten …';try{await request('resend?redirect_to='+encodeURIComponent(redirect),{type:'signup',email:email.value.trim()});status.textContent='Falls eine Bestätigung aussteht, erhältst du eine neue E-Mail. Bitte prüfe auch den Spam-Ordner.';}catch(e){status.textContent=e instanceof TypeError?'Verbindung fehlgeschlagen.':e.message;}finally{working=false;resend.disabled=false;}};
 const redirect='https://fgbrjnt7p4-png.github.io/Finanz-App/';
 forgot.onclick=async()=>{if(working||selected)return;const email=$('authEmailV26');if(!email.reportValidity())return;working=true;forgot.disabled=true;status.textContent='Bitte warten …';try{await request('recover?redirect_to='+encodeURIComponent(redirect),{email:email.value.trim()});status.textContent='Falls ein Konto besteht, erhältst du einen Link zum Zurücksetzen. Öffne ihn in Safari.';}catch(e){status.textContent=e instanceof TypeError?'Verbindung fehlgeschlagen.':e.message;}finally{working=false;forgot.disabled=false;}};
 const fragment=new URLSearchParams(location.hash.slice(1));
