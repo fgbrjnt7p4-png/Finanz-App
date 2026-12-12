@@ -19,13 +19,17 @@ struct FinanceReminder {
     }
 }
 enum ReminderError: Error { case permissionDenied, invalidSchedule }
-struct FinanceReminderScheduler {
+actor FinanceReminderScheduler {
     private let center = UNUserNotificationCenter.current()
     private let prefix = "finance.reminder."
+    private var changing = false
     func requestPermission() async throws -> Bool {
         try await center.requestAuthorization(options: [.alert, .sound])
     }
     func replace(_ reminders: [FinanceReminder]) async throws {
+        guard !changing else { throw ReminderError.invalidSchedule }
+        changing = true
+        defer { changing = false }
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { throw ReminderError.permissionDenied }
         let upcoming = reminders.filter { $0.date.timeIntervalSinceNow > 1 }.sorted { $0.date < $1.date }
@@ -38,7 +42,7 @@ struct FinanceReminderScheduler {
         for reminder in selected {
             let id = prefix + reminder.id.uuidString
             let content = UNMutableNotificationContent()
-            content.title = reminder.kind.title
+            content.title = "Finoveya-Erinnerung"
             content.body = "Öffne deine Finanz-App für weitere Informationen."
             content.sound = .default
             let delay = reminder.date.timeIntervalSinceNow
@@ -49,7 +53,10 @@ struct FinanceReminderScheduler {
         }
         center.removePendingNotificationRequests(withIdentifiers: pending.filter { $0.identifier.hasPrefix(prefix) && !keep.contains($0.identifier) }.map { $0.identifier })
     }
-    func clear() async {
+    func clear() async throws {
+        guard !changing else { throw ReminderError.invalidSchedule }
+        changing = true
+        defer { changing = false }
         let pending = await center.pendingNotificationRequests()
         center.removePendingNotificationRequests(withIdentifiers: pending.filter { $0.identifier.hasPrefix(prefix) }.map { $0.identifier })
         let delivered = await center.deliveredNotifications()
