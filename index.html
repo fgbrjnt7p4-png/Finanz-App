@@ -15621,7 +15621,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.4-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.5-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15637,6 +15637,26 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.4-dev · Release-V
 </style>
 <script id="settingsPolishV343">
 (function(){const search=$('settingsSearchV30');if(!search)return;const status=node('p','');status.id='settingsSearchStatusV343';status.setAttribute('role','status');status.hidden=true;search.after(status);const previous=search.oninput;search.oninput=function(){previous.call(this);const q=search.value.trim();const count=Array.from($('settings').children).filter(p=>p.tagName==='DETAILS'&&!p.hidden).length;status.hidden=!q;status.textContent=count?count+' passende Einstellungsbereiche':'Keine passenden Einstellungen. Versuche einen anderen Suchbegriff.';};})();
+</script>
+<style id="dashboardV345">
+#dashboardMonthV345 .monthMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#dashboardMonthV345 .monthMetrics>div{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+#dashboardMonthV345 strong{display:block;font-size:clamp(16px,4vw,23px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#dashboardMonthV345 .monthControls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#dashboardMonthV345 .monthControls button{width:auto;min-width:44px;margin:0}
+#dashboardMonthV345 .monthControls span{text-align:center;font-weight:600}
+#dashboardMonthV345 p{margin:10px 0 0}
+</style>
+<script id="dashboardLogicV345">
+(function(){
+const card=node('div','','card');card.id='dashboardMonthV345';
+card.innerHTML='<h2>Monatsüberblick</h2><div class="monthControls"><button type="button" aria-label="Vorheriger Monat">‹</button><span aria-live="polite"></span><button type="button" aria-label="Nächster Monat">›</button></div><div class="monthMetrics"><div><small>Einnahmen</small><strong></strong></div><div><small>Ausgaben</small><strong></strong></div><div><small>Sparbuchungen</small><strong></strong></div><div><small>Nettozufluss</small><strong></strong></div></div><p class="muted" role="status"></p><small>Nur erfasste Buchungen; keine Prognose. Sparbuchungen sind im Nettozufluss abgezogen.</small>';
+const home=$('home');home.append(card);const [back,next]=card.querySelectorAll('button'),label=card.querySelector('.monthControls span'),values=card.querySelectorAll('strong'),status=card.querySelector('p');let offset=0;
+function totals(rows){const out={income:0,expense:0,saving:0,count:0};for(const t of rows){if(!Number.isSafeInteger(t.amount)||t.amount===0||t.category==='transfer'||t.transferId)continue;const a=Math.abs(t.amount);if(t.category==='income')out.income+=a;else if(t.category==='saving')out.saving+=a;else out.expense+=a;out.count++;}return {...out,net:out.income-out.expense-out.saving};}
+function update(){if(!key){offset=0;label.textContent='';values.forEach(v=>v.textContent='');status.textContent='';return;}const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()-offset,1);const rows=data.transactions.filter(t=>{const d=new Date(t.date);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth();});const t=totals(rows);label.textContent=month.toLocaleDateString('de-DE',{month:'long',year:'numeric'});[t.income,t.expense,t.saving,t.net].forEach((v,i)=>values[i].textContent=euro(v));status.textContent=t.count?t.count+' erfasste Buchungen':'Keine Buchungen in diesem Monat.';back.disabled=offset>=119;next.disabled=offset===0;}
+back.onclick=()=>{if(key&&!busy&&offset<119){offset++;update();}};next.onclick=()=>{if(key&&!busy&&offset>0){offset--;update();}};
+const previous=render;render=function(){previous();update();};update();
+})();
 </script>
 </body>
 </html>
