@@ -15628,7 +15628,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.15-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.16-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15727,6 +15727,26 @@ if(typeof plugin.requestReminderPermission==='function'){
  const requestButton=node('button','iOS-Benachrichtigungen erlauben');requestButton.type='button';reminderStatus.after(requestButton);
  requestButton.onclick=async()=>{if(!key||busy||document.hidden||requestButton.disabled)return;requestButton.disabled=true;try{await plugin.requestReminderPermission();await refreshReminderPermission();}catch(e){reminderStatus.textContent='Berechtigung konnte nicht angefragt werden.';}finally{requestButton.disabled=false;}};
 }
+function nativeReminderCandidates(d,now=new Date()){
+ const rows=[],prefs=d.notificationPrefsV23||{};
+ const add=(items,field,kind,lead)=>{
+ for(const item of Array.isArray(items)?items:[]){
+ const raw=item?.[field];if(typeof raw!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(raw))continue;
+ const [y,m,day]=raw.split('-').map(Number),date=new Date(y,m-1,day,9);
+ if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==day)continue;
+ date.setDate(date.getDate()-lead);
+ if(date<=now||date.getTime()-now.getTime()>=366*86400000)continue;
+ rows.push({timestamp:date.getTime()/1000,kind});
+ }
+ };
+ if(prefs.payment!==false){add(d.plannedPayments,'date','bill',1);add(d.recurring,'next','bill',1);}
+ if(prefs.cancel!==false)add(d.subscriptions,'cancel','cancellation',7);
+ return [...new Map(rows.map(r=>[r.kind+':'+r.timestamp,r])).values()].sort((a,b)=>a.timestamp-b.timestamp).slice(0,48);
+}
+const preview=node('p','','muted');reminderStatus.after(preview);
+function updateNativePreview(){preview.textContent=key?nativeReminderCandidates(data).length+' zukünftige iOS-Erinnerungstermine vorbereitet (noch nicht aktiviert).':'';}
+const previousRender=render;render=function(){previousRender();updateNativePreview();};
+updateNativePreview();
 refreshReminderPermission();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReminderPermission();});
 
