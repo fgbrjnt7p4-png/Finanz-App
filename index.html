@@ -15628,7 +15628,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.13-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.14-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15714,6 +15714,18 @@ const status=node('p','Native Apple-Funktionen noch nicht verbunden.','muted');
 (panel.querySelector('.settingbody')||panel).append(status);
 const plugin=window.Capacitor.Plugins?.FinoveyaCapabilities;
 if(!plugin||typeof plugin.status!=='function')return;
+const reminderStatus=node('p','Benachrichtigungsstatus noch nicht verfügbar.','muted');status.after(reminderStatus);
+async function refreshReminderPermission(){
+ if(typeof plugin.reminderPermission!=='function')return;
+ try{
+ const result=await plugin.reminderPermission();
+ const labels={authorized:'erlaubt',denied:'deaktiviert',notDetermined:'noch nicht angefragt',provisional:'vorläufig erlaubt',ephemeral:'vorübergehend erlaubt'};
+ reminderStatus.textContent='iOS-Benachrichtigungen: '+(labels[result?.state]||'Status unbekannt')+'. Erinnerungsplanung noch nicht freigegeben.';
+ }catch(e){reminderStatus.textContent='Benachrichtigungsstatus konnte nicht abgerufen werden.';}
+}
+refreshReminderPermission();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReminderPermission();});
+
 Promise.resolve().then(()=>plugin.status()).then(result=>{
 if(result?.platform==='ios'&&result.bridgeVersion===1)status.textContent='Native Schnittstelle erkannt. Face ID, Erinnerungen und Käufe werden erst nach separater Freigabe aktiviert.';
 }).catch(()=>{status.textContent='Native Schnittstelle derzeit nicht erreichbar. Lokale Funktionen bleiben verfügbar.';});
