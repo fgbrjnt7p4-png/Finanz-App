@@ -24,6 +24,9 @@ jobs:
         run: npm run ios:add
       - name: Synchronize web assets
         run: npm run ios:sync
+      - name: Check capability bridge source is present
+        run: |
+          test -f native-prototypes/bridge/FinoveyaCapabilitiesPlugin.swift
       - name: Compile unsigned simulator application
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
