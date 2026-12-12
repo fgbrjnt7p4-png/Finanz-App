@@ -944,8 +944,10 @@ function node(tag,text,cls){
   return n}
 function removeButton(list,i){
   const b=node('button','×','delete');
+  const item=list[i], activeKey=key;
+  b.setAttribute('aria-label','Eintrag löschen');
   b.onclick=()=>{
-    if(key&&!busy&&confirm('Eintrag löschen?')){
+    if(key&&key===activeKey&&!busy&&list[i]===item&&confirm('Eintrag löschen?')&&key===activeKey&&!busy&&list[i]===item){
       list.splice(i,1);
       save()}
     }
@@ -1114,47 +1116,23 @@ apply();
   const originalRender = render;
 
   function editTransaction(index){
-    if(!key || busy) return;
-
-    const t = data.transactions[index];
-    if(!t) return;
-
-    const description = prompt(
-      'Beschreibung bearbeiten:',
-      t.description
-    );
-
-    if(description === null) return;
-    if(!description.trim()) return;
-
-    const amount = prompt(
-      'Betrag in Euro:',
-      (t.amount / 100).toFixed(2)
-    );
-
-    if(amount === null) return;
-
-    const value = Number(
-      amount.replace(',', '.')
-    );
-
-    const newAmount = Math.round(
-      value * 100
-    );
-
-    if(!Number.isSafeInteger(newAmount)
-      || newAmount <= 0){
-      alert('Ungültiger Betrag.');
-      return;
-    }
-
-    if(!key || busy) return;
-    if(data.transactions[index] !== t) return;
-
-    t.description = description.trim();
-    t.amount = newAmount;
-
-    save();
+    if(!key || busy || document.hidden || document.getElementById('editBookingV344')) return;
+    const t=data.transactions[index], activeKey=key, target=vault;
+    if(!t)return;
+    const d=document.createElement('dialog');d.id='editBookingV344';
+    const f=document.createElement('form');
+    const heading=node('h2','Buchung bearbeiten');heading.id='editBookingTitleV344';d.setAttribute('aria-labelledby',heading.id);
+    const label=node('label','Beschreibung');const description=document.createElement('input');description.required=true;description.maxLength=160;description.value=t.description;label.append(description);
+    const amountLabel=node('label','Betrag in Euro');const amount=document.createElement('input');amount.inputMode='decimal';amount.required=true;amount.value=(t.amount/100).toFixed(2).replace('.',',');amountLabel.append(amount);
+    const status=node('p','');status.setAttribute('role','alert');
+    const submit=node('button','Änderungen speichern','primary');submit.type='submit';
+    const cancel=node('button','Abbrechen');cancel.type='button';
+    f.append(heading,label,amountLabel,status,submit,cancel);d.append(f);document.body.append(d);
+    const close=()=>{if(d.open)d.close();};const visibility=()=>{if(document.hidden)close();};
+    const cleanup=()=>{window.removeEventListener('pagehide',close);document.removeEventListener('visibilitychange',visibility);description.value='';amount.value='';d.remove();};
+    d.addEventListener('close',cleanup,{once:true});window.addEventListener('pagehide',close);document.addEventListener('visibilitychange',visibility);cancel.onclick=close;
+    f.onsubmit=e=>{e.preventDefault();if(key!==activeKey||vault!==target||busy||document.hidden||data.transactions[index]!==t){close();return;}const raw=amount.value.trim();const name=description.value.trim();if(!name||!/^\d+(?:[,.]\d{1,2})?$/.test(raw)){status.textContent='Bitte Beschreibung und einen gültigen Betrag mit höchstens zwei Nachkommastellen eingeben.';return;}const cents=Math.round(Number(raw.replace(',','.'))*100);if(!Number.isSafeInteger(cents)||cents<=0){status.textContent='Bitte einen gültigen positiven Betrag eingeben.';return;}t.description=name;t.amount=cents;close();save();};
+    try{d.showModal();}catch(e){cleanup();}
   }
 
   render = function(){
@@ -1176,6 +1154,7 @@ apply();
       button.textContent = '✎';
       button.type = 'button';
       button.title = 'Buchung bearbeiten';
+      button.setAttribute('aria-label','Buchung bearbeiten');
 
       button.style.padding = '10px';
       button.style.flexShrink = '0';
@@ -15642,7 +15621,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.3-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.4-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
