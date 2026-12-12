@@ -1,0 +1,28 @@
+name: Finoveya Web Validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - sw.js
+      - manifest.webmanifest
+      - icon.png
+      - vendor/**
+      - scripts/**
+      - capacitor.config.json
+      - .github/workflows/web-validation.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check-web.mjs
+      - run: node scripts/build-web.mjs
+      - run: test -s www/index.html && test -s www/manifest.webmanifest
