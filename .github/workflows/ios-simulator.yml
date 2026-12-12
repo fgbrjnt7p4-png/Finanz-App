@@ -1,0 +1,36 @@
+name: Finoveya iOS Simulator Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ios-simulator.yml
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect Xcode
+        run: xcodebuild -version
+      - name: Install build dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate native project
+        run: npm run ios:add
+      - name: Synchronize web assets
+        run: npm run ios:sync
+      - name: Compile unsigned simulator application
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - name: Upload simulator application
+        uses: actions/upload-artifact@v4
+        with:
+          name: finoveya-ios-simulator
+          path: build/ios/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
+          retention-days: 7
