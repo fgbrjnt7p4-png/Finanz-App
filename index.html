@@ -616,7 +616,7 @@ function save(){
   ).catch(()=>{
     failed=true;
     $('status').hidden=false;
-    $('status').textContent='Speichern fehlgeschlagen. App nicht schließen; erneut speichern.'}
+    const status=$('status');status.replaceChildren(node('p','Speichern fehlgeschlagen. Änderungen sind möglicherweise nur im Arbeitsspeicher. App nicht schließen.'));status.setAttribute('role','alert');const retry=node('button','Erneut speichern','primary');retry.type='button';retry.onclick=()=>{if(key===k&&vault===targetVault&&!busy)save();};status.append(retry);}
   );
   render();
   restart();
@@ -15622,7 +15622,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.9-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.10-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
