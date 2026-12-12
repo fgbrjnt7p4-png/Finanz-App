@@ -10,8 +10,18 @@ public class FinoveyaCapabilitiesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "FinoveyaCapabilities"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "reminderPermission", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "reminderPermission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReminderPermission", returnType: CAPPluginReturnPromise)
     ]
+    @objc func requestReminderPermission(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
+            if error != nil {
+                call.reject("Notification permission request failed")
+                return
+            }
+            call.resolve(["granted": granted])
+        }
+    }
     @objc func reminderPermission(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             let state: String
