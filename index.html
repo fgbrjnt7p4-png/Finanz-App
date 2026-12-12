@@ -15621,7 +15621,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.5-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.6-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15655,6 +15655,21 @@ const home=$('home');home.append(card);const [back,next]=card.querySelectorAll('
 function totals(rows){const out={income:0,expense:0,saving:0,count:0};for(const t of rows){if(!Number.isSafeInteger(t.amount)||t.amount===0||t.category==='transfer'||t.transferId)continue;const a=Math.abs(t.amount);if(t.category==='income')out.income+=a;else if(t.category==='saving')out.saving+=a;else out.expense+=a;out.count++;}return {...out,net:out.income-out.expense-out.saving};}
 function update(){if(!key){offset=0;label.textContent='';values.forEach(v=>v.textContent='');status.textContent='';return;}const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()-offset,1);const rows=data.transactions.filter(t=>{const d=new Date(t.date);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth();});const t=totals(rows);label.textContent=month.toLocaleDateString('de-DE',{month:'long',year:'numeric'});[t.income,t.expense,t.saving,t.net].forEach((v,i)=>values[i].textContent=euro(v));status.textContent=t.count?t.count+' erfasste Buchungen':'Keine Buchungen in diesem Monat.';back.disabled=offset>=119;next.disabled=offset===0;}
 back.onclick=()=>{if(key&&!busy&&offset<119){offset++;update();}};next.onclick=()=>{if(key&&!busy&&offset>0){offset--;update();}};
+const previous=render;render=function(){previous();update();};update();
+})();
+</script>
+<style id="analysisV346">
+#analysisCompareV346 .compareRow{margin:14px 0}
+#analysisCompareV346 .compareTrack{height:9px;background:var(--line);border-radius:8px;overflow:hidden;margin:5px 0}
+#analysisCompareV346 .compareFill{height:100%;background:var(--accent);border-radius:8px}
+#analysisCompareV346 .compareRow:nth-child(2) .compareFill{background:var(--c2)}
+#analysisCompareV346 .row{flex-wrap:wrap}
+</style>
+<script id="analysisLogicV346">
+(function(){
+const card=node('div','','card');card.id='analysisCompareV346';card.innerHTML='<h2>Ausgaben im Monatsvergleich</h2><p class="muted">Vergleich bis zum gleichen Kalendertag des Vormonats. Sparbuchungen und erkannte interne Umbuchungen sind ausgeschlossen.</p><div id="compareRowsV346"></div><p id="compareStatusV346" role="status"></p>';$('analysis').append(card);
+function compare(rows,now){const y=now.getFullYear(),m=now.getMonth(),day=now.getDate(),prev=new Date(y,m-1,1),cut=Math.min(day,new Date(y,m,0).getDate());let current=0,prior=0,n=0,p=0;for(const t of rows){if(!Number.isSafeInteger(t.amount)||!t.amount||['income','saving','transfer'].includes(t.category)||t.transferId)continue;const d=new Date(t.date);if(d.getFullYear()===y&&d.getMonth()===m&&d.getDate()<=day){current+=Math.abs(t.amount);n++;}else if(d.getFullYear()===prev.getFullYear()&&d.getMonth()===prev.getMonth()&&d.getDate()<=cut){prior+=Math.abs(t.amount);p++;}}return {current,prior,n,p,cut};}
+function update(){const list=$('compareRowsV346'),status=$('compareStatusV346');list.replaceChildren();status.textContent='';if(!key)return;const now=new Date(),v=compare(data.transactions,now),max=Math.max(v.current,v.prior,1);const prev=new Date(now.getFullYear(),now.getMonth()-1,1);for(const [date,value,day] of [[now,v.current,now.getDate()],[prev,v.prior,v.cut]]){const box=node('div','','compareRow'),line=node('div','','row');line.append(node('span','1.–'+day+'. '+date.toLocaleDateString('de-DE',{month:'long',year:'numeric'})),node('strong',euro(value)));const track=node('div','','compareTrack'),fill=node('div','','compareFill');fill.style.width=(100*value/max)+'%';track.setAttribute('aria-hidden','true');track.append(fill);box.append(line,track);list.append(box);}if(!v.p){status.textContent='Keine vergleichbaren Ausgaben im Vormonat erfasst.';return;}if(!v.n){status.textContent='Im aktuellen Zeitraum sind noch keine Ausgaben erfasst.';return;}const diff=v.current-v.prior;status.textContent=diff===0?'Gleich hohe erfasste Ausgaben.':euro(Math.abs(diff))+(diff>0?' mehr':' weniger')+' erfasste Ausgaben ('+Math.abs(diff/v.prior*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %).';}
 const previous=render;render=function(){previous();update();};update();
 })();
 </script>
