@@ -17,6 +17,8 @@ final class PremiumStore {
             if case .verified(let transaction) = result,
                transaction.productID == Self.productID,
                transaction.revocationDate == nil,
+               let expiration = transaction.expirationDate,
+               expiration > Date(),
                !transaction.isUpgraded {
                 return true
             }
