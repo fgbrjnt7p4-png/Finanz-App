@@ -1,5 +1,5 @@
 from pathlib import Path
-import shutil
+import plistlib
 root = Path("ios/App/App")
 delegate = root / "AppDelegate.swift"
 storyboard = root / "Base.lproj/Main.storyboard"
@@ -20,5 +20,11 @@ xml = storyboard.read_text()
 old = 'customClass="CAPBridgeViewController" customModule="Capacitor"'
 assert xml.count(old) == 1, "Unexpected storyboard controller"
 xml = xml.replace(old, 'customClass="FinoveyaBridgeViewController" customModule="App" customModuleProvider="target"')
+plist = root / "Info.plist"
+with plist.open("rb") as handle:
+    info = plistlib.load(handle)
+info["NSFaceIDUsageDescription"] = "Finoveya verwendet Face ID, um deinen verschlüsselten Finanztresor sicher zu entsperren."
 delegate.write_text(swift)
 storyboard.write_text(xml)
+with plist.open("wb") as handle:
+    plistlib.dump(info, handle, sort_keys=False)
