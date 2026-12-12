@@ -1063,6 +1063,7 @@ negative:dark?'#ff9e9e':'#a32d40',buttonText:dark?'#15202b':'#ffffff',
 heroText:dark||theme==='hybrid'?'#ffffff':'#202638'}
 ;
 if(theme==='custom'){const lum=h=>{const a=h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2];};const ink=h=>lum(h)>.179?'#000000':'#ffffff';Object.assign(vars,custom,{fg:ink(custom.bg),muted:ink(custom.bg),buttonText:ink(custom.accent),heroText:ink(custom.hero),c1:custom.accent,line:ink(custom.bg)+'55',positive:ink(custom.bg),negative:ink(custom.bg)});root.style.setProperty('--custom-card-ink',ink(custom.surface));root.dataset.customTheme='1';}else{delete root.dataset.customTheme;root.style.removeProperty('--custom-card-ink');}
+const luminance=h=>{const a=h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2];};const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);const readable=(bg,preferred)=>contrast(bg,preferred)>=4.5?preferred:(luminance(bg)>.179?'#000000':'#ffffff');vars.heroText=readable(vars.hero,vars.heroText);vars.buttonText=readable(vars.accent,vars.buttonText);vars.heroPositive=readable(vars.hero,luminance(vars.hero)>.179?'#125b35':'#a4e8b6');vars.heroNegative=readable(vars.hero,luminance(vars.hero)>.179?'#92253b':'#ffb5b5');vars.cardPositive=readable(vars.surface,luminance(vars.surface)>.179?'#125b35':'#a4e8b6');vars.cardNegative=readable(vars.surface,luminance(vars.surface)>.179?'#92253b':'#ffb5b5');
 for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,
 v);
 root.style.colorScheme=dark?'dark':'light';
@@ -15641,8 +15642,22 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.2-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.3-dev · Release-Vorbereitung';
 })();
+</script>
+<style id="themePolishV343">
+#app :is(.premiumHero,.balance,.accountV9Hero){background:var(--hero);color:var(--heroText)}
+#app :is(.premiumHero,.balance,.accountV9Hero) small{color:var(--heroText)}
+#app :is(.premiumHero,.balance,.accountV9Hero) button{color:var(--heroText);background:transparent;border:1px solid currentColor}
+#app .card .green{color:var(--cardPositive)}
+#app .card .red{color:var(--cardNegative)}
+#app :is(.premiumHero,.balance,.accountV9Hero) .green{color:var(--heroPositive)}
+#app :is(.premiumHero,.balance,.accountV9Hero) .red{color:var(--heroNegative)}
+#settingsSearchV30{margin-bottom:6px}
+#settingsSearchStatusV343{margin:0 0 12px;font-size:13px;color:var(--muted)}
+</style>
+<script id="settingsPolishV343">
+(function(){const search=$('settingsSearchV30');if(!search)return;const status=node('p','');status.id='settingsSearchStatusV343';status.setAttribute('role','status');status.hidden=true;search.after(status);const previous=search.oninput;search.oninput=function(){previous.call(this);const q=search.value.trim();const count=Array.from($('settings').children).filter(p=>p.tagName==='DETAILS'&&!p.hidden).length;status.hidden=!q;status.textContent=count?count+' passende Einstellungsbereiche':'Keine passenden Einstellungen. Versuche einen anderen Suchbegriff.';};})();
 </script>
 </body>
 </html>
