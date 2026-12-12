@@ -15628,7 +15628,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.12-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.13-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15705,6 +15705,18 @@ const button=node('button','Vorherigen Tresor herunterladen');button.type='butto
 function update(){const available=!!key&&!!localStorage.getItem(vault+':beforeCloudRestore');button.disabled=!available;status.textContent=key?(available?'Verschlüsselte Wiederherstellungskopie vorhanden.':'Keine vorherige Wiederherstellungskopie vorhanden.'):'';}
 button.onclick=()=>{if(!key||busy)return;try{const raw=localStorage.getItem(vault+':beforeCloudRestore');record(raw);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=node('a','');a.href=url;a.download='finoveya-vorheriger-tresor.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Download angefordert. Bitte prüfe, ob die Datei gespeichert wurde.';}catch(e){status.textContent='Kopie konnte nicht exportiert werden: '+e.message;}};
 const previous=render;render=function(){previous();update();};update();
+})();
+</script>
+<script id="nativeCapabilitiesV3413">
+(function(){
+const panel=$('backupPanel');if(!panel||!window.Capacitor?.isNativePlatform?.())return;
+const status=node('p','Native Apple-Funktionen noch nicht verbunden.','muted');
+(panel.querySelector('.settingbody')||panel).append(status);
+const plugin=window.Capacitor.Plugins?.FinoveyaCapabilities;
+if(!plugin||typeof plugin.status!=='function')return;
+Promise.resolve().then(()=>plugin.status()).then(result=>{
+if(result?.platform==='ios'&&result.bridgeVersion===1)status.textContent='Native Schnittstelle erkannt. Face ID, Erinnerungen und Käufe werden erst nach separater Freigabe aktiviert.';
+}).catch(()=>{status.textContent='Native Schnittstelle derzeit nicht erreichbar. Lokale Funktionen bleiben verfügbar.';});
 })();
 </script>
 </body>
