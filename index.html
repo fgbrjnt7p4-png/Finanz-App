@@ -15628,7 +15628,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.14-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.15-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15722,6 +15722,10 @@ async function refreshReminderPermission(){
  const labels={authorized:'erlaubt',denied:'deaktiviert',notDetermined:'noch nicht angefragt',provisional:'vorläufig erlaubt',ephemeral:'vorübergehend erlaubt'};
  reminderStatus.textContent='iOS-Benachrichtigungen: '+(labels[result?.state]||'Status unbekannt')+'. Erinnerungsplanung noch nicht freigegeben.';
  }catch(e){reminderStatus.textContent='Benachrichtigungsstatus konnte nicht abgerufen werden.';}
+}
+if(typeof plugin.requestReminderPermission==='function'){
+ const requestButton=node('button','iOS-Benachrichtigungen erlauben');requestButton.type='button';reminderStatus.after(requestButton);
+ requestButton.onclick=async()=>{if(!key||busy||document.hidden||requestButton.disabled)return;requestButton.disabled=true;try{await plugin.requestReminderPermission();await refreshReminderPermission();}catch(e){reminderStatus.textContent='Berechtigung konnte nicht angefragt werden.';}finally{requestButton.disabled=false;}};
 }
 refreshReminderPermission();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReminderPermission();});
