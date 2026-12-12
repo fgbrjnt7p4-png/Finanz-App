@@ -15621,7 +15621,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.6-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.7-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15672,6 +15672,22 @@ function compare(rows,now){const y=now.getFullYear(),m=now.getMonth(),day=now.ge
 function update(){const list=$('compareRowsV346'),status=$('compareStatusV346');list.replaceChildren();status.textContent='';if(!key)return;const now=new Date(),v=compare(data.transactions,now),max=Math.max(v.current,v.prior,1);const prev=new Date(now.getFullYear(),now.getMonth()-1,1);for(const [date,value,day] of [[now,v.current,now.getDate()],[prev,v.prior,v.cut]]){const box=node('div','','compareRow'),line=node('div','','row');line.append(node('span','1.–'+day+'. '+date.toLocaleDateString('de-DE',{month:'long',year:'numeric'})),node('strong',euro(value)));const track=node('div','','compareTrack'),fill=node('div','','compareFill');fill.style.width=(100*value/max)+'%';track.setAttribute('aria-hidden','true');track.append(fill);box.append(line,track);list.append(box);}if(!v.p){status.textContent='Keine vergleichbaren Ausgaben im Vormonat erfasst.';return;}if(!v.n){status.textContent='Im aktuellen Zeitraum sind noch keine Ausgaben erfasst.';return;}const diff=v.current-v.prior;status.textContent=diff===0?'Gleich hohe erfasste Ausgaben.':euro(Math.abs(diff))+(diff>0?' mehr':' weniger')+' erfasste Ausgaben ('+Math.abs(diff/v.prior*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %).';}
 const previous=render;render=function(){previous();update();};update();
 })();
+</script>
+<style id="brandPolishV347">
+#lock .finoveyaBrandV34{background:radial-gradient(ellipse at 50% 0%,#30262a 0%,#151518 70%);padding:36px 16px 30px;border-radius:26px}
+#lock .finoveyaWordV34{font-size:clamp(24px,7vw,38px);letter-spacing:.14em}
+#lock .finoveyaBrandV34 p{line-height:1.5}
+#app>header .finoveyaHeaderV347{display:flex;align-items:center;gap:12px;min-width:0}
+#app>header .finoveyaHeaderV347 h1{letter-spacing:-.035em}
+#app>header .finoveyaHeaderV347 small{display:block;font-size:12px}
+#app>header .finoveyaMonogramV347{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:13px;background:#151518;color:#e5b49e;border:1px solid #b98773;font-size:25px;font-weight:600}
+#app>header button{min-width:44px;min-height:44px}
+#lock label{line-height:1.5}
+#lock .card{max-width:480px;margin-inline:auto}
+@media(min-width:768px){#lock .finoveyaBrandV34{max-width:480px;margin-inline:auto}}
+</style>
+<script id="brandPolishLogicV347">
+(function(){const header=document.querySelector('#app>header');if(header){const block=header.firstElementChild;if(block){const wrapper=node('div','','finoveyaHeaderV347'),mark=node('span','F','finoveyaMonogramV347');mark.setAttribute('aria-hidden','true');block.before(wrapper);wrapper.append(mark,block);const small=block.querySelector('small');if(small)small.textContent='Deine Finanzen. Deine Zukunft.';}const settings=header.querySelector('button');if(settings)settings.setAttribute('aria-label','Einstellungen öffnen');}const password=$('password'),confirmation=$('confirmPassword');for(const input of [password,confirmation])if(input&&input.previousElementSibling?.tagName==='LABEL')input.previousElementSibling.htmlFor=input.id;})();
 </script>
 </body>
 </html>
