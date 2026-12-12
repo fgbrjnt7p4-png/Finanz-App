@@ -6,13 +6,16 @@ import LocalAuthentication
 enum VaultKeyError: Error { case invalidInput, accessControl, status(OSStatus), invalidData }
 struct VaultKeyStore {
     private let service = "com.finanzapp.vault.biometry"
+    private func validAccount(_ account: String) -> Bool {
+        account == "local" || UUID(uuidString: account) != nil
+    }
     private func query(_ account: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service,
          kSecAttrAccount as String: account]
     }
     func enroll(account: String, key: Data) throws {
-        guard !account.isEmpty, key.count == 32 else { throw VaultKeyError.invalidInput }
+        guard validAccount(account), key.count == 32 else { throw VaultKeyError.invalidInput }
         var error: Unmanaged<CFError>?
         guard let control = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, .biometryCurrentSet, &error) else { throw VaultKeyError.accessControl }
         var q = query(account)
@@ -22,7 +25,7 @@ struct VaultKeyStore {
         guard status == errSecSuccess else { throw VaultKeyError.status(status) }
     }
     func unlock(account: String) throws -> Data {
-        guard !account.isEmpty else { throw VaultKeyError.invalidInput }
+        guard validAccount(account) else { throw VaultKeyError.invalidInput }
         let context = LAContext()
         context.localizedReason = "Finanztresor entsperren"
         defer { context.invalidate() }
@@ -37,7 +40,7 @@ struct VaultKeyStore {
         return data
     }
     func remove(account: String) throws {
-        guard !account.isEmpty else { throw VaultKeyError.invalidInput }
+        guard validAccount(account) else { throw VaultKeyError.invalidInput }
         let status = SecItemDelete(query(account) as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else { throw VaultKeyError.status(status) }
     }
