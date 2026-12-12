@@ -822,6 +822,7 @@ $('restoreForm').onsubmit=e=>{
   if(!confirm('Aktuelle Daten ersetzen?'))return;
   operation(async()=>{
     await pending;
+    if(failed)throw Error('Bitte zuerst die aktuellen Änderungen erfolgreich speichern.');
     const file=$('backupFile').files[0];if(!file||file.size>32*1024*1024)throw Error('Bitte eine Sicherungsdatei bis 32 MB auswählen.');const raw=await file.text(),r=record(raw),
 s=un64(r.salt),k=await derive($('backupPassword').value,s),d=await read(k,
 r);
@@ -15622,7 +15623,7 @@ const v=$('premiumVersionV8');if(v)v.textContent='Version 3.2-dev · Release-Vor
 const privacy=$('privacyPanelV25');if(!privacy)return;
 const panel=node('div');panel.innerHTML='<h2>Rechtliche Informationen</h2><p class="muted">Entwicklungsversion – rechtliche Texte noch nicht freigegeben.</p><details><summary>Impressum</summary><p>Betreiber, Anschrift und Kontakt werden vor Veröffentlichung ergänzt.</p></details><details><summary>Datenschutzerklärung</summary><p>Lokale Finanzdaten werden verschlüsselt gespeichert. Bei optionaler Online-Anmeldung und Cloud-Sicherung werden Kontodaten und verschlüsselte Sicherungen verarbeitet. Die vollständigen Angaben zu Verantwortlichen, Empfängern, Rechtsgrundlagen und Löschfristen werden vor Veröffentlichung ergänzt.</p></details><details><summary>Nutzungsbedingungen</summary><p>Die App dient der persönlichen Finanzorganisation und ersetzt keine individuelle Anlage-, Steuer- oder Rechtsberatung. Gesetzliche Verbraucherrechte bleiben unberührt. Vollständige Bedingungen folgen vor Veröffentlichung.</p></details><details><summary>Premium und Kündigung</summary><p>Premium ist noch nicht buchbar. Preis, Laufzeit, Verlängerung und Kündigung werden vor Aktivierung der Kaufabwicklung verbindlich angezeigt.</p></details>';
 (privacy.querySelector('.settingbody')||privacy).append(panel);
-const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.10-dev · Release-Vorbereitung';
+const v=$('premiumVersionV8');if(v)v.textContent='Version 3.4.11-dev · Release-Vorbereitung';
 })();
 </script>
 <style id="themePolishV343">
@@ -15689,6 +15690,17 @@ const previous=render;render=function(){previous();update();};update();
 </style>
 <script id="brandPolishLogicV347">
 (function(){const header=document.querySelector('#app>header');if(header){const block=header.firstElementChild;if(block){const wrapper=node('div','','finoveyaHeaderV347'),mark=node('span','F','finoveyaMonogramV347');mark.setAttribute('aria-hidden','true');block.before(wrapper);wrapper.append(mark,block);const small=block.querySelector('small');if(small)small.textContent='Deine Finanzen. Deine Zukunft.';}const settings=header.querySelector('button');if(settings)settings.setAttribute('aria-label','Einstellungen öffnen');}const password=$('password'),confirmation=$('confirmPassword');for(const input of [password,confirmation])if(input&&input.previousElementSibling?.tagName==='LABEL')input.previousElementSibling.htmlFor=input.id;})();
+</script>
+<script id="recoveryExportV3411">
+(function(){
+const panel=$('backupPanel');if(!panel)return;
+const body=panel.querySelector('.settingbody')||panel;
+const section=node('div','','card');section.append(node('h3','Vorherigen Tresor sichern'),node('p','Nach einer Wiederherstellung bleibt, sofern vorhanden, der vorherige verschlüsselte Tresor auf diesem Gerät erhalten. Du kannst ihn herunterladen und über die normale Wiederherstellung mit seinem ursprünglichen Passwort öffnen.','muted'));
+const button=node('button','Vorherigen Tresor herunterladen');button.type='button';const status=node('p','');status.setAttribute('role','status');section.append(button,status);body.append(section);
+function update(){const available=!!key&&!!localStorage.getItem(vault+':beforeCloudRestore');button.disabled=!available;status.textContent=key?(available?'Verschlüsselte Wiederherstellungskopie vorhanden.':'Keine vorherige Wiederherstellungskopie vorhanden.'):'';}
+button.onclick=()=>{if(!key||busy)return;try{const raw=localStorage.getItem(vault+':beforeCloudRestore');record(raw);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=node('a','');a.href=url;a.download='finoveya-vorheriger-tresor.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Download angefordert. Bitte prüfe, ob die Datei gespeichert wurde.';}catch(e){status.textContent='Kopie konnte nicht exportiert werden: '+e.message;}};
+const previous=render;render=function(){previous();update();};update();
+})();
 </script>
 </body>
 </html>
