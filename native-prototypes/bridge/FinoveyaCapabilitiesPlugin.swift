@@ -11,8 +11,52 @@ public class FinoveyaCapabilitiesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reminderPermission", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestReminderPermission", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestReminderPermission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "replaceReminders", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearReminders", returnType: CAPPluginReturnPromise)
     ]
+    private let scheduler = FinanceReminderScheduler()
+    @objc func replaceReminders(_ call: CAPPluginCall) {
+        guard let rows = call.getArray("reminders", JSObject.self), rows.count <= 48 else {
+            call.reject("Invalid reminder list")
+            return
+        }
+        var reminders: [FinanceReminder] = []
+        for row in rows {
+            guard let rawID = row["id"] as? String, let id = UUID(uuidString: rawID),
+                  let timestamp = row["timestamp"] as? Double, timestamp.isFinite,
+                  timestamp > Date().timeIntervalSince1970,
+                  timestamp < Date().timeIntervalSince1970 + 366 * 86400,
+                  let rawKind = row["kind"] as? String,
+                  let kind = FinanceReminder.Kind(rawValue: rawKind) else {
+                call.reject("Invalid reminder")
+                return
+            }
+            reminders.append(FinanceReminder(id: id, date: Date(timeIntervalSince1970: timestamp), kind: kind))
+        }
+        guard Set(reminders.map { $0.id }).count == reminders.count else {
+            call.reject("Duplicate reminder")
+            return
+        }
+        Task {
+            do {
+                try await scheduler.replace(reminders)
+                call.resolve(["accepted": reminders.count])
+            } catch {
+                call.reject("Reminder scheduling failed; schedule may be partially updated")
+            }
+        }
+    }
+    @objc func clearReminders(_ call: CAPPluginCall) {
+        Task {
+            do {
+                try await scheduler.clear()
+                call.resolve()
+            } catch {
+                call.reject("Reminder removal failed")
+            }
+        }
+    }
     @objc func requestReminderPermission(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
             if error != nil {
