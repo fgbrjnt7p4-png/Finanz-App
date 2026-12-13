@@ -18,7 +18,7 @@ Vor einer Veröffentlichung auf einem echten iPhone mit einem separaten Testkont
 
 ### Lokale technische Prüfung
 
-`npm ci`, anschließend `npm run check` und `npm run build`. Für ein vorhandenes iOS-Projekt `npm run ios:sync` ausführen. Statische Prüfungen ersetzen weder Gerätetests noch eine Sicherheitsprüfung. Keine echten Zugangsdaten oder Finanzdaten in Testprotokollen speichern.
+`npm install` (bis eine Lockdatei vorhanden ist), anschließend `npm run check` und `npm run build`. Für ein vorhandenes iOS-Projekt `npm run ios:sync` ausführen. Statische Prüfungen ersetzen weder Gerätetests noch eine Sicherheitsprüfung. Keine echten Zugangsdaten oder Finanzdaten in Testprotokollen speichern.
 
 ## Änderungen nach Version 3.4.11
 
@@ -30,3 +30,9 @@ Vor einer Veröffentlichung auf einem echten iPhone mit einem separaten Testkont
 - Offline-Hinweise vor E-Mail-Anfragen.
 
 Zwischenprüfung: 53 Inline-JavaScript-Blöcke syntaktisch geprüft, keine doppelten literalen HTML-IDs gefunden. Vollständiger Build, Supabase-Integration und iPhone-Gerätetests stehen noch aus. Die öffentliche Callback-Adresse muss in Supabase freigegeben sein.
+
+## Automatische Prüfung und nächste Freigabe
+
+GitHub Actions führt den Web-Build und fünf Offline-Regressionstests bei Push und Pull Request aus. Lokal: `npm run build` und `node --test scripts/offline.test.mjs`. Für iOS zunächst `npm install`, danach `npm run ios:sync` auf einem Rechner mit dem vorhandenen iOS-Projekt. Die Versionsnummer bleibt bis zur bestätigten Freigabe unverändert.
+
+Manuelle Freigabeschritte: In Supabase unter Authentication / URL Configuration die öffentliche HTTPS-Callback-Adresse `https://fgbrjnt7p4-png.github.io/Finanz-App/` prüfen; SMTP und Bestätigungsversand mit Testkonto prüfen; anschließend die obige Gerätetestliste abarbeiten. Kontolöschung bleibt bis zur geprüften Serverimplementierung deaktiviert.
